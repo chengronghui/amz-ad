@@ -1,0 +1,660 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico">
+    <title>【第十四期】AI 基建准备 · AI 搭建最小四件套（部署亚马逊 API 基建准备）</title>
+    
+    <!-- 关键CSS直接加载（PC网络较好） -->
+    <link rel="stylesheet" href="./css/quill.snow.css?t=202208171505" />
+    <link rel="stylesheet" href="./css/github.css" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/article.css" />
+    <link rel="stylesheet" href="./css/tiptap-content.css" />
+
+    <script src="/js/external_link_check.js"></script>
+</head>
+
+<body>
+    <div class="post js_watermark quill-editor dark:!bg-[#20242A]">
+        <h1 class="title title-mark dark:!text-slate-300">【第十四期】AI 基建准备 · AI 搭建最小四件套（部署亚马逊 API 基建准备）</h1>
+        <div class="group-info">
+            <a href="https://wx.zsxq.com/group/48885112585588">
+                <span>来自：</span>
+                <span class="group-name">于新的教练圈｜亚马逊</span>
+            </a>
+        </div>
+        <div class="author-info">
+            <div class="author">
+                <img src="https://images.zsxq.com/Fi3gdSG-RUuEBP1eE8uVcALam1O9?e=2127196800&token=q6iZ0sQtf9U7s1qz0r4yMawNq3-u2w6lbnai6y2J:dMSH868SSsYVHLe_Nnmc9WsH38E="  alt="用户头像" />
+                <span class="nick-name">于新</span>
+            </div>
+            <span class="date" id="article-date">2026年09月20日 21:43</span>
+        </div>
+        <div class="ql-snow">
+            <div class="content ql-editor"><div class="tiptap-wrapper"><blockquote><p>这篇是一篇独立的基建帖。以后不管跟练什么工具——广告、库存、日报周报——只要需要"有个网站、能登录、后台有人干活、数据有地方放"，做过关键词作战词表可以根据提示跳着看，这篇是为了接通亚马逊 API 的基建准备。</p><p>老规矩：概念给人，不懂的地方让 ai 给你解释，你懂了再动手做，操作给 AI。你要做的是花钱、等审核、把指令一段一段发给你的 AI、验收。敲命令的事全归 AI。</p></blockquote><h2>先说概念：AI 落地的四种"住处"</h2><p>大家让 AI 帮忙干活，做出来的东西（我叫它 workflow：一条"拿数据 → 判断 → 出结果"的固定流水线）总得有个地方住。星球里常见的有四种住法，先搞清楚各自是什么、到哪一步就不够用了：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>住处</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>好处</p></th><th class="tiptap-table-header"><p>到哪一步不够用</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>本地</strong></p></td><td class="tiptap-table-cell"><p>workflow 跑在你自己电脑上，你叫 AI 一次它跑一次</p></td><td class="tiptap-table-cell"><p>零成本、今天就能用，适合自己试、自己分析</p></td><td class="tiptap-table-cell"><p>电脑一关就停；只有你能用；同事要看得你发文件；没法"每天早上自动跑好等你"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>飞书 / 多维表格</strong></p></td><td class="tiptap-table-cell"><p>数据放飞书表格，用它自带的自动化和 AI 字段</p></td><td class="tiptap-table-cell"><p>团队都能看、上手快、不用买服务器</p></td><td class="tiptap-table-cell"><p>数据量一大就卡；逻辑稍复杂就绕不开限制；接亚马逊 API 这种要保管令牌、要定时大批量拉数的活，它干不了</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>RPA</strong></p></td><td class="tiptap-table-cell"><p>让机器人模拟人去点后台、下载报表</p></td><td class="tiptap-table-cell"><p>没有 API 也能拿到数据</p></td><td class="tiptap-table-cell"><p>后台页面一改版就坏；慢；它只解决"拿数据"，拿下来放哪、谁来算、给谁看，还是没着落</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>自己的四件套</strong></p></td><td class="tiptap-table-cell"><p>一台服务器 + 数据库 + 工人 + 网页（就是这篇要搭的）</p></td><td class="tiptap-table-cell"><p>24 小时自己跑；团队登录就能用、各看各的权限；数据在自己手里；能接 API，也能接 RPA 和报表</p></td><td class="tiptap-table-cell"><p>要花一点钱、要花几天搭一次</p></td></tr></table></div><p>这四种不是谁淘汰谁，是<strong>一级一级往上走</strong>：自己试 → 本地；小团队轻量协作 → 飞书；没 API 要拿数据 → RPA。而当你想要的是"<strong>到点自动跑、跑完全团队都能看、数据越攒越多还不乱</strong>"——尤其是要接亚马逊 API 的时候——前三种都接不住，就得有自己的四件套。RPA 和报表也不冲突：它们是"拿数据"的一种方式，拿回来的数据照样放进四件套里。</p><p>搭一次，后面所有工具都住在这上面。</p><hr><p><strong>做完你会得到什么：</strong> 用你自己的域名打开一个登录页 → 登录 → 看到一张测试页，上面写着"工人最近 5 次打卡时间"——那是后台工人每 5 分钟自己往你服务器数据库里记的。这条线通了，四件套就齐了；往后所有工具，都只是在这条线上换内容。</p><p><strong>这篇没有作业。</strong> 每一段有验收点，过了就往下走。整个系列的作业放在最后的《搜索词分析看板》一起交。</p><hr><h2>0. 谁需要做这篇</h2><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>你是谁</p></th><th class="tiptap-table-header"><p>怎么用这篇</p></th></tr><tr><td class="tiptap-table-cell"><p>没有任何基建的（上一篇里的第②种人，或者新来的同学）</p></td><td class="tiptap-table-cell"><p>从头到尾照做</p></td></tr><tr><td class="tiptap-table-cell"><p>做过关键词作战总表 / Listing 诊断、已经有四件套的（第①③种人）</p></td><td class="tiptap-table-cell"><p><strong>只做第 5 节「体检」</strong>，缺哪补哪，不用重搭</p></td></tr></table></div><p>先认一下四件套各是什么（上一篇《Ads-API 部署方案》第 1 节讲过为什么这么分，这里只列名字）：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>件</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>白话</p></th></tr><tr><td class="tiptap-table-cell"><p>服务器</p></td><td class="tiptap-table-cell"><p>一台 24 小时开机的云电脑</p></td><td class="tiptap-table-cell"><p>后端接口、工人、数据库都住在它上面</p></td></tr><tr><td class="tiptap-table-cell"><p>自建 PostgreSQL 数据库</p></td><td class="tiptap-table-cell"><p>装在服务器上的免费 SQL 数据库（读作 post-gres-Q-L）</p></td><td class="tiptap-table-cell"><p>店铺的实际数据放这里</p></td></tr><tr><td class="tiptap-table-cell"><p>worker（工人）</p></td><td class="tiptap-table-cell"><p>服务器上一个常驻的小程序</p></td><td class="tiptap-table-cell"><p>到点自动干活：拉数据、算东西、写进库</p></td></tr><tr><td class="tiptap-table-cell"><p>OSS</p></td><td class="tiptap-table-cell"><p>阿里云的对象存储</p></td><td class="tiptap-table-cell"><p>公开桶放网页文件；私有桶放原始数据留底和数据库备份</p></td></tr><tr><td class="tiptap-table-cell"><p>Supabase</p></td><td class="tiptap-table-cell"><p>一个现成的"登录+权限"云服务，免费档就够</p></td><td class="tiptap-table-cell"><p>只管谁能登录、谁能看什么，不存店铺实际数据</p></td></tr><tr><td class="tiptap-table-cell"><p>前端</p></td><td class="tiptap-table-cell"><p>你在浏览器里看到的网页</p></td><td class="tiptap-table-cell"><p>放在 OSS 公开桶里，前面挂 CDN 加速</p></td></tr></table></div><p>（名字叫"四件套"，数出来不止四件，别纠结，就是这一整套。）</p><hr><h2>1. 先把要花钱、要等的事办了（这一节你自己做，AI 帮不上）</h2><h3>1.1 采购清单</h3><p>教程主线用阿里云（我自己全套都在阿里云）。腾讯云同理，名字换一下：OSS 叫 COS，其他一样。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>买什么</p></th><th class="tiptap-table-header"><p>怎么选</p></th><th class="tiptap-table-header"><p>大概花费</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>服务器</strong></p></td><td class="tiptap-table-cell"><p>阿里云「轻量应用服务器」或 ECS 都行；<strong>2 核 4G、系统盘 40G 以上、系统选 Ubuntu 22.04</strong>；地区选离你近的国内节点；🔴 <strong>至少买 3 个月以上的包年包月</strong>（不然拿不到备案服务码）；要一台<strong>干净的新机器</strong>，别拿跑着别的乱七八糟东西的旧机器凑合</p></td><td class="tiptap-table-cell"><p>新用户活动价一年8块，以后台为准</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>域名</strong></p></td><td class="tiptap-table-cell"><p>阿里云「域名注册」里买；后缀选 <strong>.com （有些花哨后缀备不了案）；🔴 </strong>域名里别带 amz、amazon 这类字样**——我自己的域名就因为带 amz，申请公共开发者时被判"Amazon 擦边"拒过</p></td><td class="tiptap-table-cell"><p>.com 一年几十到一百块</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>OSS</strong></p></td><td class="tiptap-table-cell"><p>先开通就行，按量付费，第 3.6 段才用到</p></td><td class="tiptap-table-cell"><p>这个用量一个月几块钱</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Supabase</strong></p></td><td class="tiptap-table-cell"><p><a target="_blank" href="http://supabase.com">supabase.com</a> 注册一个账号，免费档。先不用建项目，第 3.3 段让 AI 带你建</p></td><td class="tiptap-table-cell"><p>0</p></td></tr></table></div><h3>1.2 顺序有讲究</h3><p>备案是整条线上最慢的一环，要 1–3 周，而且有前置条件。所以顺序是：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">① 买服务器（3 个月以上）
+      ↓
+② 买域名 → 立刻做域名实名认证（1–2 天）
+      ↓
+③ 实名通过后等 2–3 天（阿里云要求实名信息同步完才能备案）
+      ↓
+④ 提交备案（1–3 周）
+      ↓  等的这段时间不闲着：第 3 节的第 1–6 段都不需要域名，先做
+⑤ 备案下来 → 做第 7 段，前端上线
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>🔴 <strong>备案没下来，不耽误干活。</strong> 服务器上的程序、数据库、工人、接口，全都可以先建、先跑、先验收——只不过这段时间你在浏览器里访问用的是服务器的 IP 地址（一串数字），而不是域名；域名这时候还没解析到服务器上。等备案通过，第 7 段把域名接上去，网址才从 IP 变成你的域名。所以提交完备案别干等，直接往下做。</p><p><strong>不想备案怎么办：</strong> 服务器买香港或海外节点，前端用 Cloudflare Pages 代替 OSS。不用备案，代价是国内访问慢一点。后面的七段指令照样能用，你只需要在启动提示词里告诉 AI"我的服务器在香港/海外，前端用 Cloudflare Pages"。</p><h3>1.3 备案怎么走</h3><p>不用我截图教，阿里云后台搜「ICP 备案」进去，全程有官方指引，跟着点就行。我只说指引里不会告诉你的几件事：</p><p><strong>要准备的材料</strong></p><ul><li><p>个人备案：身份证、手机号、邮箱。</p></li><li><p>企业备案：营业执照、法人身份证、网站负责人身份证和手机号。<strong>有公司的建议用企业主体备</strong>，后面省事。</p></li><li><p>服务器的「备案服务码」：在阿里云备案后台申请，绑定你刚买的那台服务器。</p></li></ul><p><strong>流程四步</strong><br>填写信息 → 阿里云初审（1–2 个工作日，会有人打电话核实，记得接）→ 工信部短信核验（收到短信 24 小时内要点，过期要重来）→ 管局审核（几天到 3 周不等）。</p><p><strong>最常见的被打回原因</strong></p><ol><li><p><strong>网站名称不合规。</strong> 个人备案的名称不能带"公司、商城、平台、亚马逊、跨境"这类词，也不能用域名或纯英文当名称。起个朴素的，比如"某某的学习笔记"。</p></li><li><p>🔴 <strong>备案期间网站能打开。</strong> 审核期间域名必须是"打不开"的状态。所以备案下来之前，<strong>不要把域名解析到服务器</strong>，这也是为什么第 7 段要放最后。</p></li><li><p>域名实名的人和备案主体不是同一个（用公司备案，域名就得实名在公司名下）。</p></li><li><p>电话没接、短信核验超时。</p></li></ol><p><strong>备案下来之后</strong><br>网页底部要放备案号，并链接到 <a target="_blank" href="http://beian.miit.gov.cn">beian.miit.gov.cn</a>（第 7 段会让 AI 加）；30 天内再做一个「公安联网备案」，阿里云后台同样有入口和指引。</p><hr><h2>2. 开工前：你的 AI 在哪干活</h2><p>这篇默认你用的是能操作电脑的 AI（Claude Code、Codex 这一类，星球前面《AI 基建准备》讲过）。它跑在你自己的电脑上，通过 SSH 远程登录你的服务器去敲命令。</p><p>你全程只做四件事：</p><ol><li><p>把指令块<strong>整段</strong>复制给 AI（段头段尾那两行是给 AI 看的路标，别删）；</p></li><li><p>AI 让你确认的时候看一眼再点头；</p></li><li><p>🔴 <strong>密码、密钥这类东西不要贴进聊天框。</strong> 你不用自己登服务器：AI 会在你电脑上生成一个待填的小文件，你用记事本填好保存，AI 把它传上服务器，再删掉你电脑上那一份；</p></li><li><p>按每段的验收点验收，过了再发下一段。<strong>发下一段之前，先看 AI 的进度记录写了没有。</strong></p></li></ol><hr><h2>3. 七段指令</h2><h3>启动提示词（第一个发，只发一次）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【AI 搭建最小四件套】启动说明。先读完，不要动手。
+
+我要从零搭一套最小基建，终点是：用我自己的域名打开登录页 → 登录 → 看到一张测试页，
+测试页上显示"工人最近 5 次打卡时间"——服务器上的工人每 5 分钟往自建 PostgreSQL 数据库的「打卡表」里记一行"我在，现在几点"。
+
+一、全图：共 7 段，我会一段一段发给你
+  第 1 段 服务器初始化        留底：SSH 密钥登录、Node/pm2/nginx 装好      状态→「服务器就绪」
+  第 2 段 自建 PostgreSQL 数据库 留底：数据库+测试表，只允许本机连接          状态→「库就绪」
+  第 3 段 Supabase 登录与租户   留底：项目、租户表、成员表、店铺登记簿、权限    状态→「登录就绪」
+  第 4 段 后端接口             留底：一个验登录、读自建库的测试接口           状态→「接口就绪」
+  第 5 段 worker 工人          留底：独立进程，每 5 分钟打一次卡               状态→「工人就绪」
+  第 6 段 OSS 两个桶+每晚备份   留底：公开桶、私有桶（已加密）、备份任务        状态→「存储就绪」
+  第 7 段 前端上线（等备案）    留底：登录页+测试页，域名、CDN、HTTPS          状态→「上线」
+
+二、铁律
+  1. 每段只推进一站。收到某一段，先核对它写的"前提"，对不上就停下告诉我，不许硬做，也不许提前做后面的段。
+  2. 第 1–6 段不依赖域名，全部用服务器 IP 调试。中间状态（比如接口只能用 IP 访问、页面还没上线）是计划内的，不是 bug，不要去"修"。
+  3. 任何密码、密钥，都只存在服务器上的 .env 文件里，而且不经过聊天框。我不会操作服务器，所以每次需要填密钥时按这个固定流程走：
+     ① 你在我本地项目目录生成一个文件 待填-env新增项.txt（只有变量名和等号，值留空；能由你随机生成的密钥你直接填好，不要显示给我）；
+     ② 你告诉我每一项去哪里找、怎么填，我用记事本打开填好保存，回你一句"填好了"；
+     ③ 你把这几行追加到服务器 /srv/app/.env 的末尾（不覆盖原有内容，权限保持只有所有者可读写），只检查"变量名存在且值不为空"，不打印值；
+     ④ 你删除我本地的 待填-env新增项.txt 并告诉我已删除。
+     你不要打开、打印、复述这个文件里的值，也不要把密钥写进代码、日志或任何记忆文件。
+  4. 每做一步，先用一句人话告诉我"这一步是干什么的"，再执行。我是小白。
+  5. 出错了先把报错原文给我看并解释，同一个问题试 2 次还不行就停下问我。
+
+三、项目记忆文件
+  现在就在我本地项目目录下建一份文件，文件名固定为 亚马逊工作台-项目记忆.md（名字不要改，以后每一篇教程、每一次进场都按这个名字找它），固定写清这些（现在不知道的先写"待填"）：
+  服务器（厂商/IP/系统）｜本地代码目录｜服务器上的代码目录｜自建 PostgreSQL 数据库（库名/只本机连接）｜
+  OSS 公开桶、私有桶（各放什么）｜Supabase 项目（只管登录/租户/权限/登记簿）｜域名与备案状态｜
+  前端有几个页面、各是什么、放在哪｜线上怎么核对当前跑的是哪一版。
+  最后加一句话关系链：前端（OSS 公开桶）→ 后端接口（服务器）→ 去 Supabase 验登录查权限 → 读自建库；工人（服务器）→ 写自建库；备份 → OSS 私有桶。
+  每一段验收通过后，你要主动更新这份文件，并提醒我看一眼。
+
+四、进度记录
+  在亚马逊工作台-项目记忆.md末尾维护「进度记录」，每段固定四行：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：用自己的话把 7 段路线图复述一遍，建好亚马逊工作台-项目记忆.md，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：服务器初始化</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 7 段：服务器初始化。
+前提：我有一台全新的 Ubuntu 22.04 服务器，公网 IP【】，目前用 root 密码登录；亚马逊工作台-项目记忆.md已建好。
+这一段只做服务器基础环境，做到"验收通过"就停，不装数据库（那是第 2 段）。
+
+请带我完成：
+1. 在我本地生成一对 SSH 密钥，配置成用密钥登录服务器；确认密钥能登录之后，再关闭密码登录。
+2. 安装 Node.js 20 LTS、pm2、git、nginx。
+3. 服务器自带防火墙只放行 22、80、443 三个端口；并一步步告诉我去阿里云控制台的安全组/防火墙页面怎么设成同样的规则。
+4. 建项目目录 /srv/app/，里面建 .env 文件（权限设成只有所有者可读写），内容先留空。
+5. 设置服务器时区为 Asia/Shanghai。
+
+验收：给我看 node、pm2、nginx 的版本号；用浏览器打开 http://【IP】 能看到 nginx 默认页；新开一个终端用密钥能登录、用密码登录被拒绝。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（第 1 段／服务器初始化／留底=密钥登录+Node+pm2+nginx，状态=服务器就绪／下一段=第 2 段 自建 PostgreSQL 数据库），然后停下等我发第 2 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：自建 PostgreSQL 数据库</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 7 段：自建 PostgreSQL 数据库。
+前提：进度记录里第 1 段已完成，状态=服务器就绪。对不上就停下告诉我。
+这一段只装数据库、建一张测试表，做到"验收通过"就停。不写接口、不写工人。
+
+请带我完成：
+1. 安装 PostgreSQL 16。
+2. 🔴 确认它只监听本机（127.0.0.1），5432 端口不对公网开放；防火墙和阿里云安全组里都不要放行 5432。做完后从我本地电脑探测一下这个端口，证明外面连不上。
+3. 建一个数据库 appdb 和一个专用账号 appuser。数据库密码由你在服务器上随机生成一个足够长的，直接写进 /srv/app/.env 的 DATABASE_URL 里，不要显示给我，也不要记到别处。
+4. 建一张最简单的测试表「打卡表」punch：只有两列——编号、打卡时间。
+5. 手动插入一行，当作第一次打卡。
+
+验收：在服务器上查询打卡表能看到那一行；从我本地电脑连 【IP】:5432 连不上。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=库就绪／下一段=第 3 段 Supabase 登录与租户），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：Supabase 登录与租户</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 7 段：Supabase 登录与租户。
+前提：进度记录里第 2 段已完成，状态=库就绪；我已注册 Supabase 账号，还没建项目。
+这一段只在 Supabase 里做事，不碰服务器上的自建库。做到"验收通过"就停。
+
+🔴 分工铁律先记住：Supabase 只管"谁能登录、属于哪个租户、能看什么、数据放在哪"，是免费档。店铺的实际数据一律放服务器自建库，任何时候都不要往 Supabase 里建业务数据表。
+
+请带我完成：
+1. 一步步告诉我在 Supabase 网页上怎么建项目（区域选新加坡或东京），怎么打开邮箱+密码登录。
+2. 告诉我项目的 URL、anon key、service_role key 分别在哪找、分别是干什么的。
+   - anon key：可以出现在前端；
+   - 🔴 service_role key：只能放服务器的 .env，绝不进前端、不进代码、不发到聊天框。第 4 段开工时按固定流程放上服务器，这一段先别管它。
+3. 给我建表 SQL（我自己粘到 Supabase 的 SQL 编辑器里跑）：
+   - 租户表：一家公司/一个团队一行；
+   - 成员表：哪个用户属于哪个租户、什么角色（老板/主管/运营）；
+   - 店铺登记簿：哪个店铺属于哪个租户、哪些站点、对应自建库里的哪个店铺编号（只存这种"登记信息"，不存数据）；
+   - 权限表：哪个角色/哪个成员能看哪些店铺、哪些功能菜单。
+4. 给这四张表打开行级权限（RLS）：登录用户只能读到自己所在租户的行；写入只允许服务端。用一句人话给我解释每条规则在防什么。
+5. 带我注册第一个账号（我自己），并把我登记成"租户 1 的老板"；在店铺登记簿里放一个测试店铺。
+
+验收：我能用邮箱密码登录成功；成员表里有我这一行；我再注册一个小号，小号登录后读不到租户 1 的任何一行。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=登录就绪／下一段=第 4 段 后端接口），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：后端接口</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 7 段：后端接口。
+前提：进度记录里第 3 段已完成，状态=登录就绪；.env 里已有 DATABASE_URL。
+开工第一件事：按启动说明铁律 3 的固定流程（待填-env新增项.txt → 我填 → 你传服务器 → 删本地），带我把 SUPABASE_URL 和 SUPABASE_SERVICE_ROLE_KEY 放进服务器 .env。
+这一段只写一个测试接口，做到"验收通过"就停。不写工人、不写前端页面。
+
+请带我完成：
+1. 在 /srv/app/server 建一个 Node.js + Express 后端。目录规矩：入口文件只做公共的事（读 .env、验登录、挂载路由）；每个功能一个文件夹、文件与文件夹同名，例如 features/punch/punch.js。以后加功能一律新建文件夹，不许把多个功能写进同一个文件。
+2. 写一个"验登录"的公共环节，严格按这个顺序：
+   a. 从请求头取登录凭证，没有 → 401；
+   b. 🔴 拿这个凭证去 Supabase 远程验真（不能只在本地解开看一眼里面写的名字），验不过 → 401；
+   c. 用验出来的用户去查成员表，得到租户和角色，查不到 → 403；
+   d. 查店铺登记簿和权限表，得到"这个人能看的店铺编号列表"；
+   e. 🔴 租户编号、店铺编号一律用上面查出来的，绝不使用前端传过来的。
+3. 写测试接口 GET /api/punch/latest：验登录通过后，去自建库打卡表查最近 5 次打卡时间返回。
+   （打卡表是测试用的，不分租户。但请在 README 里写明规矩：以后每张真正的业务表都必须带"租户编号、店铺编号"两列，每条查询都必须带这两个条件。）
+4. 后端只监听本机端口，用 pm2 托管（进程名 app-server）；nginx 把 /api/ 转发给它。现在先用 http://【IP】/api/ 访问，HTTPS 等第 7 段。
+5. 写一份 README.md，讲清楚目录结构和"以后怎么加一个新功能"。
+
+验收（你写一个小测试脚本演示给我看）：不带凭证 → 401；带一个乱编的凭证 → 401；我的账号登录后带真凭证 → 200 并返回数据；小号（不属于租户 1）→ 403 或空。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=接口就绪／下一段=第 5 段 worker 工人），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：worker 工人</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 7 段：worker 工人。
+前提：进度记录里第 4 段已完成，状态=接口就绪。
+这一段只做一个最小的工人，做到"验收通过"就停。
+
+请带我完成：
+1. 在 /srv/app/worker 建一个独立的 Node.js 小程序：每 5 分钟往自建库打卡表写一行当前时间，就像上班打卡。
+2. 🔴 工人必须是独立进程：用 pm2 单独托管（进程名 app-worker），和 app-server 分开。以后重启工人不影响接口，重启接口不影响工人。重启时只许重启单个进程，永远不要用"全部重启"。
+3. 工人出错要写日志并继续跑，不能一个错误就整个退出。
+4. 设置 pm2 开机自启，服务器重启后两个进程能自己起来。
+
+验收：pm2 列表里 app-server、app-worker 两个都在线；等 10 分钟，打卡表多了 2 行；调 /api/punch/latest 能看到最新的打卡时间。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=工人就绪／下一段=第 6 段 OSS 两个桶+每晚备份），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：OSS 两个桶 + 每晚备份</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 7 段：OSS 两个桶 + 每晚备份。
+前提：进度记录里第 5 段已完成，状态=工人就绪；我已开通阿里云 OSS。
+这一段只建桶和备份，做到"验收通过"就停。前端文件先不上传（第 7 段做）。
+
+请一步步告诉我在阿里云控制台怎么做（我来点，你来讲）：
+1. 建两个桶，地域选和服务器同一个（同地域走内网，快而且不花流量费）：
+   - 公开桶：以后放前端网页文件，读权限=公共读；
+   - 私有桶：放原始数据留底和数据库备份，读写权限=私有；🔴 建好第一件事：在桶设置里打开「服务端加密」（AES-256）。
+   🔴 两个桶绝不混用：经营数据永远不进公开桶。
+2. 建一个 RAM 子账号，只授予这两个桶的读写权限（不要用主账号的密钥）。它的 AccessKey 按启动说明铁律 3 的固定流程放进服务器 .env（不经过聊天框）。
+3. 在服务器上装 ossutil，用 .env 里的密钥配置好。
+4. 写一个备份脚本：每天凌晨 4 点把 appdb 整库导出、压缩，上传到私有桶的 backup/ 目录，按日期命名；本机只留最近 3 天。
+5. 给私有桶的 backup/ 目录设生命周期规则：30 天以上的自动删除。
+6. 在私有桶里预留 raw/ 目录：以后从 API 拉下来的原始数据按 raw/类型/日期/ 存放。现在只建目录约定，写进亚马逊工作台-项目记忆.md。
+
+验收：手动跑一次备份脚本，私有桶 backup/ 里出现今天的备份文件；用浏览器直接访问这个文件的地址，打不开（被拒绝）才对。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=存储就绪／下一段=第 7 段 前端上线，需等备案通过），然后停下。备案没下来之前，不要开始第 7 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 7 段：前端上线（备案下来再做）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 7 段／共 7 段：前端上线。
+前提：进度记录里第 6 段已完成，状态=存储就绪；🔴 我的域名【】备案已通过（备案号【】）。备案没通过就停下，不要做。
+这一段做完，整条主线结束。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的任何一个 ERP 或后台系统，截两张图给我：①登录页；②登录失败时的提示。"
+我发图后，你用文字复述你看到的交互逻辑（有哪些输入框、按钮、出错怎么提示、登录成功后去哪），我确认后你再写。只参考交互，不照抄样式。
+
+然后带我完成：
+1. 两个页面，纯 HTML + Tailwind CSS：
+   - 登录页：邮箱+密码，用 Supabase 登录（前端只用 anon key）；
+   - 测试页：一句"你好，【登录邮箱】"，下面列出 /api/punch/latest 返回的"工人最近 5 次打卡时间"。
+   页面规矩：
+   - 测试页最开头先检查有没有登录，没登录直接跳回登录页；
+   - 🔴 每次向后端要数据之前，都向 Supabase 取一次最新的登录凭证（凭证 1 小时过期，不能存一个一直用）；收到 401 就刷新凭证重试一次，还不行再跳登录页；
+   - 页面底部放备案号，链接到 https://beian.miit.gov.cn 。
+2. 域名规划：www.【域名】→ 前端；api.【域名】→ 服务器上的后端。一步步告诉我在阿里云控制台怎么做：
+   - 公开桶绑定 www 域名、打开静态网站托管（默认首页=登录页）；
+   - 给 www 开 CDN 加速、申请免费 HTTPS 证书并打开强制 HTTPS；
+   - api 子域名解析到服务器 IP，在 nginx 上配 HTTPS 证书，🔴 只允许 TLS 1.2 及以上；
+   - 后端只允许来自 https://www.【域名】的跨域请求。
+3. 把两个页面上传到公开桶。告诉我以后改了页面怎么重新上传、怎么刷新 CDN 缓存，并把这两条命令写进亚马逊工作台-项目记忆.md。
+4. 关掉 http://【IP】/api/ 这个临时入口，以后只走 https://api.【域名】。
+
+验收：用手机流量（不连 WiFi）打开 https://www.【域名】 → 登录页；输错密码有提示；登录成功进测试页，看到工人的打卡时间，过 5 分钟刷新，最新一条变了；不登录直接打开测试页地址，会被踢回登录页；浏览器地址栏有小锁。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（第 7 段／前端上线／状态=上线／主线到此结束）。然后把亚马逊工作台-项目记忆.md完整念给我听一遍，我核对。不要自己接着做任何别的功能。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>4. 做完之后，你手里有什么</h2><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">https://www.你的域名（登录页、测试页）      ← OSS 公开桶 + CDN
+        │ 带登录凭证
+        ▼
+https://api.你的域名（后端接口）            ← 服务器
+        │ 验登录、查租户和权限 ──→ Supabase（免费档）
+        ▼
+自建 PostgreSQL 数据库 ←── 工人每 5 分钟打一次卡  ← 服务器
+        │ 每晚备份
+        ▼
+OSS 私有桶（已加密）
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>把"打卡时间"换成"搜索词报告"，把"测试页"换成"搜索词分析看板"，就是后面两篇要做的事。骨架一模一样，所以这条线一定要自己亲手跑通一遍。</p><p><strong>三件 AI 不会替你记的事，现在就写进日历：</strong> 服务器到期日、域名到期日、备案后 30 天内做公安联网备案。</p><hr><h2>5. 体检（已经有四件套的同学，只做这一节）</h2><p>你的四件套是之前跟练时搭的，当时不接 API、数据量也小。现在要往里放店铺的真实经营数据了，先体检一遍。把下面这段发给你的 AI：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【四件套体检】第 1 段／共 1 段。
+前提：我已经有一套在跑的基建（服务器、前端、工人、OSS、Supabase）。这一段只检查、出报告，不许改任何东西。
+
+请先在我的本地项目目录里找 亚马逊工作台-项目记忆.md 和后端 README.md 来读（找不到就找内容类似的文件，告诉我它叫什么、在哪，由我决定是否改名成这个固定名字），然后逐条检查，每条回答"达标／不达标／不确定"，并附上你是怎么查的：
+1. 服务器上有没有自建 PostgreSQL 数据库？有的话，5432 端口是不是只允许本机连接、公网连不上？
+2. 现在有没有把大批量业务数据存在 Supabase 里？（以后店铺实际数据要放自建库，Supabase 只留登录、租户、成员、权限、店铺登记簿。）
+3. Supabase 里有没有：租户表、成员表、店铺登记簿、权限表？行级权限（RLS）开了没有？
+4. 后端接口验登录，是不是"拿凭证去 Supabase 远程验真 + 查成员表"？有没有哪个接口直接相信了前端传来的租户编号或店铺编号？（逐个接口列出来）
+5. 自建库的业务表是不是都带租户、店铺两列，查询是不是都带了这两个条件？
+6. 工人是不是 pm2 独立进程、和接口进程分开？有没有同步日志表？
+7. OSS 是不是分了公开桶和私有桶？私有桶的服务端加密开了没有？经营数据有没有误放在公开桶里？
+8. 数据库有没有每晚自动备份到私有桶？最近一份备份是哪天的？
+9. 前端页面每次请求前是不是取最新登录凭证？未登录直接打开内页会不会被拦？
+10. service_role key、数据库密码、OSS 密钥，有没有出现在前端代码、代码仓库或聊天记录里？
+11. api 域名的 HTTPS 是不是只允许 TLS 1.2 及以上？
+
+输出一张体检表，最后列"整改清单"，按严重程度排序（会泄露数据的排最前）。
+然后停下。整改哪几条、什么时候改，由我决定；我说改哪条，你再回到本篇对应的那一段，按那一段的做法补。
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>体检表全部达标，你的四件套就可以接 API 了。</p><hr><p>下一篇：《Ads-API 打通》——建应用、关联、授权，在你自己的店铺授权页上看到各站点的广告账户。</p></div></div>
+        </div>
+        <div class="milkdown-preview"><div class="tiptap-wrapper"><blockquote><p>这篇是一篇独立的基建帖。以后不管跟练什么工具——广告、库存、日报周报——只要需要"有个网站、能登录、后台有人干活、数据有地方放"，做过关键词作战词表可以根据提示跳着看，这篇是为了接通亚马逊 API 的基建准备。</p><p>老规矩：概念给人，不懂的地方让 ai 给你解释，你懂了再动手做，操作给 AI。你要做的是花钱、等审核、把指令一段一段发给你的 AI、验收。敲命令的事全归 AI。</p></blockquote><h2>先说概念：AI 落地的四种"住处"</h2><p>大家让 AI 帮忙干活，做出来的东西（我叫它 workflow：一条"拿数据 → 判断 → 出结果"的固定流水线）总得有个地方住。星球里常见的有四种住法，先搞清楚各自是什么、到哪一步就不够用了：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>住处</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>好处</p></th><th class="tiptap-table-header"><p>到哪一步不够用</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>本地</strong></p></td><td class="tiptap-table-cell"><p>workflow 跑在你自己电脑上，你叫 AI 一次它跑一次</p></td><td class="tiptap-table-cell"><p>零成本、今天就能用，适合自己试、自己分析</p></td><td class="tiptap-table-cell"><p>电脑一关就停；只有你能用；同事要看得你发文件；没法"每天早上自动跑好等你"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>飞书 / 多维表格</strong></p></td><td class="tiptap-table-cell"><p>数据放飞书表格，用它自带的自动化和 AI 字段</p></td><td class="tiptap-table-cell"><p>团队都能看、上手快、不用买服务器</p></td><td class="tiptap-table-cell"><p>数据量一大就卡；逻辑稍复杂就绕不开限制；接亚马逊 API 这种要保管令牌、要定时大批量拉数的活，它干不了</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>RPA</strong></p></td><td class="tiptap-table-cell"><p>让机器人模拟人去点后台、下载报表</p></td><td class="tiptap-table-cell"><p>没有 API 也能拿到数据</p></td><td class="tiptap-table-cell"><p>后台页面一改版就坏；慢；它只解决"拿数据"，拿下来放哪、谁来算、给谁看，还是没着落</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>自己的四件套</strong></p></td><td class="tiptap-table-cell"><p>一台服务器 + 数据库 + 工人 + 网页（就是这篇要搭的）</p></td><td class="tiptap-table-cell"><p>24 小时自己跑；团队登录就能用、各看各的权限；数据在自己手里；能接 API，也能接 RPA 和报表</p></td><td class="tiptap-table-cell"><p>要花一点钱、要花几天搭一次</p></td></tr></table></div><p>这四种不是谁淘汰谁，是<strong>一级一级往上走</strong>：自己试 → 本地；小团队轻量协作 → 飞书；没 API 要拿数据 → RPA。而当你想要的是"<strong>到点自动跑、跑完全团队都能看、数据越攒越多还不乱</strong>"——尤其是要接亚马逊 API 的时候——前三种都接不住，就得有自己的四件套。RPA 和报表也不冲突：它们是"拿数据"的一种方式，拿回来的数据照样放进四件套里。</p><p>搭一次，后面所有工具都住在这上面。</p><hr><p><strong>做完你会得到什么：</strong> 用你自己的域名打开一个登录页 → 登录 → 看到一张测试页，上面写着"工人最近 5 次打卡时间"——那是后台工人每 5 分钟自己往你服务器数据库里记的。这条线通了，四件套就齐了；往后所有工具，都只是在这条线上换内容。</p><p><strong>这篇没有作业。</strong> 每一段有验收点，过了就往下走。整个系列的作业放在最后的《搜索词分析看板》一起交。</p><hr><h2>0. 谁需要做这篇</h2><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>你是谁</p></th><th class="tiptap-table-header"><p>怎么用这篇</p></th></tr><tr><td class="tiptap-table-cell"><p>没有任何基建的（上一篇里的第②种人，或者新来的同学）</p></td><td class="tiptap-table-cell"><p>从头到尾照做</p></td></tr><tr><td class="tiptap-table-cell"><p>做过关键词作战总表 / Listing 诊断、已经有四件套的（第①③种人）</p></td><td class="tiptap-table-cell"><p><strong>只做第 5 节「体检」</strong>，缺哪补哪，不用重搭</p></td></tr></table></div><p>先认一下四件套各是什么（上一篇《Ads-API 部署方案》第 1 节讲过为什么这么分，这里只列名字）：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>件</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>白话</p></th></tr><tr><td class="tiptap-table-cell"><p>服务器</p></td><td class="tiptap-table-cell"><p>一台 24 小时开机的云电脑</p></td><td class="tiptap-table-cell"><p>后端接口、工人、数据库都住在它上面</p></td></tr><tr><td class="tiptap-table-cell"><p>自建 PostgreSQL 数据库</p></td><td class="tiptap-table-cell"><p>装在服务器上的免费 SQL 数据库（读作 post-gres-Q-L）</p></td><td class="tiptap-table-cell"><p>店铺的实际数据放这里</p></td></tr><tr><td class="tiptap-table-cell"><p>worker（工人）</p></td><td class="tiptap-table-cell"><p>服务器上一个常驻的小程序</p></td><td class="tiptap-table-cell"><p>到点自动干活：拉数据、算东西、写进库</p></td></tr><tr><td class="tiptap-table-cell"><p>OSS</p></td><td class="tiptap-table-cell"><p>阿里云的对象存储</p></td><td class="tiptap-table-cell"><p>公开桶放网页文件；私有桶放原始数据留底和数据库备份</p></td></tr><tr><td class="tiptap-table-cell"><p>Supabase</p></td><td class="tiptap-table-cell"><p>一个现成的"登录+权限"云服务，免费档就够</p></td><td class="tiptap-table-cell"><p>只管谁能登录、谁能看什么，不存店铺实际数据</p></td></tr><tr><td class="tiptap-table-cell"><p>前端</p></td><td class="tiptap-table-cell"><p>你在浏览器里看到的网页</p></td><td class="tiptap-table-cell"><p>放在 OSS 公开桶里，前面挂 CDN 加速</p></td></tr></table></div><p>（名字叫"四件套"，数出来不止四件，别纠结，就是这一整套。）</p><hr><h2>1. 先把要花钱、要等的事办了（这一节你自己做，AI 帮不上）</h2><h3>1.1 采购清单</h3><p>教程主线用阿里云（我自己全套都在阿里云）。腾讯云同理，名字换一下：OSS 叫 COS，其他一样。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>买什么</p></th><th class="tiptap-table-header"><p>怎么选</p></th><th class="tiptap-table-header"><p>大概花费</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>服务器</strong></p></td><td class="tiptap-table-cell"><p>阿里云「轻量应用服务器」或 ECS 都行；<strong>2 核 4G、系统盘 40G 以上、系统选 Ubuntu 22.04</strong>；地区选离你近的国内节点；🔴 <strong>至少买 3 个月以上的包年包月</strong>（不然拿不到备案服务码）；要一台<strong>干净的新机器</strong>，别拿跑着别的乱七八糟东西的旧机器凑合</p></td><td class="tiptap-table-cell"><p>新用户活动价一年8块，以后台为准</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>域名</strong></p></td><td class="tiptap-table-cell"><p>阿里云「域名注册」里买；后缀选 <strong>.com （有些花哨后缀备不了案）；🔴 </strong>域名里别带 amz、amazon 这类字样**——我自己的域名就因为带 amz，申请公共开发者时被判"Amazon 擦边"拒过</p></td><td class="tiptap-table-cell"><p>.com 一年几十到一百块</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>OSS</strong></p></td><td class="tiptap-table-cell"><p>先开通就行，按量付费，第 3.6 段才用到</p></td><td class="tiptap-table-cell"><p>这个用量一个月几块钱</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Supabase</strong></p></td><td class="tiptap-table-cell"><p><a target="_blank" href="http://supabase.com">supabase.com</a> 注册一个账号，免费档。先不用建项目，第 3.3 段让 AI 带你建</p></td><td class="tiptap-table-cell"><p>0</p></td></tr></table></div><h3>1.2 顺序有讲究</h3><p>备案是整条线上最慢的一环，要 1–3 周，而且有前置条件。所以顺序是：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">① 买服务器（3 个月以上）
+      ↓
+② 买域名 → 立刻做域名实名认证（1–2 天）
+      ↓
+③ 实名通过后等 2–3 天（阿里云要求实名信息同步完才能备案）
+      ↓
+④ 提交备案（1–3 周）
+      ↓  等的这段时间不闲着：第 3 节的第 1–6 段都不需要域名，先做
+⑤ 备案下来 → 做第 7 段，前端上线
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>🔴 <strong>备案没下来，不耽误干活。</strong> 服务器上的程序、数据库、工人、接口，全都可以先建、先跑、先验收——只不过这段时间你在浏览器里访问用的是服务器的 IP 地址（一串数字），而不是域名；域名这时候还没解析到服务器上。等备案通过，第 7 段把域名接上去，网址才从 IP 变成你的域名。所以提交完备案别干等，直接往下做。</p><p><strong>不想备案怎么办：</strong> 服务器买香港或海外节点，前端用 Cloudflare Pages 代替 OSS。不用备案，代价是国内访问慢一点。后面的七段指令照样能用，你只需要在启动提示词里告诉 AI"我的服务器在香港/海外，前端用 Cloudflare Pages"。</p><h3>1.3 备案怎么走</h3><p>不用我截图教，阿里云后台搜「ICP 备案」进去，全程有官方指引，跟着点就行。我只说指引里不会告诉你的几件事：</p><p><strong>要准备的材料</strong></p><ul><li><p>个人备案：身份证、手机号、邮箱。</p></li><li><p>企业备案：营业执照、法人身份证、网站负责人身份证和手机号。<strong>有公司的建议用企业主体备</strong>，后面省事。</p></li><li><p>服务器的「备案服务码」：在阿里云备案后台申请，绑定你刚买的那台服务器。</p></li></ul><p><strong>流程四步</strong><br>填写信息 → 阿里云初审（1–2 个工作日，会有人打电话核实，记得接）→ 工信部短信核验（收到短信 24 小时内要点，过期要重来）→ 管局审核（几天到 3 周不等）。</p><p><strong>最常见的被打回原因</strong></p><ol><li><p><strong>网站名称不合规。</strong> 个人备案的名称不能带"公司、商城、平台、亚马逊、跨境"这类词，也不能用域名或纯英文当名称。起个朴素的，比如"某某的学习笔记"。</p></li><li><p>🔴 <strong>备案期间网站能打开。</strong> 审核期间域名必须是"打不开"的状态。所以备案下来之前，<strong>不要把域名解析到服务器</strong>，这也是为什么第 7 段要放最后。</p></li><li><p>域名实名的人和备案主体不是同一个（用公司备案，域名就得实名在公司名下）。</p></li><li><p>电话没接、短信核验超时。</p></li></ol><p><strong>备案下来之后</strong><br>网页底部要放备案号，并链接到 <a target="_blank" href="http://beian.miit.gov.cn">beian.miit.gov.cn</a>（第 7 段会让 AI 加）；30 天内再做一个「公安联网备案」，阿里云后台同样有入口和指引。</p><hr><h2>2. 开工前：你的 AI 在哪干活</h2><p>这篇默认你用的是能操作电脑的 AI（Claude Code、Codex 这一类，星球前面《AI 基建准备》讲过）。它跑在你自己的电脑上，通过 SSH 远程登录你的服务器去敲命令。</p><p>你全程只做四件事：</p><ol><li><p>把指令块<strong>整段</strong>复制给 AI（段头段尾那两行是给 AI 看的路标，别删）；</p></li><li><p>AI 让你确认的时候看一眼再点头；</p></li><li><p>🔴 <strong>密码、密钥这类东西不要贴进聊天框。</strong> 你不用自己登服务器：AI 会在你电脑上生成一个待填的小文件，你用记事本填好保存，AI 把它传上服务器，再删掉你电脑上那一份；</p></li><li><p>按每段的验收点验收，过了再发下一段。<strong>发下一段之前，先看 AI 的进度记录写了没有。</strong></p></li></ol><hr><h2>3. 七段指令</h2><h3>启动提示词（第一个发，只发一次）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【AI 搭建最小四件套】启动说明。先读完，不要动手。
+
+我要从零搭一套最小基建，终点是：用我自己的域名打开登录页 → 登录 → 看到一张测试页，
+测试页上显示"工人最近 5 次打卡时间"——服务器上的工人每 5 分钟往自建 PostgreSQL 数据库的「打卡表」里记一行"我在，现在几点"。
+
+一、全图：共 7 段，我会一段一段发给你
+  第 1 段 服务器初始化        留底：SSH 密钥登录、Node/pm2/nginx 装好      状态→「服务器就绪」
+  第 2 段 自建 PostgreSQL 数据库 留底：数据库+测试表，只允许本机连接          状态→「库就绪」
+  第 3 段 Supabase 登录与租户   留底：项目、租户表、成员表、店铺登记簿、权限    状态→「登录就绪」
+  第 4 段 后端接口             留底：一个验登录、读自建库的测试接口           状态→「接口就绪」
+  第 5 段 worker 工人          留底：独立进程，每 5 分钟打一次卡               状态→「工人就绪」
+  第 6 段 OSS 两个桶+每晚备份   留底：公开桶、私有桶（已加密）、备份任务        状态→「存储就绪」
+  第 7 段 前端上线（等备案）    留底：登录页+测试页，域名、CDN、HTTPS          状态→「上线」
+
+二、铁律
+  1. 每段只推进一站。收到某一段，先核对它写的"前提"，对不上就停下告诉我，不许硬做，也不许提前做后面的段。
+  2. 第 1–6 段不依赖域名，全部用服务器 IP 调试。中间状态（比如接口只能用 IP 访问、页面还没上线）是计划内的，不是 bug，不要去"修"。
+  3. 任何密码、密钥，都只存在服务器上的 .env 文件里，而且不经过聊天框。我不会操作服务器，所以每次需要填密钥时按这个固定流程走：
+     ① 你在我本地项目目录生成一个文件 待填-env新增项.txt（只有变量名和等号，值留空；能由你随机生成的密钥你直接填好，不要显示给我）；
+     ② 你告诉我每一项去哪里找、怎么填，我用记事本打开填好保存，回你一句"填好了"；
+     ③ 你把这几行追加到服务器 /srv/app/.env 的末尾（不覆盖原有内容，权限保持只有所有者可读写），只检查"变量名存在且值不为空"，不打印值；
+     ④ 你删除我本地的 待填-env新增项.txt 并告诉我已删除。
+     你不要打开、打印、复述这个文件里的值，也不要把密钥写进代码、日志或任何记忆文件。
+  4. 每做一步，先用一句人话告诉我"这一步是干什么的"，再执行。我是小白。
+  5. 出错了先把报错原文给我看并解释，同一个问题试 2 次还不行就停下问我。
+
+三、项目记忆文件
+  现在就在我本地项目目录下建一份文件，文件名固定为 亚马逊工作台-项目记忆.md（名字不要改，以后每一篇教程、每一次进场都按这个名字找它），固定写清这些（现在不知道的先写"待填"）：
+  服务器（厂商/IP/系统）｜本地代码目录｜服务器上的代码目录｜自建 PostgreSQL 数据库（库名/只本机连接）｜
+  OSS 公开桶、私有桶（各放什么）｜Supabase 项目（只管登录/租户/权限/登记簿）｜域名与备案状态｜
+  前端有几个页面、各是什么、放在哪｜线上怎么核对当前跑的是哪一版。
+  最后加一句话关系链：前端（OSS 公开桶）→ 后端接口（服务器）→ 去 Supabase 验登录查权限 → 读自建库；工人（服务器）→ 写自建库；备份 → OSS 私有桶。
+  每一段验收通过后，你要主动更新这份文件，并提醒我看一眼。
+
+四、进度记录
+  在亚马逊工作台-项目记忆.md末尾维护「进度记录」，每段固定四行：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：用自己的话把 7 段路线图复述一遍，建好亚马逊工作台-项目记忆.md，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：服务器初始化</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 7 段：服务器初始化。
+前提：我有一台全新的 Ubuntu 22.04 服务器，公网 IP【】，目前用 root 密码登录；亚马逊工作台-项目记忆.md已建好。
+这一段只做服务器基础环境，做到"验收通过"就停，不装数据库（那是第 2 段）。
+
+请带我完成：
+1. 在我本地生成一对 SSH 密钥，配置成用密钥登录服务器；确认密钥能登录之后，再关闭密码登录。
+2. 安装 Node.js 20 LTS、pm2、git、nginx。
+3. 服务器自带防火墙只放行 22、80、443 三个端口；并一步步告诉我去阿里云控制台的安全组/防火墙页面怎么设成同样的规则。
+4. 建项目目录 /srv/app/，里面建 .env 文件（权限设成只有所有者可读写），内容先留空。
+5. 设置服务器时区为 Asia/Shanghai。
+
+验收：给我看 node、pm2、nginx 的版本号；用浏览器打开 http://【IP】 能看到 nginx 默认页；新开一个终端用密钥能登录、用密码登录被拒绝。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（第 1 段／服务器初始化／留底=密钥登录+Node+pm2+nginx，状态=服务器就绪／下一段=第 2 段 自建 PostgreSQL 数据库），然后停下等我发第 2 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：自建 PostgreSQL 数据库</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 7 段：自建 PostgreSQL 数据库。
+前提：进度记录里第 1 段已完成，状态=服务器就绪。对不上就停下告诉我。
+这一段只装数据库、建一张测试表，做到"验收通过"就停。不写接口、不写工人。
+
+请带我完成：
+1. 安装 PostgreSQL 16。
+2. 🔴 确认它只监听本机（127.0.0.1），5432 端口不对公网开放；防火墙和阿里云安全组里都不要放行 5432。做完后从我本地电脑探测一下这个端口，证明外面连不上。
+3. 建一个数据库 appdb 和一个专用账号 appuser。数据库密码由你在服务器上随机生成一个足够长的，直接写进 /srv/app/.env 的 DATABASE_URL 里，不要显示给我，也不要记到别处。
+4. 建一张最简单的测试表「打卡表」punch：只有两列——编号、打卡时间。
+5. 手动插入一行，当作第一次打卡。
+
+验收：在服务器上查询打卡表能看到那一行；从我本地电脑连 【IP】:5432 连不上。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=库就绪／下一段=第 3 段 Supabase 登录与租户），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：Supabase 登录与租户</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 7 段：Supabase 登录与租户。
+前提：进度记录里第 2 段已完成，状态=库就绪；我已注册 Supabase 账号，还没建项目。
+这一段只在 Supabase 里做事，不碰服务器上的自建库。做到"验收通过"就停。
+
+🔴 分工铁律先记住：Supabase 只管"谁能登录、属于哪个租户、能看什么、数据放在哪"，是免费档。店铺的实际数据一律放服务器自建库，任何时候都不要往 Supabase 里建业务数据表。
+
+请带我完成：
+1. 一步步告诉我在 Supabase 网页上怎么建项目（区域选新加坡或东京），怎么打开邮箱+密码登录。
+2. 告诉我项目的 URL、anon key、service_role key 分别在哪找、分别是干什么的。
+   - anon key：可以出现在前端；
+   - 🔴 service_role key：只能放服务器的 .env，绝不进前端、不进代码、不发到聊天框。第 4 段开工时按固定流程放上服务器，这一段先别管它。
+3. 给我建表 SQL（我自己粘到 Supabase 的 SQL 编辑器里跑）：
+   - 租户表：一家公司/一个团队一行；
+   - 成员表：哪个用户属于哪个租户、什么角色（老板/主管/运营）；
+   - 店铺登记簿：哪个店铺属于哪个租户、哪些站点、对应自建库里的哪个店铺编号（只存这种"登记信息"，不存数据）；
+   - 权限表：哪个角色/哪个成员能看哪些店铺、哪些功能菜单。
+4. 给这四张表打开行级权限（RLS）：登录用户只能读到自己所在租户的行；写入只允许服务端。用一句人话给我解释每条规则在防什么。
+5. 带我注册第一个账号（我自己），并把我登记成"租户 1 的老板"；在店铺登记簿里放一个测试店铺。
+
+验收：我能用邮箱密码登录成功；成员表里有我这一行；我再注册一个小号，小号登录后读不到租户 1 的任何一行。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=登录就绪／下一段=第 4 段 后端接口），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：后端接口</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 7 段：后端接口。
+前提：进度记录里第 3 段已完成，状态=登录就绪；.env 里已有 DATABASE_URL。
+开工第一件事：按启动说明铁律 3 的固定流程（待填-env新增项.txt → 我填 → 你传服务器 → 删本地），带我把 SUPABASE_URL 和 SUPABASE_SERVICE_ROLE_KEY 放进服务器 .env。
+这一段只写一个测试接口，做到"验收通过"就停。不写工人、不写前端页面。
+
+请带我完成：
+1. 在 /srv/app/server 建一个 Node.js + Express 后端。目录规矩：入口文件只做公共的事（读 .env、验登录、挂载路由）；每个功能一个文件夹、文件与文件夹同名，例如 features/punch/punch.js。以后加功能一律新建文件夹，不许把多个功能写进同一个文件。
+2. 写一个"验登录"的公共环节，严格按这个顺序：
+   a. 从请求头取登录凭证，没有 → 401；
+   b. 🔴 拿这个凭证去 Supabase 远程验真（不能只在本地解开看一眼里面写的名字），验不过 → 401；
+   c. 用验出来的用户去查成员表，得到租户和角色，查不到 → 403；
+   d. 查店铺登记簿和权限表，得到"这个人能看的店铺编号列表"；
+   e. 🔴 租户编号、店铺编号一律用上面查出来的，绝不使用前端传过来的。
+3. 写测试接口 GET /api/punch/latest：验登录通过后，去自建库打卡表查最近 5 次打卡时间返回。
+   （打卡表是测试用的，不分租户。但请在 README 里写明规矩：以后每张真正的业务表都必须带"租户编号、店铺编号"两列，每条查询都必须带这两个条件。）
+4. 后端只监听本机端口，用 pm2 托管（进程名 app-server）；nginx 把 /api/ 转发给它。现在先用 http://【IP】/api/ 访问，HTTPS 等第 7 段。
+5. 写一份 README.md，讲清楚目录结构和"以后怎么加一个新功能"。
+
+验收（你写一个小测试脚本演示给我看）：不带凭证 → 401；带一个乱编的凭证 → 401；我的账号登录后带真凭证 → 200 并返回数据；小号（不属于租户 1）→ 403 或空。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=接口就绪／下一段=第 5 段 worker 工人），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：worker 工人</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 7 段：worker 工人。
+前提：进度记录里第 4 段已完成，状态=接口就绪。
+这一段只做一个最小的工人，做到"验收通过"就停。
+
+请带我完成：
+1. 在 /srv/app/worker 建一个独立的 Node.js 小程序：每 5 分钟往自建库打卡表写一行当前时间，就像上班打卡。
+2. 🔴 工人必须是独立进程：用 pm2 单独托管（进程名 app-worker），和 app-server 分开。以后重启工人不影响接口，重启接口不影响工人。重启时只许重启单个进程，永远不要用"全部重启"。
+3. 工人出错要写日志并继续跑，不能一个错误就整个退出。
+4. 设置 pm2 开机自启，服务器重启后两个进程能自己起来。
+
+验收：pm2 列表里 app-server、app-worker 两个都在线；等 10 分钟，打卡表多了 2 行；调 /api/punch/latest 能看到最新的打卡时间。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=工人就绪／下一段=第 6 段 OSS 两个桶+每晚备份），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：OSS 两个桶 + 每晚备份</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 7 段：OSS 两个桶 + 每晚备份。
+前提：进度记录里第 5 段已完成，状态=工人就绪；我已开通阿里云 OSS。
+这一段只建桶和备份，做到"验收通过"就停。前端文件先不上传（第 7 段做）。
+
+请一步步告诉我在阿里云控制台怎么做（我来点，你来讲）：
+1. 建两个桶，地域选和服务器同一个（同地域走内网，快而且不花流量费）：
+   - 公开桶：以后放前端网页文件，读权限=公共读；
+   - 私有桶：放原始数据留底和数据库备份，读写权限=私有；🔴 建好第一件事：在桶设置里打开「服务端加密」（AES-256）。
+   🔴 两个桶绝不混用：经营数据永远不进公开桶。
+2. 建一个 RAM 子账号，只授予这两个桶的读写权限（不要用主账号的密钥）。它的 AccessKey 按启动说明铁律 3 的固定流程放进服务器 .env（不经过聊天框）。
+3. 在服务器上装 ossutil，用 .env 里的密钥配置好。
+4. 写一个备份脚本：每天凌晨 4 点把 appdb 整库导出、压缩，上传到私有桶的 backup/ 目录，按日期命名；本机只留最近 3 天。
+5. 给私有桶的 backup/ 目录设生命周期规则：30 天以上的自动删除。
+6. 在私有桶里预留 raw/ 目录：以后从 API 拉下来的原始数据按 raw/类型/日期/ 存放。现在只建目录约定，写进亚马逊工作台-项目记忆.md。
+
+验收：手动跑一次备份脚本，私有桶 backup/ 里出现今天的备份文件；用浏览器直接访问这个文件的地址，打不开（被拒绝）才对。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=存储就绪／下一段=第 7 段 前端上线，需等备案通过），然后停下。备案没下来之前，不要开始第 7 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 7 段：前端上线（备案下来再做）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 7 段／共 7 段：前端上线。
+前提：进度记录里第 6 段已完成，状态=存储就绪；🔴 我的域名【】备案已通过（备案号【】）。备案没通过就停下，不要做。
+这一段做完，整条主线结束。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的任何一个 ERP 或后台系统，截两张图给我：①登录页；②登录失败时的提示。"
+我发图后，你用文字复述你看到的交互逻辑（有哪些输入框、按钮、出错怎么提示、登录成功后去哪），我确认后你再写。只参考交互，不照抄样式。
+
+然后带我完成：
+1. 两个页面，纯 HTML + Tailwind CSS：
+   - 登录页：邮箱+密码，用 Supabase 登录（前端只用 anon key）；
+   - 测试页：一句"你好，【登录邮箱】"，下面列出 /api/punch/latest 返回的"工人最近 5 次打卡时间"。
+   页面规矩：
+   - 测试页最开头先检查有没有登录，没登录直接跳回登录页；
+   - 🔴 每次向后端要数据之前，都向 Supabase 取一次最新的登录凭证（凭证 1 小时过期，不能存一个一直用）；收到 401 就刷新凭证重试一次，还不行再跳登录页；
+   - 页面底部放备案号，链接到 https://beian.miit.gov.cn 。
+2. 域名规划：www.【域名】→ 前端；api.【域名】→ 服务器上的后端。一步步告诉我在阿里云控制台怎么做：
+   - 公开桶绑定 www 域名、打开静态网站托管（默认首页=登录页）；
+   - 给 www 开 CDN 加速、申请免费 HTTPS 证书并打开强制 HTTPS；
+   - api 子域名解析到服务器 IP，在 nginx 上配 HTTPS 证书，🔴 只允许 TLS 1.2 及以上；
+   - 后端只允许来自 https://www.【域名】的跨域请求。
+3. 把两个页面上传到公开桶。告诉我以后改了页面怎么重新上传、怎么刷新 CDN 缓存，并把这两条命令写进亚马逊工作台-项目记忆.md。
+4. 关掉 http://【IP】/api/ 这个临时入口，以后只走 https://api.【域名】。
+
+验收：用手机流量（不连 WiFi）打开 https://www.【域名】 → 登录页；输错密码有提示；登录成功进测试页，看到工人的打卡时间，过 5 分钟刷新，最新一条变了；不登录直接打开测试页地址，会被踢回登录页；浏览器地址栏有小锁。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（第 7 段／前端上线／状态=上线／主线到此结束）。然后把亚马逊工作台-项目记忆.md完整念给我听一遍，我核对。不要自己接着做任何别的功能。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>4. 做完之后，你手里有什么</h2><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">https://www.你的域名（登录页、测试页）      ← OSS 公开桶 + CDN
+        │ 带登录凭证
+        ▼
+https://api.你的域名（后端接口）            ← 服务器
+        │ 验登录、查租户和权限 ──→ Supabase（免费档）
+        ▼
+自建 PostgreSQL 数据库 ←── 工人每 5 分钟打一次卡  ← 服务器
+        │ 每晚备份
+        ▼
+OSS 私有桶（已加密）
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>把"打卡时间"换成"搜索词报告"，把"测试页"换成"搜索词分析看板"，就是后面两篇要做的事。骨架一模一样，所以这条线一定要自己亲手跑通一遍。</p><p><strong>三件 AI 不会替你记的事，现在就写进日历：</strong> 服务器到期日、域名到期日、备案后 30 天内做公安联网备案。</p><hr><h2>5. 体检（已经有四件套的同学，只做这一节）</h2><p>你的四件套是之前跟练时搭的，当时不接 API、数据量也小。现在要往里放店铺的真实经营数据了，先体检一遍。把下面这段发给你的 AI：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【四件套体检】第 1 段／共 1 段。
+前提：我已经有一套在跑的基建（服务器、前端、工人、OSS、Supabase）。这一段只检查、出报告，不许改任何东西。
+
+请先在我的本地项目目录里找 亚马逊工作台-项目记忆.md 和后端 README.md 来读（找不到就找内容类似的文件，告诉我它叫什么、在哪，由我决定是否改名成这个固定名字），然后逐条检查，每条回答"达标／不达标／不确定"，并附上你是怎么查的：
+1. 服务器上有没有自建 PostgreSQL 数据库？有的话，5432 端口是不是只允许本机连接、公网连不上？
+2. 现在有没有把大批量业务数据存在 Supabase 里？（以后店铺实际数据要放自建库，Supabase 只留登录、租户、成员、权限、店铺登记簿。）
+3. Supabase 里有没有：租户表、成员表、店铺登记簿、权限表？行级权限（RLS）开了没有？
+4. 后端接口验登录，是不是"拿凭证去 Supabase 远程验真 + 查成员表"？有没有哪个接口直接相信了前端传来的租户编号或店铺编号？（逐个接口列出来）
+5. 自建库的业务表是不是都带租户、店铺两列，查询是不是都带了这两个条件？
+6. 工人是不是 pm2 独立进程、和接口进程分开？有没有同步日志表？
+7. OSS 是不是分了公开桶和私有桶？私有桶的服务端加密开了没有？经营数据有没有误放在公开桶里？
+8. 数据库有没有每晚自动备份到私有桶？最近一份备份是哪天的？
+9. 前端页面每次请求前是不是取最新登录凭证？未登录直接打开内页会不会被拦？
+10. service_role key、数据库密码、OSS 密钥，有没有出现在前端代码、代码仓库或聊天记录里？
+11. api 域名的 HTTPS 是不是只允许 TLS 1.2 及以上？
+
+输出一张体检表，最后列"整改清单"，按严重程度排序（会泄露数据的排最前）。
+然后停下。整改哪几条、什么时候改，由我决定；我说改哪条，你再回到本篇对应的那一段，按那一段的做法补。
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>体检表全部达标，你的四件套就可以接 API 了。</p><hr><p>下一篇：《Ads-API 打通》——建应用、关联、授权，在你自己的店铺授权页上看到各站点的广告账户。</p></div></div>
+        <div class="tiptap-preview"><div class="tiptap-wrapper"><blockquote><p>这篇是一篇独立的基建帖。以后不管跟练什么工具——广告、库存、日报周报——只要需要"有个网站、能登录、后台有人干活、数据有地方放"，做过关键词作战词表可以根据提示跳着看，这篇是为了接通亚马逊 API 的基建准备。</p><p>老规矩：概念给人，不懂的地方让 ai 给你解释，你懂了再动手做，操作给 AI。你要做的是花钱、等审核、把指令一段一段发给你的 AI、验收。敲命令的事全归 AI。</p></blockquote><h2>先说概念：AI 落地的四种"住处"</h2><p>大家让 AI 帮忙干活，做出来的东西（我叫它 workflow：一条"拿数据 → 判断 → 出结果"的固定流水线）总得有个地方住。星球里常见的有四种住法，先搞清楚各自是什么、到哪一步就不够用了：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>住处</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>好处</p></th><th class="tiptap-table-header"><p>到哪一步不够用</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>本地</strong></p></td><td class="tiptap-table-cell"><p>workflow 跑在你自己电脑上，你叫 AI 一次它跑一次</p></td><td class="tiptap-table-cell"><p>零成本、今天就能用，适合自己试、自己分析</p></td><td class="tiptap-table-cell"><p>电脑一关就停；只有你能用；同事要看得你发文件；没法"每天早上自动跑好等你"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>飞书 / 多维表格</strong></p></td><td class="tiptap-table-cell"><p>数据放飞书表格，用它自带的自动化和 AI 字段</p></td><td class="tiptap-table-cell"><p>团队都能看、上手快、不用买服务器</p></td><td class="tiptap-table-cell"><p>数据量一大就卡；逻辑稍复杂就绕不开限制；接亚马逊 API 这种要保管令牌、要定时大批量拉数的活，它干不了</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>RPA</strong></p></td><td class="tiptap-table-cell"><p>让机器人模拟人去点后台、下载报表</p></td><td class="tiptap-table-cell"><p>没有 API 也能拿到数据</p></td><td class="tiptap-table-cell"><p>后台页面一改版就坏；慢；它只解决"拿数据"，拿下来放哪、谁来算、给谁看，还是没着落</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>自己的四件套</strong></p></td><td class="tiptap-table-cell"><p>一台服务器 + 数据库 + 工人 + 网页（就是这篇要搭的）</p></td><td class="tiptap-table-cell"><p>24 小时自己跑；团队登录就能用、各看各的权限；数据在自己手里；能接 API，也能接 RPA 和报表</p></td><td class="tiptap-table-cell"><p>要花一点钱、要花几天搭一次</p></td></tr></table></div><p>这四种不是谁淘汰谁，是<strong>一级一级往上走</strong>：自己试 → 本地；小团队轻量协作 → 飞书；没 API 要拿数据 → RPA。而当你想要的是"<strong>到点自动跑、跑完全团队都能看、数据越攒越多还不乱</strong>"——尤其是要接亚马逊 API 的时候——前三种都接不住，就得有自己的四件套。RPA 和报表也不冲突：它们是"拿数据"的一种方式，拿回来的数据照样放进四件套里。</p><p>搭一次，后面所有工具都住在这上面。</p><hr><p><strong>做完你会得到什么：</strong> 用你自己的域名打开一个登录页 → 登录 → 看到一张测试页，上面写着"工人最近 5 次打卡时间"——那是后台工人每 5 分钟自己往你服务器数据库里记的。这条线通了，四件套就齐了；往后所有工具，都只是在这条线上换内容。</p><p><strong>这篇没有作业。</strong> 每一段有验收点，过了就往下走。整个系列的作业放在最后的《搜索词分析看板》一起交。</p><hr><h2>0. 谁需要做这篇</h2><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>你是谁</p></th><th class="tiptap-table-header"><p>怎么用这篇</p></th></tr><tr><td class="tiptap-table-cell"><p>没有任何基建的（上一篇里的第②种人，或者新来的同学）</p></td><td class="tiptap-table-cell"><p>从头到尾照做</p></td></tr><tr><td class="tiptap-table-cell"><p>做过关键词作战总表 / Listing 诊断、已经有四件套的（第①③种人）</p></td><td class="tiptap-table-cell"><p><strong>只做第 5 节「体检」</strong>，缺哪补哪，不用重搭</p></td></tr></table></div><p>先认一下四件套各是什么（上一篇《Ads-API 部署方案》第 1 节讲过为什么这么分，这里只列名字）：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>件</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>白话</p></th></tr><tr><td class="tiptap-table-cell"><p>服务器</p></td><td class="tiptap-table-cell"><p>一台 24 小时开机的云电脑</p></td><td class="tiptap-table-cell"><p>后端接口、工人、数据库都住在它上面</p></td></tr><tr><td class="tiptap-table-cell"><p>自建 PostgreSQL 数据库</p></td><td class="tiptap-table-cell"><p>装在服务器上的免费 SQL 数据库（读作 post-gres-Q-L）</p></td><td class="tiptap-table-cell"><p>店铺的实际数据放这里</p></td></tr><tr><td class="tiptap-table-cell"><p>worker（工人）</p></td><td class="tiptap-table-cell"><p>服务器上一个常驻的小程序</p></td><td class="tiptap-table-cell"><p>到点自动干活：拉数据、算东西、写进库</p></td></tr><tr><td class="tiptap-table-cell"><p>OSS</p></td><td class="tiptap-table-cell"><p>阿里云的对象存储</p></td><td class="tiptap-table-cell"><p>公开桶放网页文件；私有桶放原始数据留底和数据库备份</p></td></tr><tr><td class="tiptap-table-cell"><p>Supabase</p></td><td class="tiptap-table-cell"><p>一个现成的"登录+权限"云服务，免费档就够</p></td><td class="tiptap-table-cell"><p>只管谁能登录、谁能看什么，不存店铺实际数据</p></td></tr><tr><td class="tiptap-table-cell"><p>前端</p></td><td class="tiptap-table-cell"><p>你在浏览器里看到的网页</p></td><td class="tiptap-table-cell"><p>放在 OSS 公开桶里，前面挂 CDN 加速</p></td></tr></table></div><p>（名字叫"四件套"，数出来不止四件，别纠结，就是这一整套。）</p><hr><h2>1. 先把要花钱、要等的事办了（这一节你自己做，AI 帮不上）</h2><h3>1.1 采购清单</h3><p>教程主线用阿里云（我自己全套都在阿里云）。腾讯云同理，名字换一下：OSS 叫 COS，其他一样。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>买什么</p></th><th class="tiptap-table-header"><p>怎么选</p></th><th class="tiptap-table-header"><p>大概花费</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>服务器</strong></p></td><td class="tiptap-table-cell"><p>阿里云「轻量应用服务器」或 ECS 都行；<strong>2 核 4G、系统盘 40G 以上、系统选 Ubuntu 22.04</strong>；地区选离你近的国内节点；🔴 <strong>至少买 3 个月以上的包年包月</strong>（不然拿不到备案服务码）；要一台<strong>干净的新机器</strong>，别拿跑着别的乱七八糟东西的旧机器凑合</p></td><td class="tiptap-table-cell"><p>新用户活动价一年8块，以后台为准</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>域名</strong></p></td><td class="tiptap-table-cell"><p>阿里云「域名注册」里买；后缀选 <strong>.com （有些花哨后缀备不了案）；🔴 </strong>域名里别带 amz、amazon 这类字样**——我自己的域名就因为带 amz，申请公共开发者时被判"Amazon 擦边"拒过</p></td><td class="tiptap-table-cell"><p>.com 一年几十到一百块</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>OSS</strong></p></td><td class="tiptap-table-cell"><p>先开通就行，按量付费，第 3.6 段才用到</p></td><td class="tiptap-table-cell"><p>这个用量一个月几块钱</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Supabase</strong></p></td><td class="tiptap-table-cell"><p><a target="_blank" href="http://supabase.com">supabase.com</a> 注册一个账号，免费档。先不用建项目，第 3.3 段让 AI 带你建</p></td><td class="tiptap-table-cell"><p>0</p></td></tr></table></div><h3>1.2 顺序有讲究</h3><p>备案是整条线上最慢的一环，要 1–3 周，而且有前置条件。所以顺序是：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">① 买服务器（3 个月以上）
+      ↓
+② 买域名 → 立刻做域名实名认证（1–2 天）
+      ↓
+③ 实名通过后等 2–3 天（阿里云要求实名信息同步完才能备案）
+      ↓
+④ 提交备案（1–3 周）
+      ↓  等的这段时间不闲着：第 3 节的第 1–6 段都不需要域名，先做
+⑤ 备案下来 → 做第 7 段，前端上线
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>🔴 <strong>备案没下来，不耽误干活。</strong> 服务器上的程序、数据库、工人、接口，全都可以先建、先跑、先验收——只不过这段时间你在浏览器里访问用的是服务器的 IP 地址（一串数字），而不是域名；域名这时候还没解析到服务器上。等备案通过，第 7 段把域名接上去，网址才从 IP 变成你的域名。所以提交完备案别干等，直接往下做。</p><p><strong>不想备案怎么办：</strong> 服务器买香港或海外节点，前端用 Cloudflare Pages 代替 OSS。不用备案，代价是国内访问慢一点。后面的七段指令照样能用，你只需要在启动提示词里告诉 AI"我的服务器在香港/海外，前端用 Cloudflare Pages"。</p><h3>1.3 备案怎么走</h3><p>不用我截图教，阿里云后台搜「ICP 备案」进去，全程有官方指引，跟着点就行。我只说指引里不会告诉你的几件事：</p><p><strong>要准备的材料</strong></p><ul><li><p>个人备案：身份证、手机号、邮箱。</p></li><li><p>企业备案：营业执照、法人身份证、网站负责人身份证和手机号。<strong>有公司的建议用企业主体备</strong>，后面省事。</p></li><li><p>服务器的「备案服务码」：在阿里云备案后台申请，绑定你刚买的那台服务器。</p></li></ul><p><strong>流程四步</strong><br>填写信息 → 阿里云初审（1–2 个工作日，会有人打电话核实，记得接）→ 工信部短信核验（收到短信 24 小时内要点，过期要重来）→ 管局审核（几天到 3 周不等）。</p><p><strong>最常见的被打回原因</strong></p><ol><li><p><strong>网站名称不合规。</strong> 个人备案的名称不能带"公司、商城、平台、亚马逊、跨境"这类词，也不能用域名或纯英文当名称。起个朴素的，比如"某某的学习笔记"。</p></li><li><p>🔴 <strong>备案期间网站能打开。</strong> 审核期间域名必须是"打不开"的状态。所以备案下来之前，<strong>不要把域名解析到服务器</strong>，这也是为什么第 7 段要放最后。</p></li><li><p>域名实名的人和备案主体不是同一个（用公司备案，域名就得实名在公司名下）。</p></li><li><p>电话没接、短信核验超时。</p></li></ol><p><strong>备案下来之后</strong><br>网页底部要放备案号，并链接到 <a target="_blank" href="http://beian.miit.gov.cn">beian.miit.gov.cn</a>（第 7 段会让 AI 加）；30 天内再做一个「公安联网备案」，阿里云后台同样有入口和指引。</p><hr><h2>2. 开工前：你的 AI 在哪干活</h2><p>这篇默认你用的是能操作电脑的 AI（Claude Code、Codex 这一类，星球前面《AI 基建准备》讲过）。它跑在你自己的电脑上，通过 SSH 远程登录你的服务器去敲命令。</p><p>你全程只做四件事：</p><ol><li><p>把指令块<strong>整段</strong>复制给 AI（段头段尾那两行是给 AI 看的路标，别删）；</p></li><li><p>AI 让你确认的时候看一眼再点头；</p></li><li><p>🔴 <strong>密码、密钥这类东西不要贴进聊天框。</strong> 你不用自己登服务器：AI 会在你电脑上生成一个待填的小文件，你用记事本填好保存，AI 把它传上服务器，再删掉你电脑上那一份；</p></li><li><p>按每段的验收点验收，过了再发下一段。<strong>发下一段之前，先看 AI 的进度记录写了没有。</strong></p></li></ol><hr><h2>3. 七段指令</h2><h3>启动提示词（第一个发，只发一次）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【AI 搭建最小四件套】启动说明。先读完，不要动手。
+
+我要从零搭一套最小基建，终点是：用我自己的域名打开登录页 → 登录 → 看到一张测试页，
+测试页上显示"工人最近 5 次打卡时间"——服务器上的工人每 5 分钟往自建 PostgreSQL 数据库的「打卡表」里记一行"我在，现在几点"。
+
+一、全图：共 7 段，我会一段一段发给你
+  第 1 段 服务器初始化        留底：SSH 密钥登录、Node/pm2/nginx 装好      状态→「服务器就绪」
+  第 2 段 自建 PostgreSQL 数据库 留底：数据库+测试表，只允许本机连接          状态→「库就绪」
+  第 3 段 Supabase 登录与租户   留底：项目、租户表、成员表、店铺登记簿、权限    状态→「登录就绪」
+  第 4 段 后端接口             留底：一个验登录、读自建库的测试接口           状态→「接口就绪」
+  第 5 段 worker 工人          留底：独立进程，每 5 分钟打一次卡               状态→「工人就绪」
+  第 6 段 OSS 两个桶+每晚备份   留底：公开桶、私有桶（已加密）、备份任务        状态→「存储就绪」
+  第 7 段 前端上线（等备案）    留底：登录页+测试页，域名、CDN、HTTPS          状态→「上线」
+
+二、铁律
+  1. 每段只推进一站。收到某一段，先核对它写的"前提"，对不上就停下告诉我，不许硬做，也不许提前做后面的段。
+  2. 第 1–6 段不依赖域名，全部用服务器 IP 调试。中间状态（比如接口只能用 IP 访问、页面还没上线）是计划内的，不是 bug，不要去"修"。
+  3. 任何密码、密钥，都只存在服务器上的 .env 文件里，而且不经过聊天框。我不会操作服务器，所以每次需要填密钥时按这个固定流程走：
+     ① 你在我本地项目目录生成一个文件 待填-env新增项.txt（只有变量名和等号，值留空；能由你随机生成的密钥你直接填好，不要显示给我）；
+     ② 你告诉我每一项去哪里找、怎么填，我用记事本打开填好保存，回你一句"填好了"；
+     ③ 你把这几行追加到服务器 /srv/app/.env 的末尾（不覆盖原有内容，权限保持只有所有者可读写），只检查"变量名存在且值不为空"，不打印值；
+     ④ 你删除我本地的 待填-env新增项.txt 并告诉我已删除。
+     你不要打开、打印、复述这个文件里的值，也不要把密钥写进代码、日志或任何记忆文件。
+  4. 每做一步，先用一句人话告诉我"这一步是干什么的"，再执行。我是小白。
+  5. 出错了先把报错原文给我看并解释，同一个问题试 2 次还不行就停下问我。
+
+三、项目记忆文件
+  现在就在我本地项目目录下建一份文件，文件名固定为 亚马逊工作台-项目记忆.md（名字不要改，以后每一篇教程、每一次进场都按这个名字找它），固定写清这些（现在不知道的先写"待填"）：
+  服务器（厂商/IP/系统）｜本地代码目录｜服务器上的代码目录｜自建 PostgreSQL 数据库（库名/只本机连接）｜
+  OSS 公开桶、私有桶（各放什么）｜Supabase 项目（只管登录/租户/权限/登记簿）｜域名与备案状态｜
+  前端有几个页面、各是什么、放在哪｜线上怎么核对当前跑的是哪一版。
+  最后加一句话关系链：前端（OSS 公开桶）→ 后端接口（服务器）→ 去 Supabase 验登录查权限 → 读自建库；工人（服务器）→ 写自建库；备份 → OSS 私有桶。
+  每一段验收通过后，你要主动更新这份文件，并提醒我看一眼。
+
+四、进度记录
+  在亚马逊工作台-项目记忆.md末尾维护「进度记录」，每段固定四行：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：用自己的话把 7 段路线图复述一遍，建好亚马逊工作台-项目记忆.md，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：服务器初始化</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 7 段：服务器初始化。
+前提：我有一台全新的 Ubuntu 22.04 服务器，公网 IP【】，目前用 root 密码登录；亚马逊工作台-项目记忆.md已建好。
+这一段只做服务器基础环境，做到"验收通过"就停，不装数据库（那是第 2 段）。
+
+请带我完成：
+1. 在我本地生成一对 SSH 密钥，配置成用密钥登录服务器；确认密钥能登录之后，再关闭密码登录。
+2. 安装 Node.js 20 LTS、pm2、git、nginx。
+3. 服务器自带防火墙只放行 22、80、443 三个端口；并一步步告诉我去阿里云控制台的安全组/防火墙页面怎么设成同样的规则。
+4. 建项目目录 /srv/app/，里面建 .env 文件（权限设成只有所有者可读写），内容先留空。
+5. 设置服务器时区为 Asia/Shanghai。
+
+验收：给我看 node、pm2、nginx 的版本号；用浏览器打开 http://【IP】 能看到 nginx 默认页；新开一个终端用密钥能登录、用密码登录被拒绝。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（第 1 段／服务器初始化／留底=密钥登录+Node+pm2+nginx，状态=服务器就绪／下一段=第 2 段 自建 PostgreSQL 数据库），然后停下等我发第 2 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：自建 PostgreSQL 数据库</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 7 段：自建 PostgreSQL 数据库。
+前提：进度记录里第 1 段已完成，状态=服务器就绪。对不上就停下告诉我。
+这一段只装数据库、建一张测试表，做到"验收通过"就停。不写接口、不写工人。
+
+请带我完成：
+1. 安装 PostgreSQL 16。
+2. 🔴 确认它只监听本机（127.0.0.1），5432 端口不对公网开放；防火墙和阿里云安全组里都不要放行 5432。做完后从我本地电脑探测一下这个端口，证明外面连不上。
+3. 建一个数据库 appdb 和一个专用账号 appuser。数据库密码由你在服务器上随机生成一个足够长的，直接写进 /srv/app/.env 的 DATABASE_URL 里，不要显示给我，也不要记到别处。
+4. 建一张最简单的测试表「打卡表」punch：只有两列——编号、打卡时间。
+5. 手动插入一行，当作第一次打卡。
+
+验收：在服务器上查询打卡表能看到那一行；从我本地电脑连 【IP】:5432 连不上。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=库就绪／下一段=第 3 段 Supabase 登录与租户），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：Supabase 登录与租户</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 7 段：Supabase 登录与租户。
+前提：进度记录里第 2 段已完成，状态=库就绪；我已注册 Supabase 账号，还没建项目。
+这一段只在 Supabase 里做事，不碰服务器上的自建库。做到"验收通过"就停。
+
+🔴 分工铁律先记住：Supabase 只管"谁能登录、属于哪个租户、能看什么、数据放在哪"，是免费档。店铺的实际数据一律放服务器自建库，任何时候都不要往 Supabase 里建业务数据表。
+
+请带我完成：
+1. 一步步告诉我在 Supabase 网页上怎么建项目（区域选新加坡或东京），怎么打开邮箱+密码登录。
+2. 告诉我项目的 URL、anon key、service_role key 分别在哪找、分别是干什么的。
+   - anon key：可以出现在前端；
+   - 🔴 service_role key：只能放服务器的 .env，绝不进前端、不进代码、不发到聊天框。第 4 段开工时按固定流程放上服务器，这一段先别管它。
+3. 给我建表 SQL（我自己粘到 Supabase 的 SQL 编辑器里跑）：
+   - 租户表：一家公司/一个团队一行；
+   - 成员表：哪个用户属于哪个租户、什么角色（老板/主管/运营）；
+   - 店铺登记簿：哪个店铺属于哪个租户、哪些站点、对应自建库里的哪个店铺编号（只存这种"登记信息"，不存数据）；
+   - 权限表：哪个角色/哪个成员能看哪些店铺、哪些功能菜单。
+4. 给这四张表打开行级权限（RLS）：登录用户只能读到自己所在租户的行；写入只允许服务端。用一句人话给我解释每条规则在防什么。
+5. 带我注册第一个账号（我自己），并把我登记成"租户 1 的老板"；在店铺登记簿里放一个测试店铺。
+
+验收：我能用邮箱密码登录成功；成员表里有我这一行；我再注册一个小号，小号登录后读不到租户 1 的任何一行。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=登录就绪／下一段=第 4 段 后端接口），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：后端接口</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 7 段：后端接口。
+前提：进度记录里第 3 段已完成，状态=登录就绪；.env 里已有 DATABASE_URL。
+开工第一件事：按启动说明铁律 3 的固定流程（待填-env新增项.txt → 我填 → 你传服务器 → 删本地），带我把 SUPABASE_URL 和 SUPABASE_SERVICE_ROLE_KEY 放进服务器 .env。
+这一段只写一个测试接口，做到"验收通过"就停。不写工人、不写前端页面。
+
+请带我完成：
+1. 在 /srv/app/server 建一个 Node.js + Express 后端。目录规矩：入口文件只做公共的事（读 .env、验登录、挂载路由）；每个功能一个文件夹、文件与文件夹同名，例如 features/punch/punch.js。以后加功能一律新建文件夹，不许把多个功能写进同一个文件。
+2. 写一个"验登录"的公共环节，严格按这个顺序：
+   a. 从请求头取登录凭证，没有 → 401；
+   b. 🔴 拿这个凭证去 Supabase 远程验真（不能只在本地解开看一眼里面写的名字），验不过 → 401；
+   c. 用验出来的用户去查成员表，得到租户和角色，查不到 → 403；
+   d. 查店铺登记簿和权限表，得到"这个人能看的店铺编号列表"；
+   e. 🔴 租户编号、店铺编号一律用上面查出来的，绝不使用前端传过来的。
+3. 写测试接口 GET /api/punch/latest：验登录通过后，去自建库打卡表查最近 5 次打卡时间返回。
+   （打卡表是测试用的，不分租户。但请在 README 里写明规矩：以后每张真正的业务表都必须带"租户编号、店铺编号"两列，每条查询都必须带这两个条件。）
+4. 后端只监听本机端口，用 pm2 托管（进程名 app-server）；nginx 把 /api/ 转发给它。现在先用 http://【IP】/api/ 访问，HTTPS 等第 7 段。
+5. 写一份 README.md，讲清楚目录结构和"以后怎么加一个新功能"。
+
+验收（你写一个小测试脚本演示给我看）：不带凭证 → 401；带一个乱编的凭证 → 401；我的账号登录后带真凭证 → 200 并返回数据；小号（不属于租户 1）→ 403 或空。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=接口就绪／下一段=第 5 段 worker 工人），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：worker 工人</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 7 段：worker 工人。
+前提：进度记录里第 4 段已完成，状态=接口就绪。
+这一段只做一个最小的工人，做到"验收通过"就停。
+
+请带我完成：
+1. 在 /srv/app/worker 建一个独立的 Node.js 小程序：每 5 分钟往自建库打卡表写一行当前时间，就像上班打卡。
+2. 🔴 工人必须是独立进程：用 pm2 单独托管（进程名 app-worker），和 app-server 分开。以后重启工人不影响接口，重启接口不影响工人。重启时只许重启单个进程，永远不要用"全部重启"。
+3. 工人出错要写日志并继续跑，不能一个错误就整个退出。
+4. 设置 pm2 开机自启，服务器重启后两个进程能自己起来。
+
+验收：pm2 列表里 app-server、app-worker 两个都在线；等 10 分钟，打卡表多了 2 行；调 /api/punch/latest 能看到最新的打卡时间。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=工人就绪／下一段=第 6 段 OSS 两个桶+每晚备份），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：OSS 两个桶 + 每晚备份</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 7 段：OSS 两个桶 + 每晚备份。
+前提：进度记录里第 5 段已完成，状态=工人就绪；我已开通阿里云 OSS。
+这一段只建桶和备份，做到"验收通过"就停。前端文件先不上传（第 7 段做）。
+
+请一步步告诉我在阿里云控制台怎么做（我来点，你来讲）：
+1. 建两个桶，地域选和服务器同一个（同地域走内网，快而且不花流量费）：
+   - 公开桶：以后放前端网页文件，读权限=公共读；
+   - 私有桶：放原始数据留底和数据库备份，读写权限=私有；🔴 建好第一件事：在桶设置里打开「服务端加密」（AES-256）。
+   🔴 两个桶绝不混用：经营数据永远不进公开桶。
+2. 建一个 RAM 子账号，只授予这两个桶的读写权限（不要用主账号的密钥）。它的 AccessKey 按启动说明铁律 3 的固定流程放进服务器 .env（不经过聊天框）。
+3. 在服务器上装 ossutil，用 .env 里的密钥配置好。
+4. 写一个备份脚本：每天凌晨 4 点把 appdb 整库导出、压缩，上传到私有桶的 backup/ 目录，按日期命名；本机只留最近 3 天。
+5. 给私有桶的 backup/ 目录设生命周期规则：30 天以上的自动删除。
+6. 在私有桶里预留 raw/ 目录：以后从 API 拉下来的原始数据按 raw/类型/日期/ 存放。现在只建目录约定，写进亚马逊工作台-项目记忆.md。
+
+验收：手动跑一次备份脚本，私有桶 backup/ 里出现今天的备份文件；用浏览器直接访问这个文件的地址，打不开（被拒绝）才对。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（…状态=存储就绪／下一段=第 7 段 前端上线，需等备案通过），然后停下。备案没下来之前，不要开始第 7 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 7 段：前端上线（备案下来再做）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 7 段／共 7 段：前端上线。
+前提：进度记录里第 6 段已完成，状态=存储就绪；🔴 我的域名【】备案已通过（备案号【】）。备案没通过就停下，不要做。
+这一段做完，整条主线结束。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的任何一个 ERP 或后台系统，截两张图给我：①登录页；②登录失败时的提示。"
+我发图后，你用文字复述你看到的交互逻辑（有哪些输入框、按钮、出错怎么提示、登录成功后去哪），我确认后你再写。只参考交互，不照抄样式。
+
+然后带我完成：
+1. 两个页面，纯 HTML + Tailwind CSS：
+   - 登录页：邮箱+密码，用 Supabase 登录（前端只用 anon key）；
+   - 测试页：一句"你好，【登录邮箱】"，下面列出 /api/punch/latest 返回的"工人最近 5 次打卡时间"。
+   页面规矩：
+   - 测试页最开头先检查有没有登录，没登录直接跳回登录页；
+   - 🔴 每次向后端要数据之前，都向 Supabase 取一次最新的登录凭证（凭证 1 小时过期，不能存一个一直用）；收到 401 就刷新凭证重试一次，还不行再跳登录页；
+   - 页面底部放备案号，链接到 https://beian.miit.gov.cn 。
+2. 域名规划：www.【域名】→ 前端；api.【域名】→ 服务器上的后端。一步步告诉我在阿里云控制台怎么做：
+   - 公开桶绑定 www 域名、打开静态网站托管（默认首页=登录页）；
+   - 给 www 开 CDN 加速、申请免费 HTTPS 证书并打开强制 HTTPS；
+   - api 子域名解析到服务器 IP，在 nginx 上配 HTTPS 证书，🔴 只允许 TLS 1.2 及以上；
+   - 后端只允许来自 https://www.【域名】的跨域请求。
+3. 把两个页面上传到公开桶。告诉我以后改了页面怎么重新上传、怎么刷新 CDN 缓存，并把这两条命令写进亚马逊工作台-项目记忆.md。
+4. 关掉 http://【IP】/api/ 这个临时入口，以后只走 https://api.【域名】。
+
+验收：用手机流量（不连 WiFi）打开 https://www.【域名】 → 登录页；输错密码有提示；登录成功进测试页，看到工人的打卡时间，过 5 分钟刷新，最新一条变了；不登录直接打开测试页地址，会被踢回登录页；浏览器地址栏有小锁。
+验收通过后：更新亚马逊工作台-项目记忆.md和进度记录（第 7 段／前端上线／状态=上线／主线到此结束）。然后把亚马逊工作台-项目记忆.md完整念给我听一遍，我核对。不要自己接着做任何别的功能。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>4. 做完之后，你手里有什么</h2><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">https://www.你的域名（登录页、测试页）      ← OSS 公开桶 + CDN
+        │ 带登录凭证
+        ▼
+https://api.你的域名（后端接口）            ← 服务器
+        │ 验登录、查租户和权限 ──→ Supabase（免费档）
+        ▼
+自建 PostgreSQL 数据库 ←── 工人每 5 分钟打一次卡  ← 服务器
+        │ 每晚备份
+        ▼
+OSS 私有桶（已加密）
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>把"打卡时间"换成"搜索词报告"，把"测试页"换成"搜索词分析看板"，就是后面两篇要做的事。骨架一模一样，所以这条线一定要自己亲手跑通一遍。</p><p><strong>三件 AI 不会替你记的事，现在就写进日历：</strong> 服务器到期日、域名到期日、备案后 30 天内做公安联网备案。</p><hr><h2>5. 体检（已经有四件套的同学，只做这一节）</h2><p>你的四件套是之前跟练时搭的，当时不接 API、数据量也小。现在要往里放店铺的真实经营数据了，先体检一遍。把下面这段发给你的 AI：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【四件套体检】第 1 段／共 1 段。
+前提：我已经有一套在跑的基建（服务器、前端、工人、OSS、Supabase）。这一段只检查、出报告，不许改任何东西。
+
+请先在我的本地项目目录里找 亚马逊工作台-项目记忆.md 和后端 README.md 来读（找不到就找内容类似的文件，告诉我它叫什么、在哪，由我决定是否改名成这个固定名字），然后逐条检查，每条回答"达标／不达标／不确定"，并附上你是怎么查的：
+1. 服务器上有没有自建 PostgreSQL 数据库？有的话，5432 端口是不是只允许本机连接、公网连不上？
+2. 现在有没有把大批量业务数据存在 Supabase 里？（以后店铺实际数据要放自建库，Supabase 只留登录、租户、成员、权限、店铺登记簿。）
+3. Supabase 里有没有：租户表、成员表、店铺登记簿、权限表？行级权限（RLS）开了没有？
+4. 后端接口验登录，是不是"拿凭证去 Supabase 远程验真 + 查成员表"？有没有哪个接口直接相信了前端传来的租户编号或店铺编号？（逐个接口列出来）
+5. 自建库的业务表是不是都带租户、店铺两列，查询是不是都带了这两个条件？
+6. 工人是不是 pm2 独立进程、和接口进程分开？有没有同步日志表？
+7. OSS 是不是分了公开桶和私有桶？私有桶的服务端加密开了没有？经营数据有没有误放在公开桶里？
+8. 数据库有没有每晚自动备份到私有桶？最近一份备份是哪天的？
+9. 前端页面每次请求前是不是取最新登录凭证？未登录直接打开内页会不会被拦？
+10. service_role key、数据库密码、OSS 密钥，有没有出现在前端代码、代码仓库或聊天记录里？
+11. api 域名的 HTTPS 是不是只允许 TLS 1.2 及以上？
+
+输出一张体检表，最后列"整改清单"，按严重程度排序（会泄露数据的排最前）。
+然后停下。整改哪几条、什么时候改，由我决定；我说改哪条，你再回到本篇对应的那一段，按那一段的做法补。
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>体检表全部达标，你的四件套就可以接 API 了。</p><hr><p>下一篇：《Ads-API 打通》——建应用、关联、授权，在你自己的店铺授权页上看到各站点的广告账户。</p></div></div>
+        <div class="risk_warning_tips"></div>
+        <footer>
+                <div class="horizon-line"></div>
+                <img id="logo" src="/assets_dweb/logo@1x.png">
+                <div class="text">知识星球</div>
+                <div class="horizon-line"></div>
+        </footer>
+        <div class="qrcode-container">
+            <img class="qrcode" id="qrcode">
+            <div class="text-desc">扫码加入星球</div>
+            <div class="text-desc">查看更多优质内容</div>
+        </div>
+        <div id="qrcode-url">https://wx.zsxq.com/mweb/views/joingroup/join_group.html?group_id=48885112585588</div>
+        <input type="hidden" name="group_allow_copy" value="true" />
+        <input type="hidden" name="group_enable_watermark" value="true" />
+        <input type="hidden" name="member_id" value="158855228142" />
+        <input type="hidden" name="member_name" value="xixi" />
+        <input type="hidden" name="member_role" value="other" />
+    </div>
+    <div class="message-container-overlay">
+    </div>
+    
+    <!-- JavaScript优化加载 -->
+    <script src="/js/jr-qrcode.js" defer></script>
+    <script src="/js/content-protection.js" defer></script>
+    <link rel="modulepreload" href="/js/utils.js" />
+    <script type="module" src="/js/article_dweb.js"></script>
+
+    <!-- placeholder:  -->
+</body>
+</html>

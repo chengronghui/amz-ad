@@ -1,0 +1,1341 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico">
+    <title>【第二十三期】AI 广告 · AI 提案工作台（一）：AI 提案 → 人工审批 → API 执行，先打通否词</title>
+    
+    <!-- 关键CSS直接加载（PC网络较好） -->
+    <link rel="stylesheet" href="./css/quill.snow.css?t=202208171505" />
+    <link rel="stylesheet" href="./css/github.css" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/article.css" />
+    <link rel="stylesheet" href="./css/tiptap-content.css" />
+
+    <script src="/js/external_link_check.js"></script>
+</head>
+
+<body>
+    <div class="post js_watermark quill-editor dark:!bg-[#20242A]">
+        <h1 class="title title-mark dark:!text-slate-300">【第二十三期】AI 广告 · AI 提案工作台（一）：AI 提案 → 人工审批 → API 执行，先打通否词</h1>
+        <div class="group-info">
+            <a href="https://wx.zsxq.com/group/48885112585588">
+                <span>来自：</span>
+                <span class="group-name">于新的教练圈｜亚马逊</span>
+            </a>
+        </div>
+        <div class="author-info">
+            <div class="author">
+                <img src="https://images.zsxq.com/Fi3gdSG-RUuEBP1eE8uVcALam1O9?e=2127196800&token=q6iZ0sQtf9U7s1qz0r4yMawNq3-u2w6lbnai6y2J:dMSH868SSsYVHLe_Nnmc9WsH38E="  alt="用户头像" />
+                <span class="nick-name">于新</span>
+            </div>
+            <span class="date" id="article-date">2026年11月20日 21:24</span>
+        </div>
+        <div class="ql-snow">
+            <div class="content ql-editor"><div class="tiptap-wrapper"><p>开始之前，先确认三件事。</p><p>第一，第 21 期的广告管理已经做完、对过账。本篇要用到它同步进来的「当前设置」——尤其是<strong>否定</strong>那一类（否定精准、否定词组）。执行器挂否词之前要先知道线上已经有哪些否定，挂完还要回读核对，靠的就是这一套。活动名能一点就跳到活动详情，也是第 21 期做好的。</p><p>第二，第 22 期的 AI 广告知识库已经在每周跑。本篇的否词要从知识库里读三样东西：<strong>核心词</strong>、<strong>手动核心词</strong>、<strong>关联词放行名单</strong>。另外，知识库第 6 段建的那份「阈值定义文件」，本篇会往里加一批否词用的阈值。</p><p>第三，第 16 期的搜索词分析看板。否词的原始数据就是那张搜索词日表，本篇做完之后，你可以拿看板去核对 AI 提的每一个否词。</p><p>这三步没走完，先回去走完。</p><hr><h2>00 · 先说清楚这一期在整条路线上的位置</h2><p>这个系列要走到的地方是：<strong>AI 提出调整方案，人在页面上点一下通过，AI 自己通过接口去亚马逊后台把它改掉</strong>。这是磨合期的样子；磨合好了，有些动作连"点一下"都可以省掉，AI 判完直接执行，人只看台账（01 节细讲）。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>期</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>动不动后台</p></th></tr><tr><td class="tiptap-table-cell"><p>21</p></td><td class="tiptap-table-cell"><p>广告管理：把广告后台搬进工作台，每一条判断都能点进去核对</p></td><td class="tiptap-table-cell"><p>不动。只读</p></td></tr><tr><td class="tiptap-table-cell"><p>22</p></td><td class="tiptap-table-cell"><p>AI 广告知识库：把 AI 做判断要用的依据，每周汇总到一个地方，并给出每个词"该加、该稳、该降"的方向</p></td><td class="tiptap-table-cell"><p>不动。只读数据、只写自己的知识库表</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>23（本篇）</strong></p></td><td class="tiptap-table-cell"><p><strong>AI 提案工作台 + AI 执行器：AI 提案 → 人工审批 → 接口执行，先只做否词</strong></p></td><td class="tiptap-table-cell"><p><strong>第一次真动后台</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>24</p></td><td class="tiptap-table-cell"><p>活动操作卡：竞价、广告位、预算</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>25</p></td><td class="tiptap-table-cell"><p>让 AI 像人一样找原因：回溯诊断 + 掉位追回</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>26</p></td><td class="tiptap-table-cell"><p>出单词转正：表现很好的词自动新建独立活动</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>27</p></td><td class="tiptap-table-cell"><p>管理视图 + 周战报：这套东西到底省了多少钱、多少时间</p></td><td class="tiptap-table-cell"><p>不动</p></td></tr></table></div><p>前两期只读，是在打底：第 21 期解决"人能核对"，第 22 期解决"AI 有依据"。从这一期开始，程序要真的去改你的广告后台了。</p><p>这一期要带你从零做出两样东西：</p><ul><li><p><strong>AI 提案工作台</strong>（前端页面 + 后端接口）：AI 每天把建议存成一张张「变更单」，在这个页面上等你审批；你点采纳或忽略，后端记下来。</p></li><li><p><strong>执行器</strong>（后端工人）：你采纳之后，由它去调亚马逊接口把改动做掉，改完回读核对；挂错了一键回滚；每一步都进台账。</p></li></ul><p>这一期只往里放一类动作——否词。第 24 期往同一个工作台里加竞价、广告位、预算，第 26 期加转正，工作台、执行器、台账都不用重做，只是多一种单子。所以这一期多花点功夫把骨架搭对，后面每一期都省事。</p><hr><h2>本篇目录</h2><p>本篇分三部分：先讲业务理解（为什么这么判断），再讲怎么设计（前后端各做什么），最后一段段带你做出来。</p><p><strong>第一部分 · 业务理解</strong></p><ul><li><p>01 · 为什么先做"提案"：这是磨合期</p></li><li><p>02 · 为什么第一个开闸的是否词</p></li><li><p>03 · 否词判断：三种候选 + 三道保护 + 放行名单</p></li><li><p>04 · 产品理解：让 AI 判断"这个词跟产品有没有关系"</p></li></ul><p><strong>第二部分 · 怎么设计</strong></p><ul><li><p>05 · 前后端全景：一张单子从生成到执行，经过哪几站</p></li><li><p>06 · 变更单：所有建议统一成一种格式</p></li><li><p>07 · 前端：AI 提案工作台 + 否词管理（数据列表）</p></li><li><p>08 · 后端：执行器的六条铁律</p></li><li><p>09 · 回滚与已处理台账</p></li></ul><p><strong>第三部分 · 动手</strong></p><ul><li><p>10 · 启动提示词 + 八段指令（前后端交替，一段一验收）</p></li><li><p>11 · 没有广告 API 的读者</p></li><li><p>12 · 一店一机的人注意</p></li><li><p>13 · 本篇验收点</p></li><li><p>14 · 下一期</p></li></ul><hr><h1>第一部分 · 业务理解</h1><h2>01 · 为什么先做"提案"：这是磨合期</h2><p>先说清楚：<strong>"AI 提案、人审批"不是这套东西的最终形态，是磨合期的形态</strong>。</p><p>最终的样子是：某一类动作，AI 已经判得足够准，你连续几周都是照单全收，那这一类就不再出提案，AI 直接执行，人只看台账，有问题再回滚。人从"每一条都要点"，变成"只管例外"。</p><p>但一上来就让 AI 自己动后台，是不行的。因为有两样东西还没磨合好：</p><p><strong>一是规则还没磨合好。</strong>我给的阈值是按我的产品调出来的，放到你的类目上不一定合适；规则本身也总有没想到的情况。</p><p>讲一个真事。这次改工作台的时候，AI 一开始把一个大词判成了"已经进前 10，可以降"。规则本身没错：自然位在前 10、而且稳定的词，广告可以一点点往下降。但这个词上周是第 2 名，这周是第 5 名。它确实在前 10，可它是<strong>从第 2 名掉下来的</strong>。从第 2 名掉到第 5 名，和从第 15 名爬到第 5 名，是两件完全相反的事：前一种要赶紧加码追回，后一种可以观察着慢慢降。这时候降广告，等于自己再推一把，让它掉得更快。</p><p>我在提案工作台上一眼就看出来了，没批。后来把规则改成了第 22 期里那套"掉位 / 稳定 / 上升"三态。要是当时没有审批这一步，这个词就被降下去了，而且要过好几天从单量上才能发现。</p><p><strong>二是信任还没磨合好。</strong>运营要亲眼看到 AI 连续一段时间判得对，才敢放手让它自己动。这个信任没法靠讲道理建立，只能靠一张张单子攒出来。</p><p>所以磨合期里，人在环里不是为了每一条都重新判断一遍——每天几百个词，人也判断不过来，这正是要用 AI 的原因——而是做两件事：</p><ol><li><p><strong>拦住那一两条明显不对的</strong>。运营扫一眼就能看出"这个词不对劲"。</p></li><li><p><strong>把 AI 判错的地方攒下来</strong>。你忽略的单子、你在页面上改过的单子，都会留底。攒上几周，回头一看就知道规则哪里该改、阈值该调到多少。规则越调越准，你忽略和改动的单子越来越少——到那时候，这一类动作就可以放手了。</p></li></ol><p>所以本篇做的工作台和执行器，从一开始就按"以后要放手"来设计：<strong>出提案、放行、执行是三个分开的环节</strong>。执行器只认"这张单子被放行了"，不管放行它的是人还是规则。本篇只做"人放行"这一种；哪天你决定某一类动作可以自动执行了，只需要加一种放行方式，出提案和执行的代码都不用动。</p><hr><h2>02 · 为什么第一个开闸的是否词</h2><p>要开闸动后台，从哪一类开始？我选的是否词，三个原因：</p><ol><li><p><strong>能撤</strong>。挂错了一个否词，撤下来就行，词马上恢复投放。竞价、预算改错了虽然也能改回去，但中间那几天花出去的钱、丢掉的排名是回不来的。</p></li><li><p><strong>不直接花钱</strong>。否词只会让广告少花钱，不会让它多花钱。最坏的情况是否掉了一个其实能出单的词，损失的是流量。</p></li><li><p><strong>对错好判断</strong>。一个词该不该否，运营看一眼搜索词就知道。竞价该降 10% 还是 15%，就没这么好判断。</p></li></ol><p>但"否词最安全"有个前提：<strong>别否掉能出单的词</strong>。否掉一个烂词，省的是几十美金；否掉一个能出单的词，丢的是一整条流量线，而且你很可能永远不知道自己丢了它——词被否掉之后，搜索词报表里就再也不会出现它了，你连回头看的机会都没有。</p><p>所以这一期的规则，一大半是在讲"哪些词不许否"。</p><hr><h2>03 · 否词判断：三种候选 + 三道保护 + 放行名单</h2><h3>先回答第 16 期的讨论题</h3><p>第 16 期末尾留了一道讨论题："花了多少钱还没出单就该否掉，你心里那条线是多少？新品期和稳定期，这条线一样吗？"</p><p>我的答案是：</p><ul><li><p><strong>线不用钱划，用点击划</strong>。同样 20 次点击，CPC 0.5 美金的词花了 10 美金，CPC 2 美金的词花了 40 美金。用钱划线，便宜的词永远到不了线，贵的词没几次点击就被否了。点击数才是"给了它多少次机会"。</p></li><li><p><strong>我的线是 20 次点击零转化</strong>，或者点击够了但转化率低于 2%。</p></li><li><p><strong>新品期和稳定期不一样</strong>，所以这条线是阈值，不是写死的数字。全站一套，每个产品可以在知识库里单独改（第 22 期第四块讲过阈值分两层）。新品期可以把线放宽到 40 次，稳定期收紧到 20 次。</p></li></ul><h3>统计口径</h3><ul><li><p><strong>看多少天</strong>：近 30 天，截到昨天（站点当地时间）。今天的数据不完整，不算。</p></li><li><p><strong>看哪些活动</strong>：只看<strong>投放中</strong>的活动和广告组。已经暂停或归档的，不出否词——它们本来就没在花钱，否了也没意义。</p></li><li><p><strong>按产品看，不按活动看</strong>：把投放了同一个 ASIN 的所有活动的搜索词放在一起算。一个词在 A 活动点了 8 次、B 活动点了 15 次，单看哪个活动都没到 20 次，合起来 23 次零转化，就该处理了。</p></li><li><p><strong>排除 ASIN 流量</strong>：搜索词里那些 B0 开头的 ASIN（商品投放带来的），不进否词，它们走另一套逻辑。</p></li></ul><h3>跟知识库里"零转化烧钱词"的关系</h3><p>第 22 期的知识库里有一块「零转化烧钱词」：点击 ≥ 5、0 单，按花费排序。它和本篇的否词提案是一前一后的关系：</p><ul><li><p><strong>零转化烧钱词是观察池</strong>。点击 5 次就进来，门槛很低，目的是让你一眼看到钱烧在哪，还没到该否的时候。另一个用处是给新品当预挂否词的参考：同类产品已经验证过不转化的词，新品上架第一天就可以先挂上，不用再交一遍学费。</p></li><li><p><strong>否词提案是行动清单</strong>。一个词在观察池里点击涨到 20 次还是 0 单（或者转化率低于 2%），又没被三道保护挡住，就进否词提案，等你审批。</p></li></ul><p>所以你在知识库里看到一个烧钱词，不用急着自己去后台否——它够了线，会自己出现在否词管理里。</p><h3>三种候选</h3><p><strong>① 具体词 → 广告组级否定精准</strong></p><p>一个搜索词，跨活动合计：点击 ≥ 20，并且（零转化，或转化率 &lt; 2%），并且出单 &lt; 2 单 → 进候选。</p><p>在它出现过的每一个"活动 × 广告组"里，各挂一个<strong>否定精准</strong>。</p><p>例：露营灯的搜索词 camping chair，近 30 天在两个自动活动里合计 26 次点击，0 单，花了 21 美金。进候选，在这两个广告组里各挂一个否定精准 camping chair。</p><p><strong>② 词组 → 活动级否定词组</strong></p><p>有时候不是一个词差，是一类词都差。比如搜索词里所有带 string lights（串灯）的词：outdoor string lights、string lights for patio、led string lights……单看每个词都只有十几次点击，到不了 20 次的线，但合起来 140 次点击才出 1 单。这时候一个一个否太慢，应该把 string lights 这个词组整个否掉。</p><p>做法：把搜索词按顺序拆成相邻的 2 个词、3 个词（去掉 for、with、the 这类没意义的虚词），每个词组把含它的搜索词加起来算。</p><p>条件比具体词严得多，因为<strong>词组否定会挡掉整个活动里所有包含这个词组的搜索</strong>，误杀面大：</p><ul><li><p>合计点击 ≥ 100；</p></li><li><p>零转化，或转化率 &lt; 2%；</p></li><li><p>至少包含 3 个不同的搜索词；</p></li><li><p>至少出现在 2 个活动里（只在一个活动里差，可能是那个活动的问题，不是词的问题）；</p></li><li><p>合计出单 &lt; 2 单（词组里已经有词在持续出单，词组否定会把那个出单词一起挡掉）。</p></li></ul><p>满足条件的，在它出现过的每个活动里挂一个<strong>否定词组</strong>。</p><p>两条去重规则：</p><ul><li><p><strong>只做 2 个词以上的词组</strong>。单个词（比如 lights）太粗，否掉它等于把整个品类都否了。</p></li><li><p><strong>已经被词组盖住的，就不再单独出</strong>。string lights 成立了，string lights for patio 这个 3 词组和 outdoor string lights 这个具体词就不再单独出单，避免一个问题出三张单子。</p></li></ul><p><strong>③ 同词去重 → 只在不出单的活动里否</strong></p><p>这一种直接回答第 16 期看板那一节的例子：同一个词在好几个活动里都有花费，在 A 活动出单很好，在 B 活动点了 20 次一单没出。</p><p>这个词本身是好词，不能全否。正确做法是<strong>只在 B 活动里否掉它</strong>，让它的预算和点击都归拢到 A 活动去跑。</p><p>条件：这个词在本活动点击 ≥ 20、零转化；但它在全部活动合计是有出单的，而且合计转化率 ≥ 2%（说明词本身是健康的）。</p><p>这种单子的理由不用 AI 写，规则直接给："这个词在本活动 25 次点击零转化（花费 18 美金），但在『露营灯-精准-camping lantern』出了 9 单——本活动否掉，预算归拢给出单活动跑"。词已经被出单活动证明是相关的，再让 AI 判"相关不相关"反而会误导。</p><h3>三道保护（命中任何一道，就不出否词单）</h3><ol><li><p><strong>持续出单的词不否</strong>：近 30 天出单 ≥ 2 单的词，不进否词候选；词组合计出单 ≥ 2 单的，也不做词组否定。ACoS 高但一直有单，说明词是对的，只是 CPC 贵。这种词交给第 24 期的降竞价慢慢处理，不要一刀否掉。</p></li><li><p><strong>核心词不否</strong>：知识库里的核心词和手动核心词，以及跟核心词互相包含的词（按整词算，比如核心词是 camping lantern，那 camping lantern rechargeable 也受保护），都不出否词单。</p></li><li><p><strong>按产品关闭</strong>：某个产品你暂时不想让 AI 碰否词（比如刚上新、正在测词），在知识库里把这个产品的否词关掉，它就不出任何否词单。</p></li></ol><h3>放行名单：不藏起来，标出来</h3><p>知识库里的关联词放行名单（比如露营灯的 hurricane supplies），处理方式跟上面三道保护不一样：<strong>包含名单里的词，照样出单，但列表里醒目地标出"🔗 放行名单·关联流量，慎否"</strong>，理由直接写"这是你在知识库里指定的关联词，建议先降竞价观察，不要否"。</p><p>为什么不直接挡掉？因为名单是按"包含"去匹配的。你写了 hurricane，包含 hurricane 的搜索词不一定都跟灯有关——比如 hurricane shutters（防风百叶窗）。直接挡掉，这种真该否的词你就永远看不到了。标出来交给人，误否的风险靠醒目的标签挡住，漏否的风险靠人眼补上。</p><h3>紧急程度</h3><p>同样是候选，烧得越多越该先处理。按零转化点击分三档，在列表里用不同颜色标出来：</p><ul><li><p>👁 观察：20 ~ 29 次</p></li><li><p>⚠️ 警示：30 ~ 39 次</p></li><li><p>🔴 紧急：40 次以上</p></li></ul><p>词组按它自己的门槛缩放：100 / 150 / 200 次。</p><h3>本篇加进阈值表的阈值</h3><p>第 22 期说过，阈值是跟着判断场景长出来的。否词这个场景，往同一张阈值表里加这几个（编号接着第 22 期往下排，例子还是那个露营灯）：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>#</p></th><th class="tiptap-table-header"><p>阈值</p></th><th class="tiptap-table-header"><p>我的值</p></th><th class="tiptap-table-header"><p>什么意思（举例）</p></th></tr><tr><td class="tiptap-table-cell"><p>12</p></td><td class="tiptap-table-cell"><p>否词统计天数</p></td><td class="tiptap-table-cell"><p>近 30 天</p></td><td class="tiptap-table-cell"><p>只看近 30 天截到昨天的搜索词。改成 14 天，判断更灵敏，但样本少、误判多</p></td></tr><tr><td class="tiptap-table-cell"><p>13</p></td><td class="tiptap-table-cell"><p>具体词点击门槛</p></td><td class="tiptap-table-cell"><p>20 次</p></td><td class="tiptap-table-cell"><p>一个词跨活动合计 20 次点击零转化，进候选。新品期可以放宽到 40</p></td></tr><tr><td class="tiptap-table-cell"><p>14</p></td><td class="tiptap-table-cell"><p>警示线 / 紧急线</p></td><td class="tiptap-table-cell"><p>30 / 40 次</p></td><td class="tiptap-table-cell"><p>只影响列表里的颜色和排序，不影响进不进候选</p></td></tr><tr><td class="tiptap-table-cell"><p>15</p></td><td class="tiptap-table-cell"><p>低效转化率线</p></td><td class="tiptap-table-cell"><p>2%</p></td><td class="tiptap-table-cell"><p>点击够了、有出单，但转化率低于 2% 也算低效。60 次点击 1 单（1.7%），进候选；60 次点击 2 单，被第 16 条挡住</p></td></tr><tr><td class="tiptap-table-cell"><p>16</p></td><td class="tiptap-table-cell"><p>持续出单不否</p></td><td class="tiptap-table-cell"><p>2 单</p></td><td class="tiptap-table-cell"><p>近 30 天出了 2 单以上的词，再贵也不否，交给降竞价。改成 3，出 2 单的词也可能被否</p></td></tr><tr><td class="tiptap-table-cell"><p>17</p></td><td class="tiptap-table-cell"><p>词组点击门槛</p></td><td class="tiptap-table-cell"><p>100 次</p></td><td class="tiptap-table-cell"><p>词组里所有搜索词合计点击 ≥ 100 才考虑否词组。改成 50，会把一些"关联流量"的词组也提出来，要慎重</p></td></tr><tr><td class="tiptap-table-cell"><p>18</p></td><td class="tiptap-table-cell"><p>词组最少成员词</p></td><td class="tiptap-table-cell"><p>3 个</p></td><td class="tiptap-table-cell"><p>词组下面至少有 3 个不同的搜索词，才算"一类词都差"</p></td></tr><tr><td class="tiptap-table-cell"><p>19</p></td><td class="tiptap-table-cell"><p>词组最少覆盖活动</p></td><td class="tiptap-table-cell"><p>2 个</p></td><td class="tiptap-table-cell"><p>只在一个活动里差，可能是那个活动的问题，不出词组否定</p></td></tr><tr><td class="tiptap-table-cell"><p>20</p></td><td class="tiptap-table-cell"><p>变更单保鲜期</p></td><td class="tiptap-table-cell"><p>7 天</p></td><td class="tiptap-table-cell"><p>一张单子 7 天没人处理，又没有被每天的重算续上，就自动过期，防止批到一张证据早已过时的老单子</p></td></tr><tr><td class="tiptap-table-cell"><p>21</p></td><td class="tiptap-table-cell"><p>执行器开关</p></td><td class="tiptap-table-cell"><p>关</p></td><td class="tiptap-table-cell"><p>按店铺、按站点开。不开，采纳了也不会动后台</p></td></tr><tr><td class="tiptap-table-cell"><p>22</p></td><td class="tiptap-table-cell"><p>单日写操作上限</p></td><td class="tiptap-table-cell"><p>200 次</p></td><td class="tiptap-table-cell"><p>一个站点一天最多调 200 次写接口，到了就停，第二天再继续。防程序出 bug 时一口气改几千条</p></td></tr></table></div><p><strong>还是那句话：这些是我按自己产品调出来的参考值，不是标准答案</strong>。你先照着搭起来，跑两周，看看提出来的否词对不对劲，再按自己的类目改。</p><hr><h2>04 · 产品理解：让 AI 判断"这个词跟产品有没有关系"</h2><p>规则能告诉你"这个词花了钱不出单"，但告诉不了你"这个词该不该否"。</p><p>还是露营灯的例子。近 30 天，这两个词都是 25 次点击、0 单：</p><ul><li><p>camping chair（露营椅）</p></li><li><p>power outage lights（停电用的灯）</p></li></ul><p>规则看它们一模一样。但运营一眼就知道：露营椅跟灯没关系，该否；停电用的灯，搜这个词的人正是要买应急灯的人，只是这 30 天恰好没转化，否掉就亏了。</p><p>区别在于<strong>懂不懂这个产品</strong>。所以 AI 判断之前，要先让它"认识"这个产品。这就是<strong>产品理解</strong>，在我的工作台里叫"Listing 自动建档"。</p><h3>建档不靠人手写</h3><p>一开始我想让运营给每个产品写一段说明，后来发现没人写，写了也不更新。所以改成自动的：</p><ol><li><p>拿到这个 ASIN 的 Listing 原文：标题、品牌、类目、五点、属性。来源两个，你手上有哪个用哪个：<strong>SP-API 的商品目录接口</strong>（Catalog Items，自己店铺的 ASIN 都能查），或者 <strong>Sorftime 的产品详情接口</strong>。</p></li><li><p>让 AI 提炼成四句话：</p><ul><li><p><strong>定位</strong>：一句话说清这是什么产品，带关键参数（尺寸、容量、功率……）。</p></li><li><p><strong>人群场景</strong>：谁会买、在什么场景用。</p></li><li><p><strong>兼容清单</strong>：这个产品兼容或适配的品牌、系列、品类，逗号分开，越具体越好。没有就写"无"。</p></li><li><p><strong>判断规则</strong>：一句话说清，什么样的搜索算关联流量不该否，什么样的算无关流量该否。</p></li></ul></li><li><p>存起来，30 天内不重新生成（Listing 不会天天变）。</p></li></ol><p>如果你对 AI 提炼的不满意，可以手写一段"人工补充定位说明"。<strong>人工写的优先级最高</strong>，跟自动建档冲突时以人工为准。</p><h3>先过规则，规则判不了的才交给 AI</h3><p>每个候选词，先过两条规则：</p><ol><li><p>命中知识库里的<strong>放行名单</strong> → 直接判"关联流量"，标"放行名单"，用固定句式写理由，不调 AI。</p></li><li><p>命中自动建档里的<strong>兼容清单</strong> → 直接判"关联流量"，用固定句式写理由，不调 AI。</p></li></ol><p><strong>规则只判"相关"，从不判"无关"</strong>。判一个词无关，需要真正理解语义，留给 AI。</p><p>剩下的交给 AI。每个产品一次调用，把这个产品的所有新候选打包发过去，带上这些背景：</p><ul><li><p>标题、自动建档的四句话、五点；</p></li><li><p>人工补充定位说明（标注"优先级最高"）；</p></li><li><p>放行名单；</p></li><li><p><strong>这个产品近 90 天广告出单最多的 20 个词</strong>。这一条最关键：出单词里出现过的场景、系列，它们的衍生词大概率是关联流量。AI 拿这些当锚点，比只看标题准得多。</p></li></ul><p>AI 给每个词判一个标签 + 一句理由：</p><ul><li><p><strong>无关</strong>：用户要的东西我们根本不卖、不兼容 → 该否。</p></li><li><p><strong>边缘</strong>：人群沾边，但需求不完全匹配 → 先观察。</p></li><li><p><strong>关联流量</strong>：人群、场景都对，只是这段时间没转化 → 不建议否，误否会伤流量。</p></li></ul><p>我吃过的亏：一开始只给 AI 看产品标题，它把一个产品兼容的系列衍生词判成了无关。加上自动建档和出单词之后，这类误判才少下来。</p><h3>AI 的标签只是标签，不删候选</h3><p>注意：AI 判了"关联流量"，这一条<strong>照样出现在否词管理的「建议否」里</strong>，只是标一个绿色的"🔗 关联流量·慎否"，理由里写清楚为什么。</p><p>为什么不直接删掉？因为 AI 也会判错。删掉了，人就看不到了；留着、标清楚，让人决定。这跟 01 节讲的是同一个道理：AI 出提案，人拍板。</p><h3>省钱的两个细节</h3><ul><li><p><strong>判过的词不重判</strong>。同一个词今天判过了，明天它还在候选里，直接沿用第一次的标签和理由，不再调 AI。每天几百个词，不这么做，大模型的费用会比你想象的高。</p></li><li><p><strong>大模型调用失败，不能静默</strong>。超时、密钥失效，都要记日志；密钥失效（401/403）时立刻停下，别换着密钥一直试——换哪个都一样失败，白白刷一堆报错。</p></li></ul><hr><h1>第二部分 · 怎么设计</h1><h2>05 · 前后端全景：一张单子从生成到执行，经过哪几站</h2><p>先看全图。一张否词单从出生到挂上亚马逊，要经过五站：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【后端·每天】广告报表入库
+      ↓
+【后端·每天】① 否词生成器：读搜索词、当前设置、知识库、产品理解、阈值 → 算出候选 → 写进「变更单表」（待处理）
+      ↓
+【前端】② AI 提案工作台（总入口，按类型汇总）→ 否词管理（数据列表）：把待处理的否词一行行列出来
+      ↓  你点「采纳」或「忽略」
+【后端】③ 审批接口：只改变更单的状态（已批准 / 已忽略），不碰亚马逊
+      ↓
+【后端·每 30 秒】④ 执行器：取出已批准的单子 → 执行前回读 → 调亚马逊接口 → 执行后回读 → 已生效 / 失败；每一次写调用记进「执行日志表」
+      ↓
+【前端】⑤ 已处理台账 / 否词库 / 广告管理的「操作日志」：看结果；点「回滚」→ 回到 ③ 改状态 → ④ 执行器撤下 → 已回滚
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>后端要做的五样东西</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>后端</p></th><th class="tiptap-table-header"><p>放在哪</p></th><th class="tiptap-table-header"><p>什么时候跑</p></th><th class="tiptap-table-header"><p>读什么</p></th><th class="tiptap-table-header"><p>写什么</p></th><th class="tiptap-table-header"><p>第几段做</p></th></tr><tr><td class="tiptap-table-cell"><p>四张表</p></td><td class="tiptap-table-cell"><p>店机的自建数据库</p></td><td class="tiptap-table-cell"><p>—</p></td><td class="tiptap-table-cell"><p>—</p></td><td class="tiptap-table-cell"><p>变更单、执行日志、否词库、产品理解</p></td><td class="tiptap-table-cell"><p>2</p></td></tr><tr><td class="tiptap-table-cell"><p>产品理解</p></td><td class="tiptap-table-cell"><p>每日任务（ads-worker）里</p></td><td class="tiptap-table-cell"><p>每天，30 天内不重做</p></td><td class="tiptap-table-cell"><p>Listing 原文（SP-API 或 Sorftime）</p></td><td class="tiptap-table-cell"><p>产品理解表</p></td><td class="tiptap-table-cell"><p>3</p></td></tr><tr><td class="tiptap-table-cell"><p>否词生成器</p></td><td class="tiptap-table-cell"><p>每日任务里，广告报表入库之后</p></td><td class="tiptap-table-cell"><p>每天一次</p></td><td class="tiptap-table-cell"><p>搜索词日表、推广商品日表、当前设置、知识库、阈值、产品理解</p></td><td class="tiptap-table-cell"><p>变更单表</p></td><td class="tiptap-table-cell"><p>4、5</p></td></tr><tr><td class="tiptap-table-cell"><p>列表接口 + 审批接口</p></td><td class="tiptap-table-cell"><p>后端网站服务</p></td><td class="tiptap-table-cell"><p>你打开页面、点按钮时</p></td><td class="tiptap-table-cell"><p>变更单表、否词库、当前设置（线上已有的否定）</p></td><td class="tiptap-table-cell"><p>变更单表（状态）、否词库</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>执行器</p></td><td class="tiptap-table-cell"><p>工人进程（ads-worker）里</p></td><td class="tiptap-table-cell"><p>每 30 秒看一次队列</p></td><td class="tiptap-table-cell"><p>变更单表（已批准、回滚中）、亚马逊线上的否定</p></td><td class="tiptap-table-cell"><p>亚马逊后台、变更单表、执行日志表、否词库</p></td><td class="tiptap-table-cell"><p>7</p></td></tr></table></div><h3>前端要做的五个地方</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>前端</p></th><th class="tiptap-table-header"><p>在哪</p></th><th class="tiptap-table-header"><p>干什么</p></th><th class="tiptap-table-header"><p>第几段做</p></th></tr><tr><td class="tiptap-table-cell"><p>AI 提案工作台</p></td><td class="tiptap-table-cell"><p>菜单「广告」下新增一页</p></td><td class="tiptap-table-cell"><p>总入口：按类型汇总待处理、分流；已处理（台账）；已忽略·已过期</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>否词管理</p></td><td class="tiptap-table-cell"><p>菜单「广告」下新增一页</p></td><td class="tiptap-table-cell"><p>数据列表，三个页签：建议否（审批）/ 已否 / 已忽略·已过期</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>产品理解区</p></td><td class="tiptap-table-cell"><p>AI 广告知识库页顶部</p></td><td class="tiptap-table-cell"><p>看 AI 自动提炼的产品理解，写人工补充说明</p></td><td class="tiptap-table-cell"><p>3</p></td></tr><tr><td class="tiptap-table-cell"><p>执行器开关</p></td><td class="tiptap-table-cell"><p>阈值设置页「否词」分组</p></td><td class="tiptap-table-cell"><p>按店铺、按站点开闸</p></td><td class="tiptap-table-cell"><p>7</p></td></tr><tr><td class="tiptap-table-cell"><p>操作日志页签</p></td><td class="tiptap-table-cell"><p>广告管理 › 活动详情</p></td><td class="tiptap-table-cell"><p>这个活动被执行器改过什么、谁批的</p></td><td class="tiptap-table-cell"><p>8</p></td></tr></table></div><h3>四条分工原则</h3><p>这四条决定了代码怎么拆，第三部分每一段都按它来：</p><ol><li><p><strong>判断全在后端，前端不算任何东西</strong>。页面只显示后端算好的结果：哪些词该否、紧急程度、相关性、理由。规则改了只改后端一处，页面不用动。</p></li><li><p><strong>前端只改状态，不碰亚马逊</strong>。你点采纳，只是把单子的状态改成"已批准"。真正调亚马逊接口的，全系统只有执行器一个。这样页面上点得再快、点重了，都不会直接打到亚马逊；执行器有节奏、有上限、有回读，所有写操作都从它这一个口子出去。</p></li><li><p><strong>页面和执行器通过变更单表"对话"，不直接调用</strong>。页面写状态，执行器读状态、写结果，页面再读结果。这也是 01 节说的"以后要放手只改一处"的原因：自动执行，无非是让程序代替人去改那个状态。</p></li><li><p><strong>所有写亚马逊的请求，都从这个店铺自己的店机发出</strong>。跟第 21 期拉数据的铁律是同一条。</p></li></ol><h2>06 · 变更单：所有建议统一成一种格式</h2><p>否词的候选算出来了，接下来要存。这里是本篇最重要的设计：<strong>不管是否词、改竞价、改预算还是新建活动，所有建议都存成同一种格式的"变更单"</strong>。</p><p>为什么要统一？因为后面四期会不断加新的动作类型。如果每类动作各存各的、各有各的审批页、各写各的执行代码，到第 26 期你会有五个审批页、五套执行逻辑，哪个出了问题都不好查。统一成变更单，审批页、执行器、台账都只有一套，加新动作只是多一种单子。</p><h3>一张变更单记什么</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>记什么</p></th><th class="tiptap-table-header"><p>说明</p></th><th class="tiptap-table-header"><p>否词的例子</p></th></tr><tr><td class="tiptap-table-cell"><p>类型</p></td><td class="tiptap-table-cell"><p>这是哪一类建议</p></td><td class="tiptap-table-cell"><p>否词</p></td></tr><tr><td class="tiptap-table-cell"><p>产品</p></td><td class="tiptap-table-cell"><p>哪个 ASIN 名下的</p></td><td class="tiptap-table-cell"><p>B0XXXXXXXX</p></td></tr><tr><td class="tiptap-table-cell"><p>动作</p></td><td class="tiptap-table-cell"><p>具体要做什么</p></td><td class="tiptap-table-cell"><p>广告组级否定精准 / 活动级否定词组</p></td></tr><tr><td class="tiptap-table-cell"><p>执行对象</p></td><td class="tiptap-table-cell"><p>要改哪些活动、广告组（带编号和名字）</p></td><td class="tiptap-table-cell"><p>2 个"活动 × 广告组"</p></td></tr><tr><td class="tiptap-table-cell"><p>当前值</p></td><td class="tiptap-table-cell"><p>改之前线上是什么</p></td><td class="tiptap-table-cell"><p>否词没有当前值（新挂的）；改竞价的话就是"现在 0.85"</p></td></tr><tr><td class="tiptap-table-cell"><p>提议值</p></td><td class="tiptap-table-cell"><p>改之后应该是什么</p></td><td class="tiptap-table-cell"><p>词 camping chair，否定精准</p></td></tr><tr><td class="tiptap-table-cell"><p>证据</p></td><td class="tiptap-table-cell"><p>凭什么这么建议</p></td><td class="tiptap-table-cell"><p>26 次点击、0 单、花费 21 美金、紧急程度、出现在哪几个活动</p></td></tr><tr><td class="tiptap-table-cell"><p>AI 理由</p></td><td class="tiptap-table-cell"><p>一句话</p></td><td class="tiptap-table-cell"><p>"露营椅与露营灯无关，人群不买灯"</p></td></tr><tr><td class="tiptap-table-cell"><p>相关性</p></td><td class="tiptap-table-cell"><p>无关 / 边缘 / 关联流量，以及是规则判的还是 AI 判的</p></td><td class="tiptap-table-cell"><p>无关（AI）</p></td></tr><tr><td class="tiptap-table-cell"><p>状态</p></td><td class="tiptap-table-cell"><p>走到哪一步了</p></td><td class="tiptap-table-cell"><p>待处理</p></td></tr><tr><td class="tiptap-table-cell"><p>保鲜截止</p></td><td class="tiptap-table-cell"><p>证据什么时候过时</p></td><td class="tiptap-table-cell"><p>7 天后</p></td></tr><tr><td class="tiptap-table-cell"><p>处理人、处理时间</p></td><td class="tiptap-table-cell"><p>谁批的、什么时候批的</p></td><td class="tiptap-table-cell"><p><br class="ProseMirror-trailingBreak"></p></td></tr><tr><td class="tiptap-table-cell"><p>执行记录</p></td><td class="tiptap-table-cell"><p>执行结果、回读结果、错误、重试次数、回滚记录、运营改动前的原值</p></td><td class="tiptap-table-cell"><p><br class="ProseMirror-trailingBreak"></p></td></tr></table></div><h3>状态怎么走</h3><p>一张单子从出生到结束，只能按下面的箭头走：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">待处理 ──采纳──→ 已批准（排队执行）──→ 已执行（回读中）──→ 已生效
+   │              │                              └──→ 失败 ──重试──→ 已批准
+   │              └──撤回──→ 待处理
+   ├──忽略──→ 已忽略 ──恢复──→ 待处理
+   └──7 天没人处理──→ 已过期
+
+已生效 / 失败 ──回滚──→ 回滚中 ──→ 已回滚
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>还有一条支路：<strong>执行器没开的时候</strong>，采纳不会进"已批准"，而是进"<strong>已采纳·手动</strong>"——意思是"我同意这个建议，但要自己去后台挂"。这张单子进否词库，但程序不会碰后台。</p><h3>每天重算，单子会自己"续命"和"自愈"</h3><p>否词候选每天重算一次（在广告报表全部入库之后跑）。重算的时候：</p><ul><li><p><strong>还成立的</strong>：刷新证据，保鲜期再续 7 天。已经过期的单子，如果规则又成立了，复活成"待处理"，证据是新的。</p></li><li><p><strong>不成立了的</strong>（比如这个词后来出单了，或者你改了阈值）：待处理和已过期的单子自动删掉。这叫"自愈"——问题自己好了，单子也就不该留着了。</p></li><li><p><strong>已经处理过的</strong>（批了、忽略了、执行了），重算<strong>永远不动它</strong>。你忽略过的词，第二天不会又冒出来让你再忽略一次。</p></li></ul><p>这几条决定了提案工作台上的东西永远是"今天还成立的问题"，不会越积越多。</p><hr><h2>07 · 前端：AI 提案工作台 + 否词管理</h2><p>前端是两个页面，分工不一样：</p><ul><li><p><strong>AI 提案工作台</strong>是总入口：所有类型的提案在这里汇总、分流，所有处理过的单子在这里记台账（09 节）。</p></li><li><p><strong>否词管理</strong>是干活的地方：否词一次几十上百条，适合在一张数据列表里筛选、排序、勾选、批量处理。</p></li></ul><p>为什么否词不用卡片？卡片适合"一张单子要看很多信息、改很多参数"的动作，比如下一期的活动操作卡（竞价、广告位、预算放在一起看）。否词不一样：每一条要看的就是那几个数——点了几次、出了几单、花了多少、为什么建议否——一行就放得下。几十条否词做成卡片，要翻好几屏；做成列表，一屏能扫完，按花费一排序，先处理烧钱最多的。</p><h3>AI 提案工作台：总入口</h3><ul><li><p>顶部三个页签：<strong>待处理 / 已处理（台账）/ 已忽略·已过期</strong>，每个页签带数量。</p></li><li><p>「待处理」按类型分区。这一期只有一个区「否词」：显示待处理多少条、其中紧急多少条，下面列出花费最高的 5 条（词、产品、花费、点击），区块右上角一个按钮「去否词管理批量处理 →」。第 24 期加活动操作卡、第 26 期加转正，就是在这里多一个区。</p></li><li><p>右上角显示执行器的状态：「执行器：开」或「执行器：关（采纳后需要自己去后台挂）」。</p></li></ul><h3>否词管理：一张数据列表，三个页签</h3><p><strong>页签一「建议否」</strong>：程序算出来、等你审批的否词（状态是待处理的变更单）。</p><p>顶部一排筛选：产品（能按标题、ASIN、父 ASIN 搜）、类型（具体词 / 词组 / 同词去重）、紧急程度、相关性（无关 / 边缘 / 关联流量 / 放行名单）。默认按花费从高到低排，每一列表头都能点击排序。</p><p>每个词一行，列从左到右：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>列</p></th><th class="tiptap-table-header"><p>内容</p></th></tr><tr><td class="tiptap-table-cell"><p>勾选框</p></td><td class="tiptap-table-cell"><p>批量操作用</p></td></tr><tr><td class="tiptap-table-cell"><p>搜索词</p></td><td class="tiptap-table-cell"><p>词本身；词组的话鼠标放上去显示成员词样例（最多 8 个），让你看清楚这个词组会挡掉哪些词</p></td></tr><tr><td class="tiptap-table-cell"><p>类型</p></td><td class="tiptap-table-cell"><p>具体词 / 词组 / 🔁 同词去重</p></td></tr><tr><td class="tiptap-table-cell"><p>否定方式</p></td><td class="tiptap-table-cell"><p>否定精准（广告组级）/ 否定词组（活动级）</p></td></tr><tr><td class="tiptap-table-cell"><p>挂在哪</p></td><td class="tiptap-table-cell"><p>只有一个对象时直接写「活动 › 广告组」；多个时写「3 个广告组」，点开看明细。<strong>活动名可以点</strong>，跳到第 21 期的活动详情，返回回到原位</p></td></tr><tr><td class="tiptap-table-cell"><p>产品</p></td><td class="tiptap-table-cell"><p>缩略图 + ASIN</p></td></tr><tr><td class="tiptap-table-cell"><p>点击 / 订单 / 转化率 / 花费</p></td><td class="tiptap-table-cell"><p>近 30 天跨活动合计</p></td></tr><tr><td class="tiptap-table-cell"><p>紧急程度</p></td><td class="tiptap-table-cell"><p>👁 观察 / ⚠️ 警示 / 🔴 紧急，紧急的整行浅红底</p></td></tr><tr><td class="tiptap-table-cell"><p>相关性</p></td><td class="tiptap-table-cell"><p>🔗 关联流量·慎否（绿）/ 边缘（黄）/ 无关；命中放行名单的加一个醒目的橙色「放行名单」；产品理解缺失的加「⚠️ 未建档」</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>建议否的原因</strong></p></td><td class="tiptap-table-cell"><p>放在最后一列，最宽：AI 判的就是 AI 那一句理由，规则判的就是规则的固定句式（同词去重写清在哪个活动出了几单）。没有理由的显示"零转化：N 次点击 / 花费 $X"</p></td></tr><tr><td class="tiptap-table-cell"><p>操作</p></td><td class="tiptap-table-cell"><p>采纳 / 忽略 / 展开</p></td></tr></table></div><p>点「展开」，这一行下面展开两样可以改的东西：</p><ul><li><p><strong>生效范围</strong>：列出要挂的每一个"活动 × 广告组"，默认全部勾上。你觉得某个活动不该挂，去掉勾就行。</p></li><li><p><strong>否定方式</strong>：否定精准（广告组级）↔ 否定词组（活动级）可以切换。比如 AI 建议在某个广告组挂否定精准，你觉得整个活动都该挡掉，就切成活动级否定词组。</p></li></ul><p>勾选多行之后，底部浮出一条批量操作栏：已选 N 条 / 批量采纳 / 批量忽略 / 取消选择。</p><p><strong>页签二「已否」</strong>：线上已经挂着的否定，回答"哪些已经否了"。</p><p>数据有两个来源，合在一张表里：</p><ol><li><p>通过 AI 提案挂上去的（否词库表）；</p></li><li><p>第 21 期广告管理同步进来的"当前设置"里的全部否定——包括运营以前在后台手动挂的。</p></li></ol><p>列：否词、匹配方式、挂在哪（活动 › 广告组）、产品、<strong>来源</strong>（AI 提案 / 后台手动）、当时的原因（AI 提案的才有）、谁批的、什么时候、执行状态（排队 / 已生效 / 已采纳·手动 / 失败）、操作。来源是 AI 提案的，操作列有「回滚」，点了走 09 节的回滚流程；后台手动挂的只显示，不在这里改。</p><p>有了这一页，你想知道"这个词是不是已经否过了""这个产品一共否了哪些词""哪些是 AI 建议否的"，筛一下就知道。</p><p><strong>页签三「已忽略·已过期」</strong>：被你忽略的、7 天没处理过期的，每行一个「恢复」按钮。跑上一两周回头翻这一页，你会看到程序反复提、你反复忽略的是哪一类词——那就是该改阈值或者该加放行名单的地方。</p><h3>人改过的，要留底</h3><p>你在展开里去掉了一个勾、切了否定方式，采纳的时候程序会把单子改成你的版本再执行，<strong>同时把 AI 原来的版本存进执行记录</strong>：谁改的、什么时候改的、改了哪几项、原来是什么。</p><p>这个底以后有两个用处：一是出了问题能分清是 AI 提错了还是人改错了；二是攒多了，你能看出 AI 在哪类词上总被人改，那就是规则该调的地方。</p><hr><h2>08 · 后端：执行器的六条铁律</h2><p>人点了采纳，单子进入"已批准"。执行器是后端工人进程里的一个循环，每 30 秒看一次变更单表，取几张"已批准"和"回滚中"的出来处理。</p><p>执行器是整个系列里最要小心的一段代码，我给它定了六条铁律，每一条都是有原因的：</p><p><strong>① 永远不归档正向对象</strong></p><p>活动、广告组、投放词、商品广告，执行器一律不许归档（ARCHIVED）。要停用，只能暂停（PAUSED）。</p><p>原因：亚马逊里归档是<strong>不可逆</strong>的，归档了就再也启用不了，活动的历史数据和积累的权重都跟着没了。暂停随时能恢复。</p><p>唯一允许归档的两种情况：撤销否词（官方的"删除否词"本来就是归档），以及回滚执行器自己新建的东西。</p><p><strong>② 执行前先回读</strong></p><p>动手之前，先去亚马逊查一次线上现在是什么样，跟单子上记的对一下：</p><ul><li><p>改数值的（竞价、预算，第 24 期用）：线上当前值跟单子上记的"当前值"对不上，说明这几天有人在后台改过了，<strong>这张单子自动作废</strong>，不盲写。不然你会用一个基于旧数据的建议，覆盖掉同事刚做的调整。</p></li><li><p>新挂否词：先查这个广告组里是不是已经有同一个词、同一种匹配方式的否定了。有了就跳过，记"已存在"——可能是运营之前手动挂过。</p></li></ul><p><strong>③ 执行后再回读</strong></p><p>接口返回"成功"不算数，执行完再查一次线上，<strong>确认真的改成了</strong>，才标"已生效"。查不到就标"失败"，写清楚缺了哪几个。</p><p>为什么不信接口返回？因为批量接口经常是"部分成功"：一次挂 5 个否词，3 个成功 2 个失败，返回码照样是成功。只看返回码，你会以为 5 个都挂上了。</p><p><strong>④ 能回滚</strong></p><p>每一张执行过的单子，都能一键撤回：否词就把挂上去的否定撤掉；改数值的就把单子上记的"当前值"写回去；新建的东西就归档掉。回滚完同样要回读确认。</p><p><strong>⑤ 开关和上限</strong></p><ul><li><p><strong>开关按店铺、按站点开</strong>，默认关。第一次开闸，只开一个店铺的一个站点，跑顺了再开下一个。</p></li><li><p><strong>只执行开闸之后由人点的单子</strong>。开闸之前批过的、历史上"已采纳·手动"的，开闸后一律不补执行。不然你打开开关的那一刻，执行器会把几个月前批过的一堆旧单子全部执行一遍。"由人点的"这一条，就是 01 节说的磨合期放行条件；以后某一类动作磨合好了、要自动执行，就在这里加一种放行来源，其他都不用动。</p></li><li><p><strong>单日写操作上限</strong>：一个站点一天最多 200 次写调用，到了就停。</p></li></ul><p><strong>⑥ 幂等，每一次写都留痕</strong></p><ul><li><p>失败了点"重试"，只补没成功的那几个，已经挂上的不重复挂（靠第②条的"已存在就跳过"）。</p></li><li><p>每一次调亚马逊写接口，请求原文、返回原文、成功还是失败、错误信息，全部记进执行日志。出了任何问题，翻执行日志就能看到程序当时到底发了什么、亚马逊回了什么。</p></li></ul><h3>节奏</h3><ul><li><p>每 30 秒取最多 4 张单子，一张一张串行执行。</p></li><li><p>相邻两次接口调用至少间隔 0.4 秒。</p></li><li><p>遇到限流（429），等 3 秒、6 秒、9 秒各重试一次，三次都不行就标失败，等人点重试。</p></li></ul><hr><h2>09 · 回滚与已处理台账</h2><p>AI 提案工作台的"已处理"页签，就是台账。每一张处理过的单子一行，带状态、执行结果和操作按钮：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>状态</p></th><th class="tiptap-table-header"><p>显示</p></th><th class="tiptap-table-header"><p>能做什么</p></th></tr><tr><td class="tiptap-table-cell"><p>已批准，排队中</p></td><td class="tiptap-table-cell"><p>⏳ 已批准·排队执行</p></td><td class="tiptap-table-cell"><p><strong>撤回</strong>：回到待处理，还没执行，不动线上</p></td></tr><tr><td class="tiptap-table-cell"><p>已采纳·手动</p></td><td class="tiptap-table-cell"><p>✓ 已采纳·手动</p></td><td class="tiptap-table-cell"><p><strong>撤销</strong>：回到待处理，从否词库移除（如果你已经自己去后台挂了，需要自己去删）</p></td></tr><tr><td class="tiptap-table-cell"><p>已执行，回读中</p></td><td class="tiptap-table-cell"><p>⏳ 已执行·回读验证中</p></td><td class="tiptap-table-cell"><p><strong>回滚</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>已生效</p></td><td class="tiptap-table-cell"><p>✓ 已生效（回读确认）</p></td><td class="tiptap-table-cell"><p><strong>回滚</strong>：执行器撤下已挂的否定，回读确认</p></td></tr><tr><td class="tiptap-table-cell"><p>失败</p></td><td class="tiptap-table-cell"><p>✗ 失败 + 错误原因</p></td><td class="tiptap-table-cell"><p><strong>重试</strong>（只补没成功的）/ <strong>回滚</strong>（把已挂上的部分撤掉）</p></td></tr><tr><td class="tiptap-table-cell"><p>回滚中</p></td><td class="tiptap-table-cell"><p>↩ 回滚中</p></td><td class="tiptap-table-cell"><p>—</p></td></tr><tr><td class="tiptap-table-cell"><p>已回滚</p></td><td class="tiptap-table-cell"><p>↩ 已回滚（线上已撤）</p></td><td class="tiptap-table-cell"><p>—</p></td></tr></table></div><p>每一行还显示执行详情："执行对象 2 个（新建 1 / 已存在跳过 1）· 回读验证 2/2"。</p><p>否词那一边，否词管理的「已否」页签就是这个店铺的否词总账（07 节）：AI 提案挂的和后台手动挂的都在里面。回滚了的词，会自动从否词库移除，「已否」里也就没有了。</p><hr><h1>第三部分 · 动手</h1><h2>10 · 动手：启动提示词 + 八段指令</h2><p>下面八段按顺序发给你的 AI，<strong>一段跑完、验收通过，再发下一段</strong>。八段是前后端交替推进的，每段标题后面标了它做的是后端还是前端，对照 05 节的全景图，你随时知道自己做到了哪一站：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>段</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>后端 / 前端</p></th><th class="tiptap-table-header"><p>对应全景图</p></th></tr><tr><td class="tiptap-table-cell"><p>1</p></td><td class="tiptap-table-cell"><p>否词接口速查 + 只读实测</p></td><td class="tiptap-table-cell"><p>后端（只读）</p></td><td class="tiptap-table-cell"><p>④ 的准备</p></td></tr><tr><td class="tiptap-table-cell"><p>2</p></td><td class="tiptap-table-cell"><p>建表</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>全部的地基</p></td></tr><tr><td class="tiptap-table-cell"><p>3</p></td><td class="tiptap-table-cell"><p>产品理解</p></td><td class="tiptap-table-cell"><p>后端 + 前端</p></td><td class="tiptap-table-cell"><p>① 的输入</p></td></tr><tr><td class="tiptap-table-cell"><p>4</p></td><td class="tiptap-table-cell"><p>否词候选规则（干跑）</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>①</p></td></tr><tr><td class="tiptap-table-cell"><p>5</p></td><td class="tiptap-table-cell"><p>相关性判断 + 每日生成</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>①</p></td></tr><tr><td class="tiptap-table-cell"><p>6</p></td><td class="tiptap-table-cell"><p>AI 提案工作台 + 否词管理 + 审批接口</p></td><td class="tiptap-table-cell"><p>前端 + 后端</p></td><td class="tiptap-table-cell"><p>② ③ ⑤</p></td></tr><tr><td class="tiptap-table-cell"><p>7</p></td><td class="tiptap-table-cell"><p>执行器 + 开闸</p></td><td class="tiptap-table-cell"><p>后端 + 前端开关</p></td><td class="tiptap-table-cell"><p>④</p></td></tr><tr><td class="tiptap-table-cell"><p>8</p></td><td class="tiptap-table-cell"><p>操作日志 + 存记忆</p></td><td class="tiptap-table-cell"><p>前端</p></td><td class="tiptap-table-cell"><p>⑤</p></td></tr></table></div><p>写在前面：你的 AI 不知道这篇文章讲了什么，也不知道我的工作台长什么样。所以每一段指令都把"查什么、用哪个接口、拿哪些字段、怎么算、存到哪"写全了。<strong>不要嫌长删减</strong>，删掉的那部分，AI 就会自己猜。</p><p>这一期是<strong>第一次写亚马逊后台</strong>。第 1 ~ 6 段都不碰写操作，第 7 段才写执行器，而且执行器的开关默认是关的。请严格按顺序来。</p><p>这篇会新增一份固定名字的文件：<code>记忆-AI提案工作台.md</code>（第 8 段收尾时写全）。接口速查不新建，继续往你已有的广告接口速查里加「否定关键词（写）」一节。</p><h3>启动提示词（第一个发，只发一次）</h3><p>🔴 <strong>发之前先改一处</strong>：提示词开头那份文件清单，【】里是我这边的文件名，<strong>换成你自己实际的记忆文件名</strong>。前面几期你的 AI 存记忆时，名字不一定跟我一模一样，有的人还把几份合成了一份。名字对不上没关系，按每一行后面写的"管什么"，找到你自己对应的那份填进去；确实没有的那一行，写"没有"。后面八段里说到「项目总记忆」「接口速查」「广告管理的记忆」这些，指的就是你在这里填的那份。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【AI 提案工作台 + 否词执行器】启动说明。先读完，不要动手。
+
+先在我的本地项目目录里找到并读完下面这几份记忆文件（【】里是我实际的文件名）：
+  1. 项目总记忆【亚马逊工作台-项目记忆.md】：店铺、站点、服务器、整体进度
+  2. 接口速查【Ads-API-接口速查.md】：广告接口的地址、参数、字段
+  3. 搜索词看板的记忆【记忆-搜索词分析看板.md】：搜索词日表、订单口径
+  4. 广告管理的记忆【记忆-广告管理.md】：当前设置表、推广商品日表、活动详情页和跳转函数
+  5. AI 广告知识库的记忆【记忆-AI广告知识库.md】：核心词、放行名单、阈值定义文件
+  6. Listing 增长诊断的记忆【】：取 Listing 原文用的工具和接口（第 3 段要用）
+  7. 后端说明【后端 README.md】：后端和前端加新功能的规矩
+后面各段说到「项目总记忆」「接口速查」「搜索词看板的记忆」「广告管理的记忆」「AI 广告知识库的记忆」，就是指上面对应的那份文件。
+哪份文件找不到，先找内容类似的文件告诉我名字和位置，由我决定，不许新建空文件顶替。
+
+读完用 7 句话复述：我有哪些店铺和站点、分别在哪台服务器上（店机）；搜索词日表、推广商品日表（广告组↔ASIN 对照）、当前设置表（尤其是否定那几类）各叫什么名字；AI 广告知识库里核心词、手动核心词、关联词放行名单存在哪；阈值定义文件在哪；大模型接口的密钥变量名是什么；后端和前端加新功能的规矩是什么。
+哪份文件找不到，先找内容类似的文件告诉我名字和位置，由我决定，不许新建空文件顶替。
+
+一、这次要做什么
+做一个「AI 提案工作台」：程序每天算出否词建议，存成「变更单」，在页面上等我审批；我点了采纳，「执行器」通过亚马逊广告接口把否词挂到后台，挂完回读确认；挂错了能一键回滚。这是这个工作台第一次写亚马逊后台。
+前后端分工（每一段都按这个来）：
+  - 后端：每天生成变更单的程序（放在每日任务里）、列表和审批接口、执行器（放在工人进程里，每 30 秒看一次队列）。所有判断都在后端算。
+  - 前端：AI 提案工作台（总入口 + 台账）、否词管理（数据列表：建议否 / 已否 / 已忽略，否词不做成卡片）、执行器开关、广告管理活动详情的操作日志页签。前端只显示后端算好的结果、只改单子的状态，绝不直接调亚马逊接口。
+  - 页面和执行器不直接调用，通过变更单表的状态传话：页面把状态改成「已批准」，执行器读到再去执行。
+  - 现在是磨合期，只有我点了采纳的单子才执行。以后某类动作磨合好了要改成自动执行，只加一种放行方式，其他代码不动——设计的时候要给这一点留余地。
+
+二、你需要知道的背景（后面每段都会用到）
+1. 变更单：AI 的每一条建议存成一行，格式统一。这一期只有「否词」一种类型，但表和页面要按「以后还会加竞价、预算、广告位、新建活动」来设计，类型用一个字段区分。
+2. 否定精准（NEGATIVE_EXACT）：挂在广告组上，只挡这一个词。否定词组（NEGATIVE_PHRASE）：挂在活动上，挡掉这个活动里所有包含这个词组的搜索。
+3. 三种否词候选：具体词（广告组级否定精准）、词组（活动级否定词组）、同词去重（只在不出单的那个活动里否定精准）。规则在第 4 段，全部写死在代码里，不交给 AI 自由发挥。
+4. 三道保护：持续出单的词不否、核心词不否、知识库里关闭了否词的产品不否。另外，放行名单里的词不剔除，照样出单，但必须醒目标出「放行名单·关联流量，慎否」。
+5. 产品理解（Listing 自动建档）：从 Listing 原文让大模型提炼 定位 / 人群场景 / 兼容清单 / 判断规则 四句话，给 AI 判断「这个词跟产品有没有关系」用。
+6. 相关性三个标签：无关 / 边缘 / 关联流量。只是标签，不删候选，由我决定。
+7. 状态：待处理 → 已批准 → 已执行 → 已生效 / 失败；失败可重试；已生效和失败可回滚 → 回滚中 → 已回滚；待处理可忽略、可过期；执行器关着时采纳 = 已采纳·手动（不动后台）。
+8. 执行器六条铁律：①永不归档活动/广告组/投放词/商品广告，唯一允许归档的是撤销否词和回滚执行器自己建的东西；②执行前回读，否词已存在就跳过；③执行后回读，确认真的挂上才算生效；④能回滚，回滚也要回读；⑤按店铺按站点开关，默认关，只执行开闸后由人点的单子，单日写调用有上限；⑥失败重试只补没成功的，每一次写调用都记执行日志。
+9. 窗口：统计窗口一律按站点当地时间，截到昨天，不含今天。服务器时区如果不是站点时区，不许用数据库的「当前日期」直接算，要用项目里已有的「站点当地昨天」那个函数（去 广告管理的记忆 或 搜索词看板的记忆 里找它的名字；找不到就停下问我）。
+
+三、全图：共 8 段，我会一段一段发给你
+  第 1 段 否词接口速查 + 只读实测     留底：速查「否定关键词（写）」一节 + 一次只读调用记录       状态→「速查就绪」
+  第 2 段 建表                         留底：变更单表、执行日志表、否词库表、产品理解表        状态→「表就绪」
+  第 3 段 产品理解                     留底：每个 ASIN 的自动建档 + 人工补充说明                状态→「产品理解就绪」
+  第 4 段 否词候选规则（干跑）         留底：三种候选 + 三道保护的计算，只出清单不入库         状态→「规则就绪」
+  第 5 段 相关性判断 + 每日生成         留底：规则 + AI 判相关性；每天自动生成变更单              状态→「每日生成在跑」
+  第 6 段 AI 提案工作台 + 否词管理     留底：总入口、台账、否词数据列表（建议否 / 已否 / 已忽略）、批量审批   状态→「可审批」
+  第 7 段 执行器                       留底：执行、回读、回滚、重试；开关默认关；一次真实测试    状态→「执行器已开闸（单站点）」
+  第 8 段 操作日志 + 存记忆             留底：广告管理的操作日志页签；记忆-AI提案工作台.md          状态→「AI 提案工作台（否词）已完成」
+
+四、铁律（每一段都适用，违反任何一条先停下告诉我）
+  1. 🔴 发给亚马逊的请求，只能由这个店铺自己的店机发出。调试也在服务器上做。
+  2. 🔴 第 1 ~ 6 段不许调用任何「创建、修改、删除」类的亚马逊接口。第 7 段只有在我说「开闸」之后，执行器才可以写。
+  3. 写任何外部接口的代码之前，先翻接口速查；速查没有的先去官方文档查清、补进速查再写，不许凭印象写。
+  4. 任何密钥不写进代码、不进前端、不进日志、不进记忆文件，只放服务器的 .env。
+  5. 所有数字和判断由程序按规则算出来；AI 只负责判相关性、写一句理由，不许让 AI 去算或转述数字。
+  6. 🔴 活动编号、广告组编号、关键词编号这些亚马逊的长数字编号，超过 JavaScript 能精确表示的范围，一律当文本存、当文本传，不许转成数字。转错了，执行器就会去改一个不存在的（甚至别的）对象。
+  7. 每张业务表带 租户编号、店铺授权编号、站点 三列，每条查询带这三个条件；租户和可见店铺由后端自己查，不信前端传来的。
+  8. 每段只推进一站。收到某一段先核对「前提」，对不上就停下。同一个问题试 2 次不行就停下问我。
+
+五、记忆与进度
+  在 项目总记忆 里新开一节「AI 提案工作台」，每段验收后主动更新并提醒我看。
+  进度记录沿用四行格式：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：按要求复述现状，复述背景第 1~9 条你的理解，复述 8 段路线图，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：否词接口速查 + 只读实测（后端·只读）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 8 段：否词接口速查 + 只读实测。
+前提：启动说明已复述并经我确认。
+这一段只读文档、写速查、实际调一次「查询」接口。🔴 不许调用任何创建、修改、删除接口。做到「我确认速查」就停。
+
+一、去亚马逊广告接口官方文档（Sponsored Products v3），找到下面两类对象的接口：
+  1. 广告组级否定关键词（negativeKeywords，路径 /sp/negativeKeywords）
+  2. 活动级否定关键词（campaignNegativeKeywords，路径 /sp/campaignNegativeKeywords）
+  每一类都要查清：创建、查询（list）、修改、删除 四个接口。
+
+二、在 接口速查 里新开一节「否定关键词（写）」，每个接口写清：
+  1. 地址、请求方式、请求头（尤其是 Content-Type 和 Accept 的媒体类型，v3 每类对象都不一样，例如 application/vnd.spNegativeKeyword.v3+json，以文档为准）。
+  2. 请求体：创建时要传哪些字段（活动编号 campaignId、广告组编号 adGroupId（活动级的没有）、词 keywordText、匹配方式 matchType、状态 state），每个字段的含义和可选值。
+  3. 查询：怎么按活动编号过滤（campaignIdFilter）、每页最多多少条（maxResults）、怎么翻页（nextToken）。🔴 必须翻到底，否定可能有几千条。
+  4. 🔴 返回格式：批量创建 / 修改的接口返回的是「多状态」结构（207）——一次提交多条，每条单独成功或失败，按提交时的顺序号（index）对应。写清 success 和 error 两个列表长什么样、成功的那条在哪个字段拿到新编号（keywordId）、失败的那条错误信息在哪。
+  5. 🔴 撤销一个否词：文档里是用「删除」接口，还是把 state 改成 ARCHIVED？以文档原文为准写清楚，并写明撤销之后这条否词还能不能恢复。
+  6. 常见报错（重复、超数量上限、对象不存在、权限不足）和限流规则（429 怎么处理）。
+  每一条都附上文档链接。
+
+三、在这个店铺的店机上，实际调一次「查询」接口（只读）：
+  - 选一个你在第 21 期广告管理里看到否定比较多的活动【活动名：】，分别查它的广告组级否定和活动级否定，翻到底。
+  - 告诉我：两类各多少条；挑 3 条把原始返回原样贴给我；
+  - 跟第 21 期广告管理里这个活动的「否定」页签对一下条数，对不上的列出来。
+
+验收：我看过速查，并在亚马逊广告后台打开同一个活动，核对了否定的条数。
+验收通过后：更新 项目总记忆 的「AI 提案工作台」一节和进度记录（第 1 段／…／状态=速查就绪／下一段=第 2 段 建表），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：建表（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 8 段：建表。
+前提：进度记录里第 1 段已完成，状态=速查就绪。
+这一段只建表（先给我看设计，我确认后再建）。做到「验收通过」就停。
+
+在这个店铺的店机的自建 PostgreSQL 数据库里建下面四张表。每张表都带 租户编号、店铺授权编号、站点 三列。
+
+1. 变更单表（一条建议一行；以后竞价、预算、广告位、新建活动都存这张表）：
+   编号、类型（本期只有 否词）、ASIN、范围（具体词 / 词组 / 同词去重:活动编号）、值（否词的词本身，统一小写）、
+   动作（广告组级否定精准 / 活动级否定词组）、对象层级（广告组 / 活动）、
+   执行对象（JSON 列表，每项：活动编号、活动名、广告组编号、广告组名、点击、花费；🔴编号一律存文本）、
+   当前值（JSON，否词为空）、提议值（JSON：词、匹配方式、层级）、
+   证据（JSON：点击、花费、订单、转化率、覆盖活动数、紧急程度、统计窗口、词组的成员词样例、同词去重的出单活动列表、命中的放行名单项）、
+   AI 理由（一句中文）、相关性（无关 / 边缘 / 关联流量 / 空）、相关性来源（规则 / AI）、
+   状态、保鲜截止时间、处理人、处理时间、
+   执行记录（JSON：批准人和时间、重试人和时间、回滚人和时间、每个执行对象的结果、回读结果、错误、尝试次数、运营改动前的原值）、
+   创建时间、更新时间。
+   唯一键：店铺授权编号 + 站点 + 类型 + ASIN + 范围 + 值。
+   状态只有这几个值：待处理、已采纳·手动、已批准、已执行、已生效、失败、回滚中、已回滚、已忽略、已过期（英文键名你定，写进记忆）。
+2. 执行日志表（每一次调亚马逊写接口一行）：
+   变更单编号、阶段（执行 / 回滚）、动作、对象（JSON）、请求原文（JSON）、响应原文（JSON，超过 4000 字截断）、是否成功、错误信息、时间。
+3. 否词库表（采纳过的否词总账）：
+   ASIN、词、匹配方式、层级、理由、变更单编号、采纳人、采纳时间、执行状态（排队 / 手动 / 已生效）。
+   唯一键：店铺授权编号 + 站点 + ASIN + 词 + 匹配方式。
+4. 产品理解表（一个 ASIN 一行）：
+   ASIN、Listing 原文（JSON：标题、品牌、类目、五点、属性、价格）、自动提炼（JSON：定位、人群场景、兼容清单、判断规则）、
+   人工补充定位说明（文本，人工维护）、生成时间。
+
+5. 状态流转写成一个函数或一张对照表，只允许下面这些变化，其他一律拒绝：
+   待处理→已批准（采纳，执行器开着）／待处理→已采纳·手动（采纳，执行器关着）／待处理→已忽略／已忽略→待处理（恢复）／
+   待处理→已过期（超过保鲜期）／已过期→待处理（每日重算时规则又成立）／
+   已批准→待处理（撤回）／已采纳·手动→待处理（撤销）／
+   已批准→已执行→已生效 或 失败／失败→已批准（重试）／
+   已执行、已生效、失败→回滚中→已回滚 或 失败。
+
+每个字段标注它是「程序自动写」「人工维护」还是「AI 生成」。所有建表语句写成可重复执行的升级脚本，按编号接在之前的升级脚本后面。
+
+验收：给我看表结构和状态对照表；升级脚本连续执行两次不报错；插一张测试变更单，故意把它从「待处理」直接改成「已生效」，被拒绝；删掉测试数据。
+验收通过后：更新 项目总记忆 和进度记录（…状态=表就绪／下一段=第 3 段 产品理解），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：产品理解（后端 + 前端）</h3><p>先准备好：想好 Listing 原文从哪拿——SP-API 或 Sorftime，二选一，你手上有哪个用哪个。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 8 段：产品理解（Listing 自动建档）。
+前提：进度记录里第 2 段已完成，状态=表就绪。
+这一段给每个有广告花费的 ASIN 自动生成「产品理解」，并能人工补充。做到「验收通过」就停。
+
+一、Listing 原文从哪来，我用的是【SP-API / Sorftime】（二选一）：
+  - SP-API：商品目录接口 Catalog Items（getCatalogItem，按 ASIN 查，要带站点的 marketplaceId，includedData 至少要 summaries 和 attributes）。
+    标题、品牌在 summaries 里；五点在 attributes 的 bullet_point 里；类目、其他属性也在 attributes 里。以官方文档为准，先补进接口速查再写。
+  - Sorftime：产品详情接口（ProductRequest，按 ASIN 查，带站点）。标题、品牌、类目、五点、属性、价格都在返回里；注意价格的单位（可能是分），以文档和实测为准。
+  - 如果我做 Listing 增长诊断时已经接过其中一个，直接复用那套调用代码（去 项目总记忆 和 Listing 增长诊断的记忆 里找），不要重复接。
+  要拿的字段：标题、品牌、类目、五点（最多 5 条，去掉 HTML 标签）、属性（最多 10 条，格式「名称:值」）、价格。
+  逐个写清它们在接口返回里的原始字段名，补进对应的接口速查。
+  🔴 请求从服务器发，不在我本地电脑发；密钥只放服务器 .env。
+
+二、提炼：调用我已经接好的大模型接口（密钥变量名你在启动时已经复述过），提示词用这段（照抄，【】里换成真实内容）：
+  你是亚马逊广告操盘手。根据产品 Listing 信息提炼「产品定位档案」，用于广告搜索词的否词/关联性判断。
+  Listing：标题=【】；品牌=【】；类目=【】；五点=【用 / 隔开】；属性=【用；隔开】
+  只返回 JSON（不要其他文字）：
+  {"positioning":"一句话说清产品是什么（含规格/容量等关键参数）","audience":"适配人群/使用场景（≤40字）","compat":"兼容或适配的品牌/系列/品类清单，逗号分隔尽量具体（没有则写 无）","negRule":"一句话：什么样的搜索流量算关联流量不该否、什么样算无关流量该否"}
+
+三、缓存规则：
+  1. 一个 ASIN 生成一次，30 天内直接用，不重新生成。
+  2. 🔴 大模型调用本身失败（超时、密钥失效、网络错误，拿到空返回）：本次不写库，下次再试；有过期的旧结果就先用旧的。
+  3. 大模型返回了内容但解析不出 JSON：只存 Listing 原文，自动提炼留空，照样写库（免得每天重复花钱），日志里记一笔。
+  4. 每次调大模型记一行日志：耗时、输入和输出的 token 数。密钥失效（401 / 403）时立刻停止本轮所有调用，10 分钟内不再调，日志里写清楚「请检查 .env 的大模型密钥」。
+
+四、人工补充定位说明：在产品理解表里有一列，页面先在 AI 广告知识库页的顶部（产品名下面）加一个可折叠的「产品理解」区：
+  显示自动提炼的四句话（只读）+ 生成时间 + 一个「重新生成」按钮；下面一个文本框「人工补充定位说明」，我写了就保存。
+  旁边固定一行小字：「人工补充说明优先级最高，与自动提炼冲突时以人工为准。」
+
+五、生成范围：近 30 天有广告花费的 ASIN，按花费从高到低。先手动触发一次，后面第 5 段接进每日任务。
+
+验收：我挑 3 个 ASIN，看自动提炼的四句话靠不靠谱，尤其是兼容清单；我给其中一个写一段人工补充说明并保存；再手动触发一次，确认 30 天内不重复调用大模型（日志里没有新的调用）。
+验收通过后：更新 项目总记忆 和进度记录（…状态=产品理解就绪／下一段=第 4 段 否词候选规则），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：否词候选规则·干跑（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 8 段：否词候选规则（干跑）。
+前提：进度记录里第 3 段已完成，状态=产品理解就绪。
+这一段写否词候选的计算，只出清单给我看，不写变更单表、不调大模型、不碰亚马逊。做到「验收通过」就停。
+
+一、先把阈值加进第 22 期的阈值定义文件（分组叫「否词」），每个带 键名、中文名、默认值、单位、说明、例子：
+  否词统计天数 30；具体词点击门槛 20；警示线 30；紧急线 40；低效转化率线 2%；持续出单不否 2 单；
+  词组点击门槛 100；词组最少成员词 3；词组最少覆盖活动 2；变更单保鲜期 7 天；
+  执行器开关（默认 关，只放全站，不放知识库级）；单日写操作上限 200。
+  读阈值的顺序跟第 22 期一样：这个 ASIN 所在知识库的值 → 全站值 → 定义文件默认值。
+  同时在知识库里加一个开关「本产品关闭否词」，默认不关。
+
+二、对哪些 ASIN 算：近 30 天（截到站点当地昨天）推广商品日表里有点击的 ASIN，按花费从高到低，最多 100 个。
+
+三、每个 ASIN 的搜索词底表（后面三种候选都从这里算）：
+  1. 找出这个 ASIN 的「活动 + 广告组」组合：推广商品日表里这个 ASIN 出现过的所有 活动编号 + 广告组编号。
+  2. 从搜索词日表里取这些组合近 30 天的数据，按 搜索词 × 活动 × 广告组 合计 点击、花费、订单（订单口径和第 16 期看板保持一致，写进记忆）。
+  3. 排除：ASIN 形式的搜索词（b0 开头 10 位那种）；活动或广告组的当前状态不是「投放中」的（从第 21 期当前设置表里查，暂停和归档都排除）。
+
+四、三种候选：
+  ① 具体词：按搜索词跨活动合计。条件：点击 ≥ 具体词点击门槛，且（订单 = 0 或 订单 ÷ 点击 &lt; 低效转化率线），且订单 &lt; 持续出单不否。
+     按花费从高到低最多 50 个。执行对象 = 它出现过的每一个「活动 × 广告组」。动作 = 广告组级否定精准。
+  ② 词组：把每个搜索词转小写，按非字母数字切开，保持原来的顺序，取相邻的 2 个词、3 个词组成词组。
+     去掉完全由虚词组成的词组（虚词表：for with the and of to in on or by at an as from your my is are），词组里每个词至少 2 个字母。
+     每个词组把含它的搜索词合计。条件：点击 ≥ 词组点击门槛，且（订单 = 0 或 转化率 &lt; 低效转化率线），
+     且包含的不同搜索词 ≥ 词组最少成员词，且覆盖的不同活动 ≥ 词组最少覆盖活动，且合计订单 &lt; 持续出单不否。
+     2 个词和 3 个词的各取花费最高的 30 个。执行对象 = 它出现过的每一个活动。动作 = 活动级否定词组。
+     去重：一个 3 词组里包含了一个已经成立的 2 词组，这个 3 词组不要；一个具体词候选里包含了已经成立的词组（按整词包含），这个具体词不要。
+  ③ 同词去重：同一个搜索词，在某一个「活动 × 广告组」里 点击 ≥ 具体词点击门槛 且 订单 = 0；
+     但这个词在这个 ASIN 的全部活动合计 订单 &gt; 0，且合计 转化率 ≥ 低效转化率线。
+     按花费从高到低最多 40 个。执行对象 = 只有零转化的那一个「活动 × 广告组」。动作 = 广告组级否定精准。
+     理由不调大模型，直接用这个句式：「同词去重：该词在本活动「活动名」N 次点击零转化（花费 $X），但在「出单活动名」M 单、…（最多列 3 个）出单——本活动否掉，预算归拢给出单活动跑」。
+     范围字段写成「同词去重:活动编号」，这样同一个词在不同活动里各是一张单子。
+
+五、三道保护（在三种候选算完之后，逐个剔除）：
+  1. 持续出单不否：已经在上面的条件里了，这里再检查一遍。
+  2. 核心词：这个 ASIN 所在知识库的核心词（本周作战总表里标了「核心词」的）+ 手动核心词。候选词和核心词按整词互相包含就剔除
+     （例：核心词 camping lantern，候选 camping lantern rechargeable 剔除；候选 lantern 也剔除，因为它被核心词包含）。
+  3. 这个 ASIN 所在知识库开了「本产品关闭否词」，这个 ASIN 的候选全部剔除。
+  🔴 关联词放行名单不在这里剔除：命中名单的词照样留在候选里，第 5 段会给它打上「放行名单·关联流量，慎否」的标。干跑清单里先在这些词后面注明「命中放行名单：某某」。
+
+六、紧急程度：具体词和同词去重按点击：≥ 紧急线 紧急，≥ 警示线 警示，其他 观察。词组按 词组点击门槛 的 1 倍 / 1.5 倍 / 2 倍 分观察 / 警示 / 紧急。
+
+七、干跑：做一个只有我能调的后端接口（或命令），输入一个 ASIN，输出它的候选清单（三种分开列）+ 被三道保护剔除的词和剔除原因。不写库。
+
+验收：我挑一个广告花费最高的 ASIN 干跑——
+  1. 挑 3 个具体词候选，你把每个词在每个活动里的点击、订单、花费列给我，我用第 16 期的搜索词看板核对；
+  2. 挑 1 个词组候选，列出它的全部成员词；
+  3. 被剔除的词里，我确认核心词都在里面；放行名单的词没被剔除，而是留在候选里并注明了命中哪一项。
+验收通过后：更新 项目总记忆 和进度记录（…状态=规则就绪／下一段=第 5 段 相关性判断 + 每日生成），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：相关性判断 + 每日生成（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 8 段：相关性判断 + 每日生成变更单。
+前提：进度记录里第 4 段已完成，状态=规则就绪。
+这一段给候选判相关性，并让程序每天自动生成变更单。仍然不碰亚马逊。做到「验收通过」就停。
+
+一、先过规则（规则能判的不调大模型），按顺序，命中一条就停：
+  1. 候选词按整词包含 AI 广告知识库里「关联词放行名单」的任何一项 → 相关性=关联流量，来源=规则，另外打一个「放行名单」标记（页面上要醒目显示）。
+     理由同样准备 3 套固定句式，按词挑：
+    「「X」是你在知识库里指定的关联词，按关联流量处理：不建议否，可先降竞价观察」
+    「命中放行名单「X」，属于关联流量；窗口内没转化，建议降竞价而不是否定」
+    「该词带你标注的关联词「X」，人群对得上，暂不否，先控竞价看后续转化」
+  2. 候选词按整词包含第 3 段自动提炼的「兼容清单」里任何一项（清单按逗号、顿号、分号切开，只留 2 个字母以上的英文项）→ 相关性=关联流量，来源=规则。
+  理由用固定句式，准备 3 套，按这个词的文字算一个固定的序号来挑（同一个词每天用同一句，不同词之间不千篇一律）：
+    「含产品兼容的品牌/品类「X」（来自 Listing 自动建档），属关联流量，不建议否」
+    「「X」在本产品的兼容清单里，搜这个词的人可能就是目标用户，先降竞价观察，别急着否」
+    「兼容品类词「X」，误否会伤流量；零转化先从竞价上收」
+  🔴 规则只判「相关」，从不判「无关」。
+
+二、规则判不了的，交给大模型。一个 ASIN 一次调用，把这个 ASIN 所有需要判的候选打包发：
+  1. 背景（按这个顺序拼）：
+     产品：标题（ASIN）
+     Listing 自动建档：定位=；人群场景=；兼容清单=；判断规则=
+     产品五点（节选，最多 400 字）
+     🔴 人工补充定位说明（优先级最高，与自动档案冲突时以此为准）：【有才写】
+     🔴 运营指定的关联词放行名单（其搜索流量一律视为关联流量，不否）：【有才写】
+     （该产品无任何档案资料，判断请更保守）【自动建档和人工说明都没有时才写】
+     该产品近 90 天广告出单词 Top（词/订单数）：按销售额取前 20 个出单的搜索词
+  2. 候选每条只发：词、类型（词组(建议词组否定) / 具体词(建议精准否定)）、点击、订单、转化率、花费、覆盖活动数、词组的成员词样例。不发明细。
+  3. 提示词（照抄）：
+     你是亚马逊广告投手，正在审核否词候选。产品背景：
+     【背景】
+     下面是低效烧钱的否定候选（零转化或转化率低于线）。逐条判断该词/词组与本产品的关联性：
+     - unrelated = 无关流量：用户要的东西我们根本不卖/不兼容 → 该否
+     - borderline = 边缘：人群沾边但需求不完全匹配 → 先观察
+     - related = 关联流量：人群/场景与产品匹配，只是窗口内未转化（如产品兼容的品牌/系列/品类衍生词）→ 不建议否，误否会伤流量
+     判断锚点：优先对照出单词和档案定位——出单词里出现过的同类品牌/系列/场景，其衍生词大概率是关联流量，不是无关流量。
+     只返回 JSON 数组，格式：[{"value":"词","rel":"unrelated|borderline|related","reason":"一句话中文理由（≤40字）"}]，不要任何其他文字。
+     候选：【JSON】
+  4. 解析：rel 不是这三个值的当空；理由截到 120 字。解析失败只记日志，这些候选照样入库，理由留空（页面上显示规则证据）。
+  5. 同词去重的候选不判相关性（理由第 4 段已经给了）。
+  6. 🔴 判过的不重判：这个词之前已经有理由了（不管状态是什么），沿用之前的理由和相关性，不再调大模型。只有新出现的候选，或者之前判失败了理由为空的，才调。
+
+三、写入变更单表（每个候选一行，按唯一键插入或更新）：
+  1. 新的：插入，状态=待处理，保鲜截止=现在 + 保鲜期天数。
+  2. 已存在、状态是 待处理 或 已过期：更新证据、执行对象、提议值、保鲜截止，状态改回待处理；AI 理由只在原来为空时才写（保留第一次的）。
+  3. 🔴 已存在、状态是其他任何值（已忽略、已批准、已生效……）：一个字段都不动。
+  4. 写完之后，这一轮跑过的 ASIN 里，状态是 待处理 或 已过期、但这一轮没再出现的单子，删掉（问题已经自己好了）。
+  5. 另外每天检查一次：状态=待处理、保鲜截止已过的，改成已过期。
+
+四、每日任务：接进 ads-worker 的每日流程，放在「广告报表全部入库之后」（先报表、后算否词，不然用的是前一天的旧数据）。
+  1. 每个站点跑一次：产品理解（第 3 段，30 天内不重做）→ 候选 → 相关性 → 写入。
+  2. 跑完写一条状态：时间、ASIN 数、新增几张、保留几张、清理几张。
+  3. 🔴 同一轮每日任务里，这个站点已经生成过就跳过（进程中途重启时，不重复调大模型）。
+  4. 同一个站点同一时间只能有一个在跑。
+
+验收：我手动触发一次——告诉我新增、保留、清理各几张；规则判了几个、交大模型几个；挑 5 张单子给我看相关性和理由。
+再手动触发一次：大模型调用次数为 0（全部沿用），新增为 0。
+然后我在数据库里把一张测试单改成「已忽略」，再触发一次，确认它没被改回来。
+验收通过后：更新 项目总记忆 和进度记录（…状态=每日生成在跑／下一段=第 6 段 AI 提案工作台 + 否词管理），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：AI 提案工作台 + 否词管理页面 + 审批接口（前端 + 后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 8 段：AI 提案工作台 + 否词管理（两个页面）+ 审批接口。
+前提：进度记录里第 5 段已完成，状态=每日生成在跑。
+这一段做两个页面和它们用的后端接口。执行器还没写，所以这一段采纳 = 「已采纳·手动」，不碰亚马逊。做到「验收通过」就停。
+两个页面的分工：AI 提案工作台 = 总入口（按类型汇总、分流）+ 台账；否词管理 = 否词的数据列表，审批在这里批量做。🔴 否词不要做成卡片，做成数据列表。
+
+一、后端接口（全部要登录，租户和可见店铺由后端自己查）：
+  1. 汇总：按店铺、站点，返回每种类型（这一期只有否词）待处理多少条、其中紧急多少条、花费最高的 5 条；以及 已处理、已忽略·已过期 各多少条。
+  2. 否词列表（给否词管理用），三种：
+     ① 建议否：状态=待处理的否词变更单。支持筛选 产品（按标题、ASIN、父 ASIN 搜）、类型、紧急程度、相关性；支持按任意一列排序（默认花费从高到低）；分页。
+        每行带：变更单编号、词、类型、否定方式、执行对象列表、ASIN（带标题和缩略图，复用第 21 期的产品信息）、点击、订单、转化率、花费、紧急程度、相关性、相关性来源、是否命中放行名单、是否未建档、理由、词组的成员词样例、同词去重的出单活动、保鲜截止。
+     ② 已否：两个来源合并成一张表——
+        a. 否词库表里的（AI 提案挂的），带当时的理由、批准人、批准时间、执行状态；
+        b. 第 21 期广告管理「当前设置」里的全部否定（广告组级否定精准、活动级否定词组，只取没有归档的）。
+        同一个「词 + 匹配方式 + 挂的对象」两边都有的算一条，来源记「AI 提案」；只在当前设置里的，来源记「后台手动」。
+        支持筛选 产品、来源、匹配方式；分页（否定可能有几千条）。
+     ③ 已忽略·已过期：状态=已忽略 或 已过期的否词变更单。
+  3. 处理：一次传一批变更单编号 + 一个动作：采纳 / 忽略 / 恢复 / 撤销 / 重试 / 回滚。只按第 2 段的状态对照表流转，不合法的跳过并告诉前端。
+     🔴 这批里有任何一张不属于当前用户可见的店铺，整批拒绝。
+     采纳时：
+       - 执行器开关关着 → 状态=已采纳·手动；开着 → 状态=已批准，执行记录里写「批准人、批准时间」（第 7 段的执行器只认这两个字段）。
+       - 写进否词库（执行状态：执行器关=手动，开=排队）。
+       - 可以带上我在「展开」里的修改：生效范围（只保留我勾选的执行对象）、否定方式（精准 ↔ 词组；切精准要求每个对象都有广告组编号，切词组要求都有活动编号，不满足就不切）。
+         有修改时，先把变更单改成我的版本，再把原来的 执行对象 / 提议值 / 动作 存进执行记录的「运营改动」里（谁、什么时候、改了哪几项、原值）。
+     撤销：已采纳·手动 或 已批准 → 回到待处理，从否词库删掉。
+     （回滚和重试这一段先把接口和按钮做出来，第 7 段执行器上线后才真正生效。）
+  4. 台账：状态是 已采纳·手动、已批准、已执行、已生效、失败、回滚中、已回滚 的变更单，按处理时间倒序，带执行详情。
+
+二、页面一：菜单「广告」下新增「AI 提案工作台」。
+  1. 顶部三个页签（带数量）：待处理 / 已处理（台账）/ 已忽略·已过期。右上角显示「执行器：关（采纳后需手动去后台挂）」或「执行器：开」。
+  2. 待处理：按类型分区，这一期只有「否词」一个区：标题行写「否词 · 待处理 N 条（紧急 M 条）」，下面一个小表列出花费最高的 5 条（词、产品、点击、花费、紧急程度），区块右上角按钮「去否词管理批量处理 →」，点了跳到否词管理的「建议否」页签。
+     🔴 这个分区要做成可扩展的：以后加竞价、预算、转正，只是多一个区，不改页面结构。
+  3. 已处理（台账）：每张单子一行——类型、词、产品、动作、状态标签、处理人、处理时间、执行详情（执行对象几个、新建几个、已存在跳过几个、回读验证 X/Y、错误信息、回滚结果）、操作按钮：
+     已批准→「撤回」；已采纳·手动→「撤销」（确认框写：将回到待处理并从否词库移除，若已手动在后台挂了需要自己去删）；
+     已执行、已生效→「回滚 ↩」（确认框写：执行器将撤下已挂的否定并回读确认）；失败→「重试」+「回滚 ↩」。
+  4. 已忽略·已过期：每行一个「恢复」按钮。
+
+三、页面二：菜单「广告」下新增「否词管理」，一张数据列表，三个页签：
+  1. 「建议否」：
+     - 顶部筛选：产品搜索框（同时按标题、ASIN、父 ASIN 匹配）、类型、紧急程度、相关性（无关 / 边缘 / 关联流量 / 放行名单）。
+     - 列从左到右：勾选框｜搜索词｜类型｜否定方式｜挂在哪｜产品（缩略图 + ASIN）｜点击｜订单｜转化率｜花费｜紧急程度｜相关性｜建议否的原因｜操作。
+       · 搜索词：词组的话，鼠标放上去显示成员词样例。
+       · 挂在哪：一个对象就写「活动 › 广告组」；多个写「N 个广告组 / N 个活动」，点开列出明细。🔴 活动名用第 21 期写好的那个公共链接函数，点了在当前页跳到活动详情，「返回」回到否词管理原来的位置（页签、筛选、滚动位置都保留）。
+       · 紧急程度：👁 观察 / ⚠️ 警示 / 🔴 紧急；紧急的整行浅红底。
+       · 相关性：关联流量=绿色「🔗 关联流量·慎否」，鼠标放上去提示「人群场景匹配，只是窗口内未转化，误否会伤流量」；命中放行名单的再加醒目的橙色「放行名单」；边缘=黄色；无关=不额外标；没有产品理解的加「⚠️ 未建档」。
+       · 建议否的原因：放在最后，列最宽，文字可以换行。有理由显示理由（规则判的和 AI 判的都在这）；没有理由时显示「零转化：N 次点击 / 花费 $X」或「转化率 X%：N 次点击 M 单」。
+       · 操作：「采纳」「忽略」「展开」。
+     - 点「展开」，这一行下面展开：生效范围（每个执行对象一个勾选框，默认全勾，可以去勾）+ 否定方式下拉（否定词组（活动级）/ 否定精准（广告组级），不能切的选项置灰并说明原因）+ 小字「保鲜：证据有效至 某月某日」。
+     - 默认按花费从高到低；每个表头都能点击排序。
+     - 勾选多行后，底部浮出批量栏：已选 N 条 / 批量采纳 / 批量忽略 / 取消选择。批量采纳时，各行展开里的修改一起带上。
+  2. 「已否」：列：否词｜匹配方式｜挂在哪｜产品｜来源（AI 提案 / 后台手动）｜当时的原因｜谁批的｜什么时候｜执行状态（排队 / 已生效 / 已采纳·手动 / 失败）｜操作。
+     来源是 AI 提案的，操作列放「回滚 ↩」；后台手动的只显示，不提供操作。顶部筛选：产品、来源、匹配方式。
+  3. 「已忽略·已过期」：列同「建议否」，操作列只有「恢复」。
+  4. 🔴 表格固定列宽 + 横向滚动；数字右对齐；空值显示「—」。
+
+四、🔴 两个页面都遵守页面规矩：开头检查登录、每次请求前取最新登录凭证、401 刷新重试一次；上传 OSS 公开桶并刷新 CDN。
+
+验收：
+  1. 打开 AI 提案工作台，「否词」区的条数和否词管理「建议否」的条数一致；点「去否词管理批量处理」能跳过去。
+  2. 在否词管理「建议否」里按花费排序、按产品筛选、按相关性筛「关联流量」，结果对；随便挑一行，点活动名跳到活动详情再返回，回到原来的页签和位置。
+  3. 挑一行展开，去掉一个生效范围的勾、切换一次否定方式后采纳，在数据库里看到变更单是我的版本，执行记录里有原值。
+  4. 这一行状态变成「已采纳·手动」，出现在「已否」里、来源是 AI 提案；在提案工作台台账里撤销，它回到「建议否」、「已否」里没了。
+  5. 「已否」里能看到我以前在后台手动挂的否定，来源是「后台手动」；条数跟第 21 期广告管理里的「否定」页签对得上。
+  6. 批量忽略 3 条，在「已忽略·已过期」里恢复 1 条。
+验收通过后：更新 项目总记忆 和进度记录（…状态=可审批／下一段=第 7 段 执行器），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 7 段：执行器（后端，开关在前端）</h3><p>先准备好：想好第一次开闸用哪个店铺的哪个站点（建议选一个否词单最多、你最熟悉的）。再挑一张"明显该否、花费不大"的否词单当第一张测试单。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 7 段／共 8 段：执行器。
+前提：进度记录里第 6 段已完成，状态=可审批；第 1 段的速查「否定关键词（写）」已确认。
+这一段写执行器：执行、回读、回滚、重试。代码写完后开关保持关闭，我说「开闸」才开。做到「验收通过」就停。
+
+一、执行器放在 ads-worker 里，每 30 秒看一次队列：
+  1. 取单条件（全部满足才取）：
+     - 这个站点的执行器开关=开，而且有「开闸时间」（开关从关变成开的那一刻记下，之后一直开着不更新；关掉再开重新记）；
+     - 状态=已批准，执行记录里有批准人（或重试人），而且批准时间（或重试时间）晚于开闸时间；
+     - 或者 状态=回滚中，执行记录里有回滚人，回滚时间晚于开闸时间。
+     🔴 开闸之前批的、已采纳·手动的，一律不取。
+  2. 每次最多取 4 张，按更新时间先后，一张一张串行执行。同一时间只能有一轮在跑。
+  3. 执行前检查：这个站点今天（站点当地日期）在执行日志表里的写调用次数，到了单日上限就停，这一轮不再取这个站点的单子。
+  4. 调亚马逊接口：相邻两次至少间隔 0.4 秒；遇到 429 分别等 3、6、9 秒重试，三次都不行就让这张单子失败；令牌用项目里已有的获取方法；请求必须由这个店铺的店机发出。
+
+二、执行一张否词单（广告组级否定精准 / 活动级否定词组，按变更单的动作选第 1 段速查里对应的接口）：
+  1. 整理执行对象：否定精准按「活动编号 + 广告组编号」去重；否定词组按「活动编号」去重。没有执行对象 → 失败，原因写「执行对象为空」。
+  2. 🔴 执行前回读：用查询接口，按这些活动编号过滤，翻到底，找出线上已经存在的「同一个词（忽略大小写）+ 同一种匹配方式 + 状态不是已归档」的否定。
+     已经存在的对象，记「已存在」，跳过，不重复创建。
+  3. 剩下的对象，一次批量创建（词、匹配方式、状态=启用；否定精准带活动编号和广告组编号，否定词组只带活动编号）。
+     按第 1 段速查的多状态格式，逐条对应成功和失败：成功的记下新编号，失败的记下错误；每一条都写一行执行日志（请求原文、响应原文、成功否、错误）。
+     整个调用报错（不是部分失败）→ 写一行执行日志，单子失败，尝试次数 +1。
+  4. 状态改成 已执行。
+  5. 🔴 执行后回读：再用查询接口查一次，检查每个执行对象上是不是真的有这个否定了。
+     全部都有 → 已生效，执行记录写回读结果「X/X」和完成时间；否词库里这个词的执行状态改成 已生效。
+     有缺的 → 失败，写清「回读缺 N/总数 个对象」，尝试次数 +1。
+     创建时没拿到新编号的，用回读查到的编号补上。
+
+三、回滚一张否词单（状态=回滚中）：
+  1. 用查询接口找出这些执行对象上，线上现存的这个否定（同词、同匹配方式、未归档）。
+  2. 有的话，按第 1 段速查里写的「撤销否词」方法一次撤掉，写执行日志；有任何一条失败 → 单子失败，执行记录写回滚错误。
+     线上已经没有了 → 写一行执行日志「线上已无该否定，无需操作」。
+  3. 🔴 回滚后回读：再查一次，确认线上已经没有了，才改成 已回滚，并从否词库删掉这个词；还在 → 失败，写清「回读仍有 N 个对象在线」。
+
+四、重试：失败的单子点「重试」后回到已批准，执行器重新走第二步——因为执行前回读会跳过已存在的，所以只会补没成功的那几个。
+
+五、🔴 六条铁律在代码里落实，并在代码最上方用注释逐条写出来：
+  ① 执行器只允许对两类东西做归档 / 删除：撤销否定，以及回滚执行器自己创建的对象。下发任何修改前检查，如果要把活动、广告组、投放词、商品广告改成归档，直接报错拒绝。
+  ② 执行前回读（见二.2）。③ 执行后回读（见二.5、三.3）。④ 能回滚（见三）。
+  ⑤ 开关 + 开闸时间 + 单日上限（见一）。⑥ 重试只补没成功的、每次写调用都记执行日志（见二、四）。
+
+六、开关：在第 22 期的全站阈值页「否词」分组里，「执行器开关」按店铺、按站点各一个；打开时弹确认框：「打开后，你在AI 提案工作台点的采纳会直接改亚马逊后台。确定打开 店铺X 站点Y？」。
+   AI 提案工作台右上角的「执行器：开 / 关」跟着变。
+
+七、测试（按顺序，每一步做完告诉我结果再做下一步）：
+  1. 开关关着时，采纳一张单子 → 状态应是「已采纳·手动」，执行器不碰它。撤销它。
+  2. 我说「开闸」后，你打开我指定的那一个站点的开关。确认刚才那张「已采纳·手动」的历史单子没有被执行。
+  3. 我挑一张测试单，只留一个生效范围，点采纳 → 30 秒到 1 分钟内状态应变成「已生效」，台账显示「回读验证 1/1」。我去亚马逊广告后台那个广告组的否定关键词里核对。
+  4. 我在台账里点「回滚」→ 状态变成「已回滚」，否词库里没了。我去后台核对，那个否定已经是归档状态。
+  5. 我先在后台手动给某个广告组挂一个否定精准，再在工作台采纳同一个词、同一个广告组的单子 → 应该显示「已存在跳过 1」，并且是「已生效」，没有重复挂。
+  6. 把执行日志表里这几张单子的记录全部贴给我看。
+
+验收：上面 6 步全部通过。
+验收通过后：更新 项目总记忆（记下开了哪个店铺哪个站点、开闸时间）和进度记录（…状态=执行器已开闸（单站点）／下一段=第 8 段 操作日志 + 存记忆），然后停下。
+🔴 不要自己去开其他站点的开关。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 8 段：操作日志 + 存记忆（前端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 8 段／共 8 段：广告管理的操作日志 + 存记忆。
+前提：进度记录里第 7 段已完成，状态=执行器已开闸（单站点）。
+这一段把执行器做过的事接回第 21 期的广告管理，并写记忆。做到「验收通过」就停。
+
+一、广告管理 → 活动详情，新增一个页签「操作日志」：
+  列出执行日志表里，执行对象涉及这个活动的全部记录，按时间倒序：时间、阶段（执行 / 回滚）、动作、对象（广告组名 / 词）、成功否、错误信息、对应的变更单（点了跳到AI 提案工作台台账里那一行）、批准人。
+  🔴 只显示，不在这里做任何操作。
+
+二、AI 提案工作台台账里每一行加一个「日志」小按钮，展开显示这张单子的全部执行日志（请求原文和响应原文默认折叠）。
+
+三、存记忆：在我本地项目目录新建 记忆-AI提案工作台.md（文件名固定，不要改），写清：
+  - 这 8 段各留下了什么：四张表、升级脚本、后端文件和接口、页面、阈值定义文件里加了哪些阈值；
+  - 变更单的字段、状态的英文键名和中文名、状态对照表；
+  - 否词三种候选和三道保护的全部规则、紧急程度怎么分；
+  - 产品理解：Listing 原文从哪个工具拿、提示词原文、缓存规则；
+  - 相关性：规则怎么判、给大模型的背景和提示词原文、判过不重判的规则；
+  - 每日生成：在每日任务的哪一步、续鲜 / 过期 / 自愈 / 已处理不动 的规则；
+  - 执行器：六条铁律、取单条件、开闸时间规则、节奏、单日上限、目前开了哪些站点；
+  - 出了问题先查哪：AI 提案工作台台账 → 这张单子的执行日志（请求和响应原文）→ pm2 日志 → 接口速查「否定关键词（写）」。
+  然后在 项目总记忆 里登记这份文件的位置，写一句：
+  「以后凡是改否词规则、变更单、AI 提案工作台、执行器，先读这份文件。下一期的竞价、广告位、预算，也是往同一张变更单表、同一个执行器里加新类型，不另起一套。」
+
+四、更新进度记录（第 8 段／完成／状态=AI 提案工作台（否词）已完成／主线到此结束），然后停下。不要自己接着做竞价、预算这些功能，也不要自己去开其他站点的执行器开关。
+
+验收：我在广告管理打开第 7 段测试过的那个活动，「操作日志」页签里能看到执行和回滚两条记录，点了能跳到台账。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>11 · 没有广告 API 的读者</h2><p>这一篇你能做到第 6 段。</p><ul><li><p><strong>第 1 段</strong>：跳过（没有接口可查）。</p></li><li><p><strong>第 2 ~ 6 段</strong>：照做。搜索词数据来自你每周导入的报表，跟有 API 的人是同一张表。产品理解、否词规则、相关性判断、提案工作台都一样。</p></li><li><p><strong>第 7 段</strong>：做不了。你的执行器开关永远是关的，采纳 = 已采纳·手动。</p></li><li><p><strong>代替办法</strong>：在否词管理的「已否」页签加一个"导出"按钮，把执行状态是"手动"的否词按亚马逊<strong>批量操作表格</strong>的格式导出来，去后台上传一次。格式以你在后台下载的批量操作模板为准，让 AI 照着模板生成，别让它凭印象写列名。上传完回到「已否」，把这批标记为"已挂"。</p></li></ul><p>做到第 6 段，你已经有了一个"AI 每天帮你挑否词、你点一下就记账"的工具，只是最后一步挂否词还得自己去后台。</p><hr><h2>12 · 一店一机的人注意</h2><ul><li><p>四张表、每日生成、执行器，每台机器都要有。沿用你的发布脚本一次发到所有机器。</p></li><li><p><strong>执行器只执行本机店铺的单子</strong>。审批接口加一道检查：这批单子里有任何一张不属于本机绑定的店铺，整批拒绝。前端按店铺把请求发到对应的机器上（第 21 期已经这么做了）。</p></li><li><p>执行器开关按店铺开，开一台验一台。别一次全开。</p></li><li><p>各机的每日生成时间要错开，大模型接口是共用的，同一时间一起调容易撞限流。</p></li></ul><p>前端只有一份，不用动。</p><hr><h2>13 · 本篇验收点</h2><p>不设作业，只有验收点，三条：</p><ol><li><p>打开否词管理，随便挑一行建议否的词，你能在这一行上说清楚：它花了多少钱、点了几次、出了几单、挂在哪几个活动里、为什么建议否（或者为什么标成关联流量）。点活动名能跳到活动详情核对。切到「已否」，你能说出这个产品一共否了哪些词、哪些是 AI 提案挂的、哪些是以前后台手动挂的。</p></li><li><p>一张否词单，从你点采纳，到亚马逊后台真的挂上，再到你一键回滚、后台真的撤下，全过程在台账里都有记录，执行日志里能看到每一次请求和返回。</p></li><li><p>跑一周之后，回头翻"已忽略"那一栏：你忽略掉的单子里，有没有一类是程序反复提、你反复忽略的？有的话，那就是你该去改阈值或者加放行名单的地方。</p></li></ol><p>第三条最重要。这套东西不是做完就完了，它是跟着你一起调出来的。</p><hr><h2>14 · 下一期</h2><p><strong>【第二十四期】AI 广告 · 活动操作卡：竞价、广告位、预算</strong>。</p><p>否词跑顺了，下一期往同一个AI 提案工作台里加三类动作：竞价、广告位、预算。它们比否词危险得多——改错了就是真金白银，所以规则也多得多：</p><ul><li><p>按第 22 期的 CPA 两条线分三个区：<strong>低于加码线就加，高于可承受线才降，中间不动</strong>。</p></li><li><p><strong>先加预算，再加竞价</strong>：预算都没花完，加竞价没有意义。</p></li><li><p><strong>降价一点一点降</strong>：每次最多降 10%，降完冷却 3 天再看；降完单量跌了 30% 以上，回拉一半，停止再降。</p></li><li><p><strong>哪些情况不降</strong>：推广期、自然位还在升、之前降价已经伤过单。</p></li><li><p><strong>最低花费护栏</strong>：活动每天只花几美金的，再降就没曝光了，不出降价单。</p></li></ul><p>还有执行器那条铁律的另一半：改数值的单子，<strong>执行前回读，线上当前值跟单子上记的对不上，就自动作废</strong>。</p></div></div>
+        </div>
+        <div class="milkdown-preview"><div class="tiptap-wrapper"><p>开始之前，先确认三件事。</p><p>第一，第 21 期的广告管理已经做完、对过账。本篇要用到它同步进来的「当前设置」——尤其是<strong>否定</strong>那一类（否定精准、否定词组）。执行器挂否词之前要先知道线上已经有哪些否定，挂完还要回读核对，靠的就是这一套。活动名能一点就跳到活动详情，也是第 21 期做好的。</p><p>第二，第 22 期的 AI 广告知识库已经在每周跑。本篇的否词要从知识库里读三样东西：<strong>核心词</strong>、<strong>手动核心词</strong>、<strong>关联词放行名单</strong>。另外，知识库第 6 段建的那份「阈值定义文件」，本篇会往里加一批否词用的阈值。</p><p>第三，第 16 期的搜索词分析看板。否词的原始数据就是那张搜索词日表，本篇做完之后，你可以拿看板去核对 AI 提的每一个否词。</p><p>这三步没走完，先回去走完。</p><hr><h2>00 · 先说清楚这一期在整条路线上的位置</h2><p>这个系列要走到的地方是：<strong>AI 提出调整方案，人在页面上点一下通过，AI 自己通过接口去亚马逊后台把它改掉</strong>。这是磨合期的样子；磨合好了，有些动作连"点一下"都可以省掉，AI 判完直接执行，人只看台账（01 节细讲）。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>期</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>动不动后台</p></th></tr><tr><td class="tiptap-table-cell"><p>21</p></td><td class="tiptap-table-cell"><p>广告管理：把广告后台搬进工作台，每一条判断都能点进去核对</p></td><td class="tiptap-table-cell"><p>不动。只读</p></td></tr><tr><td class="tiptap-table-cell"><p>22</p></td><td class="tiptap-table-cell"><p>AI 广告知识库：把 AI 做判断要用的依据，每周汇总到一个地方，并给出每个词"该加、该稳、该降"的方向</p></td><td class="tiptap-table-cell"><p>不动。只读数据、只写自己的知识库表</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>23（本篇）</strong></p></td><td class="tiptap-table-cell"><p><strong>AI 提案工作台 + AI 执行器：AI 提案 → 人工审批 → 接口执行，先只做否词</strong></p></td><td class="tiptap-table-cell"><p><strong>第一次真动后台</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>24</p></td><td class="tiptap-table-cell"><p>活动操作卡：竞价、广告位、预算</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>25</p></td><td class="tiptap-table-cell"><p>让 AI 像人一样找原因：回溯诊断 + 掉位追回</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>26</p></td><td class="tiptap-table-cell"><p>出单词转正：表现很好的词自动新建独立活动</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>27</p></td><td class="tiptap-table-cell"><p>管理视图 + 周战报：这套东西到底省了多少钱、多少时间</p></td><td class="tiptap-table-cell"><p>不动</p></td></tr></table></div><p>前两期只读，是在打底：第 21 期解决"人能核对"，第 22 期解决"AI 有依据"。从这一期开始，程序要真的去改你的广告后台了。</p><p>这一期要带你从零做出两样东西：</p><ul><li><p><strong>AI 提案工作台</strong>（前端页面 + 后端接口）：AI 每天把建议存成一张张「变更单」，在这个页面上等你审批；你点采纳或忽略，后端记下来。</p></li><li><p><strong>执行器</strong>（后端工人）：你采纳之后，由它去调亚马逊接口把改动做掉，改完回读核对；挂错了一键回滚；每一步都进台账。</p></li></ul><p>这一期只往里放一类动作——否词。第 24 期往同一个工作台里加竞价、广告位、预算，第 26 期加转正，工作台、执行器、台账都不用重做，只是多一种单子。所以这一期多花点功夫把骨架搭对，后面每一期都省事。</p><hr><h2>本篇目录</h2><p>本篇分三部分：先讲业务理解（为什么这么判断），再讲怎么设计（前后端各做什么），最后一段段带你做出来。</p><p><strong>第一部分 · 业务理解</strong></p><ul><li><p>01 · 为什么先做"提案"：这是磨合期</p></li><li><p>02 · 为什么第一个开闸的是否词</p></li><li><p>03 · 否词判断：三种候选 + 三道保护 + 放行名单</p></li><li><p>04 · 产品理解：让 AI 判断"这个词跟产品有没有关系"</p></li></ul><p><strong>第二部分 · 怎么设计</strong></p><ul><li><p>05 · 前后端全景：一张单子从生成到执行，经过哪几站</p></li><li><p>06 · 变更单：所有建议统一成一种格式</p></li><li><p>07 · 前端：AI 提案工作台 + 否词管理（数据列表）</p></li><li><p>08 · 后端：执行器的六条铁律</p></li><li><p>09 · 回滚与已处理台账</p></li></ul><p><strong>第三部分 · 动手</strong></p><ul><li><p>10 · 启动提示词 + 八段指令（前后端交替，一段一验收）</p></li><li><p>11 · 没有广告 API 的读者</p></li><li><p>12 · 一店一机的人注意</p></li><li><p>13 · 本篇验收点</p></li><li><p>14 · 下一期</p></li></ul><hr><h1>第一部分 · 业务理解</h1><h2>01 · 为什么先做"提案"：这是磨合期</h2><p>先说清楚：<strong>"AI 提案、人审批"不是这套东西的最终形态，是磨合期的形态</strong>。</p><p>最终的样子是：某一类动作，AI 已经判得足够准，你连续几周都是照单全收，那这一类就不再出提案，AI 直接执行，人只看台账，有问题再回滚。人从"每一条都要点"，变成"只管例外"。</p><p>但一上来就让 AI 自己动后台，是不行的。因为有两样东西还没磨合好：</p><p><strong>一是规则还没磨合好。</strong>我给的阈值是按我的产品调出来的，放到你的类目上不一定合适；规则本身也总有没想到的情况。</p><p>讲一个真事。这次改工作台的时候，AI 一开始把一个大词判成了"已经进前 10，可以降"。规则本身没错：自然位在前 10、而且稳定的词，广告可以一点点往下降。但这个词上周是第 2 名，这周是第 5 名。它确实在前 10，可它是<strong>从第 2 名掉下来的</strong>。从第 2 名掉到第 5 名，和从第 15 名爬到第 5 名，是两件完全相反的事：前一种要赶紧加码追回，后一种可以观察着慢慢降。这时候降广告，等于自己再推一把，让它掉得更快。</p><p>我在提案工作台上一眼就看出来了，没批。后来把规则改成了第 22 期里那套"掉位 / 稳定 / 上升"三态。要是当时没有审批这一步，这个词就被降下去了，而且要过好几天从单量上才能发现。</p><p><strong>二是信任还没磨合好。</strong>运营要亲眼看到 AI 连续一段时间判得对，才敢放手让它自己动。这个信任没法靠讲道理建立，只能靠一张张单子攒出来。</p><p>所以磨合期里，人在环里不是为了每一条都重新判断一遍——每天几百个词，人也判断不过来，这正是要用 AI 的原因——而是做两件事：</p><ol><li><p><strong>拦住那一两条明显不对的</strong>。运营扫一眼就能看出"这个词不对劲"。</p></li><li><p><strong>把 AI 判错的地方攒下来</strong>。你忽略的单子、你在页面上改过的单子，都会留底。攒上几周，回头一看就知道规则哪里该改、阈值该调到多少。规则越调越准，你忽略和改动的单子越来越少——到那时候，这一类动作就可以放手了。</p></li></ol><p>所以本篇做的工作台和执行器，从一开始就按"以后要放手"来设计：<strong>出提案、放行、执行是三个分开的环节</strong>。执行器只认"这张单子被放行了"，不管放行它的是人还是规则。本篇只做"人放行"这一种；哪天你决定某一类动作可以自动执行了，只需要加一种放行方式，出提案和执行的代码都不用动。</p><hr><h2>02 · 为什么第一个开闸的是否词</h2><p>要开闸动后台，从哪一类开始？我选的是否词，三个原因：</p><ol><li><p><strong>能撤</strong>。挂错了一个否词，撤下来就行，词马上恢复投放。竞价、预算改错了虽然也能改回去，但中间那几天花出去的钱、丢掉的排名是回不来的。</p></li><li><p><strong>不直接花钱</strong>。否词只会让广告少花钱，不会让它多花钱。最坏的情况是否掉了一个其实能出单的词，损失的是流量。</p></li><li><p><strong>对错好判断</strong>。一个词该不该否，运营看一眼搜索词就知道。竞价该降 10% 还是 15%，就没这么好判断。</p></li></ol><p>但"否词最安全"有个前提：<strong>别否掉能出单的词</strong>。否掉一个烂词，省的是几十美金；否掉一个能出单的词，丢的是一整条流量线，而且你很可能永远不知道自己丢了它——词被否掉之后，搜索词报表里就再也不会出现它了，你连回头看的机会都没有。</p><p>所以这一期的规则，一大半是在讲"哪些词不许否"。</p><hr><h2>03 · 否词判断：三种候选 + 三道保护 + 放行名单</h2><h3>先回答第 16 期的讨论题</h3><p>第 16 期末尾留了一道讨论题："花了多少钱还没出单就该否掉，你心里那条线是多少？新品期和稳定期，这条线一样吗？"</p><p>我的答案是：</p><ul><li><p><strong>线不用钱划，用点击划</strong>。同样 20 次点击，CPC 0.5 美金的词花了 10 美金，CPC 2 美金的词花了 40 美金。用钱划线，便宜的词永远到不了线，贵的词没几次点击就被否了。点击数才是"给了它多少次机会"。</p></li><li><p><strong>我的线是 20 次点击零转化</strong>，或者点击够了但转化率低于 2%。</p></li><li><p><strong>新品期和稳定期不一样</strong>，所以这条线是阈值，不是写死的数字。全站一套，每个产品可以在知识库里单独改（第 22 期第四块讲过阈值分两层）。新品期可以把线放宽到 40 次，稳定期收紧到 20 次。</p></li></ul><h3>统计口径</h3><ul><li><p><strong>看多少天</strong>：近 30 天，截到昨天（站点当地时间）。今天的数据不完整，不算。</p></li><li><p><strong>看哪些活动</strong>：只看<strong>投放中</strong>的活动和广告组。已经暂停或归档的，不出否词——它们本来就没在花钱，否了也没意义。</p></li><li><p><strong>按产品看，不按活动看</strong>：把投放了同一个 ASIN 的所有活动的搜索词放在一起算。一个词在 A 活动点了 8 次、B 活动点了 15 次，单看哪个活动都没到 20 次，合起来 23 次零转化，就该处理了。</p></li><li><p><strong>排除 ASIN 流量</strong>：搜索词里那些 B0 开头的 ASIN（商品投放带来的），不进否词，它们走另一套逻辑。</p></li></ul><h3>跟知识库里"零转化烧钱词"的关系</h3><p>第 22 期的知识库里有一块「零转化烧钱词」：点击 ≥ 5、0 单，按花费排序。它和本篇的否词提案是一前一后的关系：</p><ul><li><p><strong>零转化烧钱词是观察池</strong>。点击 5 次就进来，门槛很低，目的是让你一眼看到钱烧在哪，还没到该否的时候。另一个用处是给新品当预挂否词的参考：同类产品已经验证过不转化的词，新品上架第一天就可以先挂上，不用再交一遍学费。</p></li><li><p><strong>否词提案是行动清单</strong>。一个词在观察池里点击涨到 20 次还是 0 单（或者转化率低于 2%），又没被三道保护挡住，就进否词提案，等你审批。</p></li></ul><p>所以你在知识库里看到一个烧钱词，不用急着自己去后台否——它够了线，会自己出现在否词管理里。</p><h3>三种候选</h3><p><strong>① 具体词 → 广告组级否定精准</strong></p><p>一个搜索词，跨活动合计：点击 ≥ 20，并且（零转化，或转化率 &lt; 2%），并且出单 &lt; 2 单 → 进候选。</p><p>在它出现过的每一个"活动 × 广告组"里，各挂一个<strong>否定精准</strong>。</p><p>例：露营灯的搜索词 camping chair，近 30 天在两个自动活动里合计 26 次点击，0 单，花了 21 美金。进候选，在这两个广告组里各挂一个否定精准 camping chair。</p><p><strong>② 词组 → 活动级否定词组</strong></p><p>有时候不是一个词差，是一类词都差。比如搜索词里所有带 string lights（串灯）的词：outdoor string lights、string lights for patio、led string lights……单看每个词都只有十几次点击，到不了 20 次的线，但合起来 140 次点击才出 1 单。这时候一个一个否太慢，应该把 string lights 这个词组整个否掉。</p><p>做法：把搜索词按顺序拆成相邻的 2 个词、3 个词（去掉 for、with、the 这类没意义的虚词），每个词组把含它的搜索词加起来算。</p><p>条件比具体词严得多，因为<strong>词组否定会挡掉整个活动里所有包含这个词组的搜索</strong>，误杀面大：</p><ul><li><p>合计点击 ≥ 100；</p></li><li><p>零转化，或转化率 &lt; 2%；</p></li><li><p>至少包含 3 个不同的搜索词；</p></li><li><p>至少出现在 2 个活动里（只在一个活动里差，可能是那个活动的问题，不是词的问题）；</p></li><li><p>合计出单 &lt; 2 单（词组里已经有词在持续出单，词组否定会把那个出单词一起挡掉）。</p></li></ul><p>满足条件的，在它出现过的每个活动里挂一个<strong>否定词组</strong>。</p><p>两条去重规则：</p><ul><li><p><strong>只做 2 个词以上的词组</strong>。单个词（比如 lights）太粗，否掉它等于把整个品类都否了。</p></li><li><p><strong>已经被词组盖住的，就不再单独出</strong>。string lights 成立了，string lights for patio 这个 3 词组和 outdoor string lights 这个具体词就不再单独出单，避免一个问题出三张单子。</p></li></ul><p><strong>③ 同词去重 → 只在不出单的活动里否</strong></p><p>这一种直接回答第 16 期看板那一节的例子：同一个词在好几个活动里都有花费，在 A 活动出单很好，在 B 活动点了 20 次一单没出。</p><p>这个词本身是好词，不能全否。正确做法是<strong>只在 B 活动里否掉它</strong>，让它的预算和点击都归拢到 A 活动去跑。</p><p>条件：这个词在本活动点击 ≥ 20、零转化；但它在全部活动合计是有出单的，而且合计转化率 ≥ 2%（说明词本身是健康的）。</p><p>这种单子的理由不用 AI 写，规则直接给："这个词在本活动 25 次点击零转化（花费 18 美金），但在『露营灯-精准-camping lantern』出了 9 单——本活动否掉，预算归拢给出单活动跑"。词已经被出单活动证明是相关的，再让 AI 判"相关不相关"反而会误导。</p><h3>三道保护（命中任何一道，就不出否词单）</h3><ol><li><p><strong>持续出单的词不否</strong>：近 30 天出单 ≥ 2 单的词，不进否词候选；词组合计出单 ≥ 2 单的，也不做词组否定。ACoS 高但一直有单，说明词是对的，只是 CPC 贵。这种词交给第 24 期的降竞价慢慢处理，不要一刀否掉。</p></li><li><p><strong>核心词不否</strong>：知识库里的核心词和手动核心词，以及跟核心词互相包含的词（按整词算，比如核心词是 camping lantern，那 camping lantern rechargeable 也受保护），都不出否词单。</p></li><li><p><strong>按产品关闭</strong>：某个产品你暂时不想让 AI 碰否词（比如刚上新、正在测词），在知识库里把这个产品的否词关掉，它就不出任何否词单。</p></li></ol><h3>放行名单：不藏起来，标出来</h3><p>知识库里的关联词放行名单（比如露营灯的 hurricane supplies），处理方式跟上面三道保护不一样：<strong>包含名单里的词，照样出单，但列表里醒目地标出"🔗 放行名单·关联流量，慎否"</strong>，理由直接写"这是你在知识库里指定的关联词，建议先降竞价观察，不要否"。</p><p>为什么不直接挡掉？因为名单是按"包含"去匹配的。你写了 hurricane，包含 hurricane 的搜索词不一定都跟灯有关——比如 hurricane shutters（防风百叶窗）。直接挡掉，这种真该否的词你就永远看不到了。标出来交给人，误否的风险靠醒目的标签挡住，漏否的风险靠人眼补上。</p><h3>紧急程度</h3><p>同样是候选，烧得越多越该先处理。按零转化点击分三档，在列表里用不同颜色标出来：</p><ul><li><p>👁 观察：20 ~ 29 次</p></li><li><p>⚠️ 警示：30 ~ 39 次</p></li><li><p>🔴 紧急：40 次以上</p></li></ul><p>词组按它自己的门槛缩放：100 / 150 / 200 次。</p><h3>本篇加进阈值表的阈值</h3><p>第 22 期说过，阈值是跟着判断场景长出来的。否词这个场景，往同一张阈值表里加这几个（编号接着第 22 期往下排，例子还是那个露营灯）：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>#</p></th><th class="tiptap-table-header"><p>阈值</p></th><th class="tiptap-table-header"><p>我的值</p></th><th class="tiptap-table-header"><p>什么意思（举例）</p></th></tr><tr><td class="tiptap-table-cell"><p>12</p></td><td class="tiptap-table-cell"><p>否词统计天数</p></td><td class="tiptap-table-cell"><p>近 30 天</p></td><td class="tiptap-table-cell"><p>只看近 30 天截到昨天的搜索词。改成 14 天，判断更灵敏，但样本少、误判多</p></td></tr><tr><td class="tiptap-table-cell"><p>13</p></td><td class="tiptap-table-cell"><p>具体词点击门槛</p></td><td class="tiptap-table-cell"><p>20 次</p></td><td class="tiptap-table-cell"><p>一个词跨活动合计 20 次点击零转化，进候选。新品期可以放宽到 40</p></td></tr><tr><td class="tiptap-table-cell"><p>14</p></td><td class="tiptap-table-cell"><p>警示线 / 紧急线</p></td><td class="tiptap-table-cell"><p>30 / 40 次</p></td><td class="tiptap-table-cell"><p>只影响列表里的颜色和排序，不影响进不进候选</p></td></tr><tr><td class="tiptap-table-cell"><p>15</p></td><td class="tiptap-table-cell"><p>低效转化率线</p></td><td class="tiptap-table-cell"><p>2%</p></td><td class="tiptap-table-cell"><p>点击够了、有出单，但转化率低于 2% 也算低效。60 次点击 1 单（1.7%），进候选；60 次点击 2 单，被第 16 条挡住</p></td></tr><tr><td class="tiptap-table-cell"><p>16</p></td><td class="tiptap-table-cell"><p>持续出单不否</p></td><td class="tiptap-table-cell"><p>2 单</p></td><td class="tiptap-table-cell"><p>近 30 天出了 2 单以上的词，再贵也不否，交给降竞价。改成 3，出 2 单的词也可能被否</p></td></tr><tr><td class="tiptap-table-cell"><p>17</p></td><td class="tiptap-table-cell"><p>词组点击门槛</p></td><td class="tiptap-table-cell"><p>100 次</p></td><td class="tiptap-table-cell"><p>词组里所有搜索词合计点击 ≥ 100 才考虑否词组。改成 50，会把一些"关联流量"的词组也提出来，要慎重</p></td></tr><tr><td class="tiptap-table-cell"><p>18</p></td><td class="tiptap-table-cell"><p>词组最少成员词</p></td><td class="tiptap-table-cell"><p>3 个</p></td><td class="tiptap-table-cell"><p>词组下面至少有 3 个不同的搜索词，才算"一类词都差"</p></td></tr><tr><td class="tiptap-table-cell"><p>19</p></td><td class="tiptap-table-cell"><p>词组最少覆盖活动</p></td><td class="tiptap-table-cell"><p>2 个</p></td><td class="tiptap-table-cell"><p>只在一个活动里差，可能是那个活动的问题，不出词组否定</p></td></tr><tr><td class="tiptap-table-cell"><p>20</p></td><td class="tiptap-table-cell"><p>变更单保鲜期</p></td><td class="tiptap-table-cell"><p>7 天</p></td><td class="tiptap-table-cell"><p>一张单子 7 天没人处理，又没有被每天的重算续上，就自动过期，防止批到一张证据早已过时的老单子</p></td></tr><tr><td class="tiptap-table-cell"><p>21</p></td><td class="tiptap-table-cell"><p>执行器开关</p></td><td class="tiptap-table-cell"><p>关</p></td><td class="tiptap-table-cell"><p>按店铺、按站点开。不开，采纳了也不会动后台</p></td></tr><tr><td class="tiptap-table-cell"><p>22</p></td><td class="tiptap-table-cell"><p>单日写操作上限</p></td><td class="tiptap-table-cell"><p>200 次</p></td><td class="tiptap-table-cell"><p>一个站点一天最多调 200 次写接口，到了就停，第二天再继续。防程序出 bug 时一口气改几千条</p></td></tr></table></div><p><strong>还是那句话：这些是我按自己产品调出来的参考值，不是标准答案</strong>。你先照着搭起来，跑两周，看看提出来的否词对不对劲，再按自己的类目改。</p><hr><h2>04 · 产品理解：让 AI 判断"这个词跟产品有没有关系"</h2><p>规则能告诉你"这个词花了钱不出单"，但告诉不了你"这个词该不该否"。</p><p>还是露营灯的例子。近 30 天，这两个词都是 25 次点击、0 单：</p><ul><li><p>camping chair（露营椅）</p></li><li><p>power outage lights（停电用的灯）</p></li></ul><p>规则看它们一模一样。但运营一眼就知道：露营椅跟灯没关系，该否；停电用的灯，搜这个词的人正是要买应急灯的人，只是这 30 天恰好没转化，否掉就亏了。</p><p>区别在于<strong>懂不懂这个产品</strong>。所以 AI 判断之前，要先让它"认识"这个产品。这就是<strong>产品理解</strong>，在我的工作台里叫"Listing 自动建档"。</p><h3>建档不靠人手写</h3><p>一开始我想让运营给每个产品写一段说明，后来发现没人写，写了也不更新。所以改成自动的：</p><ol><li><p>拿到这个 ASIN 的 Listing 原文：标题、品牌、类目、五点、属性。来源两个，你手上有哪个用哪个：<strong>SP-API 的商品目录接口</strong>（Catalog Items，自己店铺的 ASIN 都能查），或者 <strong>Sorftime 的产品详情接口</strong>。</p></li><li><p>让 AI 提炼成四句话：</p><ul><li><p><strong>定位</strong>：一句话说清这是什么产品，带关键参数（尺寸、容量、功率……）。</p></li><li><p><strong>人群场景</strong>：谁会买、在什么场景用。</p></li><li><p><strong>兼容清单</strong>：这个产品兼容或适配的品牌、系列、品类，逗号分开，越具体越好。没有就写"无"。</p></li><li><p><strong>判断规则</strong>：一句话说清，什么样的搜索算关联流量不该否，什么样的算无关流量该否。</p></li></ul></li><li><p>存起来，30 天内不重新生成（Listing 不会天天变）。</p></li></ol><p>如果你对 AI 提炼的不满意，可以手写一段"人工补充定位说明"。<strong>人工写的优先级最高</strong>，跟自动建档冲突时以人工为准。</p><h3>先过规则，规则判不了的才交给 AI</h3><p>每个候选词，先过两条规则：</p><ol><li><p>命中知识库里的<strong>放行名单</strong> → 直接判"关联流量"，标"放行名单"，用固定句式写理由，不调 AI。</p></li><li><p>命中自动建档里的<strong>兼容清单</strong> → 直接判"关联流量"，用固定句式写理由，不调 AI。</p></li></ol><p><strong>规则只判"相关"，从不判"无关"</strong>。判一个词无关，需要真正理解语义，留给 AI。</p><p>剩下的交给 AI。每个产品一次调用，把这个产品的所有新候选打包发过去，带上这些背景：</p><ul><li><p>标题、自动建档的四句话、五点；</p></li><li><p>人工补充定位说明（标注"优先级最高"）；</p></li><li><p>放行名单；</p></li><li><p><strong>这个产品近 90 天广告出单最多的 20 个词</strong>。这一条最关键：出单词里出现过的场景、系列，它们的衍生词大概率是关联流量。AI 拿这些当锚点，比只看标题准得多。</p></li></ul><p>AI 给每个词判一个标签 + 一句理由：</p><ul><li><p><strong>无关</strong>：用户要的东西我们根本不卖、不兼容 → 该否。</p></li><li><p><strong>边缘</strong>：人群沾边，但需求不完全匹配 → 先观察。</p></li><li><p><strong>关联流量</strong>：人群、场景都对，只是这段时间没转化 → 不建议否，误否会伤流量。</p></li></ul><p>我吃过的亏：一开始只给 AI 看产品标题，它把一个产品兼容的系列衍生词判成了无关。加上自动建档和出单词之后，这类误判才少下来。</p><h3>AI 的标签只是标签，不删候选</h3><p>注意：AI 判了"关联流量"，这一条<strong>照样出现在否词管理的「建议否」里</strong>，只是标一个绿色的"🔗 关联流量·慎否"，理由里写清楚为什么。</p><p>为什么不直接删掉？因为 AI 也会判错。删掉了，人就看不到了；留着、标清楚，让人决定。这跟 01 节讲的是同一个道理：AI 出提案，人拍板。</p><h3>省钱的两个细节</h3><ul><li><p><strong>判过的词不重判</strong>。同一个词今天判过了，明天它还在候选里，直接沿用第一次的标签和理由，不再调 AI。每天几百个词，不这么做，大模型的费用会比你想象的高。</p></li><li><p><strong>大模型调用失败，不能静默</strong>。超时、密钥失效，都要记日志；密钥失效（401/403）时立刻停下，别换着密钥一直试——换哪个都一样失败，白白刷一堆报错。</p></li></ul><hr><h1>第二部分 · 怎么设计</h1><h2>05 · 前后端全景：一张单子从生成到执行，经过哪几站</h2><p>先看全图。一张否词单从出生到挂上亚马逊，要经过五站：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【后端·每天】广告报表入库
+      ↓
+【后端·每天】① 否词生成器：读搜索词、当前设置、知识库、产品理解、阈值 → 算出候选 → 写进「变更单表」（待处理）
+      ↓
+【前端】② AI 提案工作台（总入口，按类型汇总）→ 否词管理（数据列表）：把待处理的否词一行行列出来
+      ↓  你点「采纳」或「忽略」
+【后端】③ 审批接口：只改变更单的状态（已批准 / 已忽略），不碰亚马逊
+      ↓
+【后端·每 30 秒】④ 执行器：取出已批准的单子 → 执行前回读 → 调亚马逊接口 → 执行后回读 → 已生效 / 失败；每一次写调用记进「执行日志表」
+      ↓
+【前端】⑤ 已处理台账 / 否词库 / 广告管理的「操作日志」：看结果；点「回滚」→ 回到 ③ 改状态 → ④ 执行器撤下 → 已回滚
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>后端要做的五样东西</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>后端</p></th><th class="tiptap-table-header"><p>放在哪</p></th><th class="tiptap-table-header"><p>什么时候跑</p></th><th class="tiptap-table-header"><p>读什么</p></th><th class="tiptap-table-header"><p>写什么</p></th><th class="tiptap-table-header"><p>第几段做</p></th></tr><tr><td class="tiptap-table-cell"><p>四张表</p></td><td class="tiptap-table-cell"><p>店机的自建数据库</p></td><td class="tiptap-table-cell"><p>—</p></td><td class="tiptap-table-cell"><p>—</p></td><td class="tiptap-table-cell"><p>变更单、执行日志、否词库、产品理解</p></td><td class="tiptap-table-cell"><p>2</p></td></tr><tr><td class="tiptap-table-cell"><p>产品理解</p></td><td class="tiptap-table-cell"><p>每日任务（ads-worker）里</p></td><td class="tiptap-table-cell"><p>每天，30 天内不重做</p></td><td class="tiptap-table-cell"><p>Listing 原文（SP-API 或 Sorftime）</p></td><td class="tiptap-table-cell"><p>产品理解表</p></td><td class="tiptap-table-cell"><p>3</p></td></tr><tr><td class="tiptap-table-cell"><p>否词生成器</p></td><td class="tiptap-table-cell"><p>每日任务里，广告报表入库之后</p></td><td class="tiptap-table-cell"><p>每天一次</p></td><td class="tiptap-table-cell"><p>搜索词日表、推广商品日表、当前设置、知识库、阈值、产品理解</p></td><td class="tiptap-table-cell"><p>变更单表</p></td><td class="tiptap-table-cell"><p>4、5</p></td></tr><tr><td class="tiptap-table-cell"><p>列表接口 + 审批接口</p></td><td class="tiptap-table-cell"><p>后端网站服务</p></td><td class="tiptap-table-cell"><p>你打开页面、点按钮时</p></td><td class="tiptap-table-cell"><p>变更单表、否词库、当前设置（线上已有的否定）</p></td><td class="tiptap-table-cell"><p>变更单表（状态）、否词库</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>执行器</p></td><td class="tiptap-table-cell"><p>工人进程（ads-worker）里</p></td><td class="tiptap-table-cell"><p>每 30 秒看一次队列</p></td><td class="tiptap-table-cell"><p>变更单表（已批准、回滚中）、亚马逊线上的否定</p></td><td class="tiptap-table-cell"><p>亚马逊后台、变更单表、执行日志表、否词库</p></td><td class="tiptap-table-cell"><p>7</p></td></tr></table></div><h3>前端要做的五个地方</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>前端</p></th><th class="tiptap-table-header"><p>在哪</p></th><th class="tiptap-table-header"><p>干什么</p></th><th class="tiptap-table-header"><p>第几段做</p></th></tr><tr><td class="tiptap-table-cell"><p>AI 提案工作台</p></td><td class="tiptap-table-cell"><p>菜单「广告」下新增一页</p></td><td class="tiptap-table-cell"><p>总入口：按类型汇总待处理、分流；已处理（台账）；已忽略·已过期</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>否词管理</p></td><td class="tiptap-table-cell"><p>菜单「广告」下新增一页</p></td><td class="tiptap-table-cell"><p>数据列表，三个页签：建议否（审批）/ 已否 / 已忽略·已过期</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>产品理解区</p></td><td class="tiptap-table-cell"><p>AI 广告知识库页顶部</p></td><td class="tiptap-table-cell"><p>看 AI 自动提炼的产品理解，写人工补充说明</p></td><td class="tiptap-table-cell"><p>3</p></td></tr><tr><td class="tiptap-table-cell"><p>执行器开关</p></td><td class="tiptap-table-cell"><p>阈值设置页「否词」分组</p></td><td class="tiptap-table-cell"><p>按店铺、按站点开闸</p></td><td class="tiptap-table-cell"><p>7</p></td></tr><tr><td class="tiptap-table-cell"><p>操作日志页签</p></td><td class="tiptap-table-cell"><p>广告管理 › 活动详情</p></td><td class="tiptap-table-cell"><p>这个活动被执行器改过什么、谁批的</p></td><td class="tiptap-table-cell"><p>8</p></td></tr></table></div><h3>四条分工原则</h3><p>这四条决定了代码怎么拆，第三部分每一段都按它来：</p><ol><li><p><strong>判断全在后端，前端不算任何东西</strong>。页面只显示后端算好的结果：哪些词该否、紧急程度、相关性、理由。规则改了只改后端一处，页面不用动。</p></li><li><p><strong>前端只改状态，不碰亚马逊</strong>。你点采纳，只是把单子的状态改成"已批准"。真正调亚马逊接口的，全系统只有执行器一个。这样页面上点得再快、点重了，都不会直接打到亚马逊；执行器有节奏、有上限、有回读，所有写操作都从它这一个口子出去。</p></li><li><p><strong>页面和执行器通过变更单表"对话"，不直接调用</strong>。页面写状态，执行器读状态、写结果，页面再读结果。这也是 01 节说的"以后要放手只改一处"的原因：自动执行，无非是让程序代替人去改那个状态。</p></li><li><p><strong>所有写亚马逊的请求，都从这个店铺自己的店机发出</strong>。跟第 21 期拉数据的铁律是同一条。</p></li></ol><h2>06 · 变更单：所有建议统一成一种格式</h2><p>否词的候选算出来了，接下来要存。这里是本篇最重要的设计：<strong>不管是否词、改竞价、改预算还是新建活动，所有建议都存成同一种格式的"变更单"</strong>。</p><p>为什么要统一？因为后面四期会不断加新的动作类型。如果每类动作各存各的、各有各的审批页、各写各的执行代码，到第 26 期你会有五个审批页、五套执行逻辑，哪个出了问题都不好查。统一成变更单，审批页、执行器、台账都只有一套，加新动作只是多一种单子。</p><h3>一张变更单记什么</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>记什么</p></th><th class="tiptap-table-header"><p>说明</p></th><th class="tiptap-table-header"><p>否词的例子</p></th></tr><tr><td class="tiptap-table-cell"><p>类型</p></td><td class="tiptap-table-cell"><p>这是哪一类建议</p></td><td class="tiptap-table-cell"><p>否词</p></td></tr><tr><td class="tiptap-table-cell"><p>产品</p></td><td class="tiptap-table-cell"><p>哪个 ASIN 名下的</p></td><td class="tiptap-table-cell"><p>B0XXXXXXXX</p></td></tr><tr><td class="tiptap-table-cell"><p>动作</p></td><td class="tiptap-table-cell"><p>具体要做什么</p></td><td class="tiptap-table-cell"><p>广告组级否定精准 / 活动级否定词组</p></td></tr><tr><td class="tiptap-table-cell"><p>执行对象</p></td><td class="tiptap-table-cell"><p>要改哪些活动、广告组（带编号和名字）</p></td><td class="tiptap-table-cell"><p>2 个"活动 × 广告组"</p></td></tr><tr><td class="tiptap-table-cell"><p>当前值</p></td><td class="tiptap-table-cell"><p>改之前线上是什么</p></td><td class="tiptap-table-cell"><p>否词没有当前值（新挂的）；改竞价的话就是"现在 0.85"</p></td></tr><tr><td class="tiptap-table-cell"><p>提议值</p></td><td class="tiptap-table-cell"><p>改之后应该是什么</p></td><td class="tiptap-table-cell"><p>词 camping chair，否定精准</p></td></tr><tr><td class="tiptap-table-cell"><p>证据</p></td><td class="tiptap-table-cell"><p>凭什么这么建议</p></td><td class="tiptap-table-cell"><p>26 次点击、0 单、花费 21 美金、紧急程度、出现在哪几个活动</p></td></tr><tr><td class="tiptap-table-cell"><p>AI 理由</p></td><td class="tiptap-table-cell"><p>一句话</p></td><td class="tiptap-table-cell"><p>"露营椅与露营灯无关，人群不买灯"</p></td></tr><tr><td class="tiptap-table-cell"><p>相关性</p></td><td class="tiptap-table-cell"><p>无关 / 边缘 / 关联流量，以及是规则判的还是 AI 判的</p></td><td class="tiptap-table-cell"><p>无关（AI）</p></td></tr><tr><td class="tiptap-table-cell"><p>状态</p></td><td class="tiptap-table-cell"><p>走到哪一步了</p></td><td class="tiptap-table-cell"><p>待处理</p></td></tr><tr><td class="tiptap-table-cell"><p>保鲜截止</p></td><td class="tiptap-table-cell"><p>证据什么时候过时</p></td><td class="tiptap-table-cell"><p>7 天后</p></td></tr><tr><td class="tiptap-table-cell"><p>处理人、处理时间</p></td><td class="tiptap-table-cell"><p>谁批的、什么时候批的</p></td><td class="tiptap-table-cell"><p><br class="ProseMirror-trailingBreak"></p></td></tr><tr><td class="tiptap-table-cell"><p>执行记录</p></td><td class="tiptap-table-cell"><p>执行结果、回读结果、错误、重试次数、回滚记录、运营改动前的原值</p></td><td class="tiptap-table-cell"><p><br class="ProseMirror-trailingBreak"></p></td></tr></table></div><h3>状态怎么走</h3><p>一张单子从出生到结束，只能按下面的箭头走：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">待处理 ──采纳──→ 已批准（排队执行）──→ 已执行（回读中）──→ 已生效
+   │              │                              └──→ 失败 ──重试──→ 已批准
+   │              └──撤回──→ 待处理
+   ├──忽略──→ 已忽略 ──恢复──→ 待处理
+   └──7 天没人处理──→ 已过期
+
+已生效 / 失败 ──回滚──→ 回滚中 ──→ 已回滚
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>还有一条支路：<strong>执行器没开的时候</strong>，采纳不会进"已批准"，而是进"<strong>已采纳·手动</strong>"——意思是"我同意这个建议，但要自己去后台挂"。这张单子进否词库，但程序不会碰后台。</p><h3>每天重算，单子会自己"续命"和"自愈"</h3><p>否词候选每天重算一次（在广告报表全部入库之后跑）。重算的时候：</p><ul><li><p><strong>还成立的</strong>：刷新证据，保鲜期再续 7 天。已经过期的单子，如果规则又成立了，复活成"待处理"，证据是新的。</p></li><li><p><strong>不成立了的</strong>（比如这个词后来出单了，或者你改了阈值）：待处理和已过期的单子自动删掉。这叫"自愈"——问题自己好了，单子也就不该留着了。</p></li><li><p><strong>已经处理过的</strong>（批了、忽略了、执行了），重算<strong>永远不动它</strong>。你忽略过的词，第二天不会又冒出来让你再忽略一次。</p></li></ul><p>这几条决定了提案工作台上的东西永远是"今天还成立的问题"，不会越积越多。</p><hr><h2>07 · 前端：AI 提案工作台 + 否词管理</h2><p>前端是两个页面，分工不一样：</p><ul><li><p><strong>AI 提案工作台</strong>是总入口：所有类型的提案在这里汇总、分流，所有处理过的单子在这里记台账（09 节）。</p></li><li><p><strong>否词管理</strong>是干活的地方：否词一次几十上百条，适合在一张数据列表里筛选、排序、勾选、批量处理。</p></li></ul><p>为什么否词不用卡片？卡片适合"一张单子要看很多信息、改很多参数"的动作，比如下一期的活动操作卡（竞价、广告位、预算放在一起看）。否词不一样：每一条要看的就是那几个数——点了几次、出了几单、花了多少、为什么建议否——一行就放得下。几十条否词做成卡片，要翻好几屏；做成列表，一屏能扫完，按花费一排序，先处理烧钱最多的。</p><h3>AI 提案工作台：总入口</h3><ul><li><p>顶部三个页签：<strong>待处理 / 已处理（台账）/ 已忽略·已过期</strong>，每个页签带数量。</p></li><li><p>「待处理」按类型分区。这一期只有一个区「否词」：显示待处理多少条、其中紧急多少条，下面列出花费最高的 5 条（词、产品、花费、点击），区块右上角一个按钮「去否词管理批量处理 →」。第 24 期加活动操作卡、第 26 期加转正，就是在这里多一个区。</p></li><li><p>右上角显示执行器的状态：「执行器：开」或「执行器：关（采纳后需要自己去后台挂）」。</p></li></ul><h3>否词管理：一张数据列表，三个页签</h3><p><strong>页签一「建议否」</strong>：程序算出来、等你审批的否词（状态是待处理的变更单）。</p><p>顶部一排筛选：产品（能按标题、ASIN、父 ASIN 搜）、类型（具体词 / 词组 / 同词去重）、紧急程度、相关性（无关 / 边缘 / 关联流量 / 放行名单）。默认按花费从高到低排，每一列表头都能点击排序。</p><p>每个词一行，列从左到右：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>列</p></th><th class="tiptap-table-header"><p>内容</p></th></tr><tr><td class="tiptap-table-cell"><p>勾选框</p></td><td class="tiptap-table-cell"><p>批量操作用</p></td></tr><tr><td class="tiptap-table-cell"><p>搜索词</p></td><td class="tiptap-table-cell"><p>词本身；词组的话鼠标放上去显示成员词样例（最多 8 个），让你看清楚这个词组会挡掉哪些词</p></td></tr><tr><td class="tiptap-table-cell"><p>类型</p></td><td class="tiptap-table-cell"><p>具体词 / 词组 / 🔁 同词去重</p></td></tr><tr><td class="tiptap-table-cell"><p>否定方式</p></td><td class="tiptap-table-cell"><p>否定精准（广告组级）/ 否定词组（活动级）</p></td></tr><tr><td class="tiptap-table-cell"><p>挂在哪</p></td><td class="tiptap-table-cell"><p>只有一个对象时直接写「活动 › 广告组」；多个时写「3 个广告组」，点开看明细。<strong>活动名可以点</strong>，跳到第 21 期的活动详情，返回回到原位</p></td></tr><tr><td class="tiptap-table-cell"><p>产品</p></td><td class="tiptap-table-cell"><p>缩略图 + ASIN</p></td></tr><tr><td class="tiptap-table-cell"><p>点击 / 订单 / 转化率 / 花费</p></td><td class="tiptap-table-cell"><p>近 30 天跨活动合计</p></td></tr><tr><td class="tiptap-table-cell"><p>紧急程度</p></td><td class="tiptap-table-cell"><p>👁 观察 / ⚠️ 警示 / 🔴 紧急，紧急的整行浅红底</p></td></tr><tr><td class="tiptap-table-cell"><p>相关性</p></td><td class="tiptap-table-cell"><p>🔗 关联流量·慎否（绿）/ 边缘（黄）/ 无关；命中放行名单的加一个醒目的橙色「放行名单」；产品理解缺失的加「⚠️ 未建档」</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>建议否的原因</strong></p></td><td class="tiptap-table-cell"><p>放在最后一列，最宽：AI 判的就是 AI 那一句理由，规则判的就是规则的固定句式（同词去重写清在哪个活动出了几单）。没有理由的显示"零转化：N 次点击 / 花费 $X"</p></td></tr><tr><td class="tiptap-table-cell"><p>操作</p></td><td class="tiptap-table-cell"><p>采纳 / 忽略 / 展开</p></td></tr></table></div><p>点「展开」，这一行下面展开两样可以改的东西：</p><ul><li><p><strong>生效范围</strong>：列出要挂的每一个"活动 × 广告组"，默认全部勾上。你觉得某个活动不该挂，去掉勾就行。</p></li><li><p><strong>否定方式</strong>：否定精准（广告组级）↔ 否定词组（活动级）可以切换。比如 AI 建议在某个广告组挂否定精准，你觉得整个活动都该挡掉，就切成活动级否定词组。</p></li></ul><p>勾选多行之后，底部浮出一条批量操作栏：已选 N 条 / 批量采纳 / 批量忽略 / 取消选择。</p><p><strong>页签二「已否」</strong>：线上已经挂着的否定，回答"哪些已经否了"。</p><p>数据有两个来源，合在一张表里：</p><ol><li><p>通过 AI 提案挂上去的（否词库表）；</p></li><li><p>第 21 期广告管理同步进来的"当前设置"里的全部否定——包括运营以前在后台手动挂的。</p></li></ol><p>列：否词、匹配方式、挂在哪（活动 › 广告组）、产品、<strong>来源</strong>（AI 提案 / 后台手动）、当时的原因（AI 提案的才有）、谁批的、什么时候、执行状态（排队 / 已生效 / 已采纳·手动 / 失败）、操作。来源是 AI 提案的，操作列有「回滚」，点了走 09 节的回滚流程；后台手动挂的只显示，不在这里改。</p><p>有了这一页，你想知道"这个词是不是已经否过了""这个产品一共否了哪些词""哪些是 AI 建议否的"，筛一下就知道。</p><p><strong>页签三「已忽略·已过期」</strong>：被你忽略的、7 天没处理过期的，每行一个「恢复」按钮。跑上一两周回头翻这一页，你会看到程序反复提、你反复忽略的是哪一类词——那就是该改阈值或者该加放行名单的地方。</p><h3>人改过的，要留底</h3><p>你在展开里去掉了一个勾、切了否定方式，采纳的时候程序会把单子改成你的版本再执行，<strong>同时把 AI 原来的版本存进执行记录</strong>：谁改的、什么时候改的、改了哪几项、原来是什么。</p><p>这个底以后有两个用处：一是出了问题能分清是 AI 提错了还是人改错了；二是攒多了，你能看出 AI 在哪类词上总被人改，那就是规则该调的地方。</p><hr><h2>08 · 后端：执行器的六条铁律</h2><p>人点了采纳，单子进入"已批准"。执行器是后端工人进程里的一个循环，每 30 秒看一次变更单表，取几张"已批准"和"回滚中"的出来处理。</p><p>执行器是整个系列里最要小心的一段代码，我给它定了六条铁律，每一条都是有原因的：</p><p><strong>① 永远不归档正向对象</strong></p><p>活动、广告组、投放词、商品广告，执行器一律不许归档（ARCHIVED）。要停用，只能暂停（PAUSED）。</p><p>原因：亚马逊里归档是<strong>不可逆</strong>的，归档了就再也启用不了，活动的历史数据和积累的权重都跟着没了。暂停随时能恢复。</p><p>唯一允许归档的两种情况：撤销否词（官方的"删除否词"本来就是归档），以及回滚执行器自己新建的东西。</p><p><strong>② 执行前先回读</strong></p><p>动手之前，先去亚马逊查一次线上现在是什么样，跟单子上记的对一下：</p><ul><li><p>改数值的（竞价、预算，第 24 期用）：线上当前值跟单子上记的"当前值"对不上，说明这几天有人在后台改过了，<strong>这张单子自动作废</strong>，不盲写。不然你会用一个基于旧数据的建议，覆盖掉同事刚做的调整。</p></li><li><p>新挂否词：先查这个广告组里是不是已经有同一个词、同一种匹配方式的否定了。有了就跳过，记"已存在"——可能是运营之前手动挂过。</p></li></ul><p><strong>③ 执行后再回读</strong></p><p>接口返回"成功"不算数，执行完再查一次线上，<strong>确认真的改成了</strong>，才标"已生效"。查不到就标"失败"，写清楚缺了哪几个。</p><p>为什么不信接口返回？因为批量接口经常是"部分成功"：一次挂 5 个否词，3 个成功 2 个失败，返回码照样是成功。只看返回码，你会以为 5 个都挂上了。</p><p><strong>④ 能回滚</strong></p><p>每一张执行过的单子，都能一键撤回：否词就把挂上去的否定撤掉；改数值的就把单子上记的"当前值"写回去；新建的东西就归档掉。回滚完同样要回读确认。</p><p><strong>⑤ 开关和上限</strong></p><ul><li><p><strong>开关按店铺、按站点开</strong>，默认关。第一次开闸，只开一个店铺的一个站点，跑顺了再开下一个。</p></li><li><p><strong>只执行开闸之后由人点的单子</strong>。开闸之前批过的、历史上"已采纳·手动"的，开闸后一律不补执行。不然你打开开关的那一刻，执行器会把几个月前批过的一堆旧单子全部执行一遍。"由人点的"这一条，就是 01 节说的磨合期放行条件；以后某一类动作磨合好了、要自动执行，就在这里加一种放行来源，其他都不用动。</p></li><li><p><strong>单日写操作上限</strong>：一个站点一天最多 200 次写调用，到了就停。</p></li></ul><p><strong>⑥ 幂等，每一次写都留痕</strong></p><ul><li><p>失败了点"重试"，只补没成功的那几个，已经挂上的不重复挂（靠第②条的"已存在就跳过"）。</p></li><li><p>每一次调亚马逊写接口，请求原文、返回原文、成功还是失败、错误信息，全部记进执行日志。出了任何问题，翻执行日志就能看到程序当时到底发了什么、亚马逊回了什么。</p></li></ul><h3>节奏</h3><ul><li><p>每 30 秒取最多 4 张单子，一张一张串行执行。</p></li><li><p>相邻两次接口调用至少间隔 0.4 秒。</p></li><li><p>遇到限流（429），等 3 秒、6 秒、9 秒各重试一次，三次都不行就标失败，等人点重试。</p></li></ul><hr><h2>09 · 回滚与已处理台账</h2><p>AI 提案工作台的"已处理"页签，就是台账。每一张处理过的单子一行，带状态、执行结果和操作按钮：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>状态</p></th><th class="tiptap-table-header"><p>显示</p></th><th class="tiptap-table-header"><p>能做什么</p></th></tr><tr><td class="tiptap-table-cell"><p>已批准，排队中</p></td><td class="tiptap-table-cell"><p>⏳ 已批准·排队执行</p></td><td class="tiptap-table-cell"><p><strong>撤回</strong>：回到待处理，还没执行，不动线上</p></td></tr><tr><td class="tiptap-table-cell"><p>已采纳·手动</p></td><td class="tiptap-table-cell"><p>✓ 已采纳·手动</p></td><td class="tiptap-table-cell"><p><strong>撤销</strong>：回到待处理，从否词库移除（如果你已经自己去后台挂了，需要自己去删）</p></td></tr><tr><td class="tiptap-table-cell"><p>已执行，回读中</p></td><td class="tiptap-table-cell"><p>⏳ 已执行·回读验证中</p></td><td class="tiptap-table-cell"><p><strong>回滚</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>已生效</p></td><td class="tiptap-table-cell"><p>✓ 已生效（回读确认）</p></td><td class="tiptap-table-cell"><p><strong>回滚</strong>：执行器撤下已挂的否定，回读确认</p></td></tr><tr><td class="tiptap-table-cell"><p>失败</p></td><td class="tiptap-table-cell"><p>✗ 失败 + 错误原因</p></td><td class="tiptap-table-cell"><p><strong>重试</strong>（只补没成功的）/ <strong>回滚</strong>（把已挂上的部分撤掉）</p></td></tr><tr><td class="tiptap-table-cell"><p>回滚中</p></td><td class="tiptap-table-cell"><p>↩ 回滚中</p></td><td class="tiptap-table-cell"><p>—</p></td></tr><tr><td class="tiptap-table-cell"><p>已回滚</p></td><td class="tiptap-table-cell"><p>↩ 已回滚（线上已撤）</p></td><td class="tiptap-table-cell"><p>—</p></td></tr></table></div><p>每一行还显示执行详情："执行对象 2 个（新建 1 / 已存在跳过 1）· 回读验证 2/2"。</p><p>否词那一边，否词管理的「已否」页签就是这个店铺的否词总账（07 节）：AI 提案挂的和后台手动挂的都在里面。回滚了的词，会自动从否词库移除，「已否」里也就没有了。</p><hr><h1>第三部分 · 动手</h1><h2>10 · 动手：启动提示词 + 八段指令</h2><p>下面八段按顺序发给你的 AI，<strong>一段跑完、验收通过，再发下一段</strong>。八段是前后端交替推进的，每段标题后面标了它做的是后端还是前端，对照 05 节的全景图，你随时知道自己做到了哪一站：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>段</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>后端 / 前端</p></th><th class="tiptap-table-header"><p>对应全景图</p></th></tr><tr><td class="tiptap-table-cell"><p>1</p></td><td class="tiptap-table-cell"><p>否词接口速查 + 只读实测</p></td><td class="tiptap-table-cell"><p>后端（只读）</p></td><td class="tiptap-table-cell"><p>④ 的准备</p></td></tr><tr><td class="tiptap-table-cell"><p>2</p></td><td class="tiptap-table-cell"><p>建表</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>全部的地基</p></td></tr><tr><td class="tiptap-table-cell"><p>3</p></td><td class="tiptap-table-cell"><p>产品理解</p></td><td class="tiptap-table-cell"><p>后端 + 前端</p></td><td class="tiptap-table-cell"><p>① 的输入</p></td></tr><tr><td class="tiptap-table-cell"><p>4</p></td><td class="tiptap-table-cell"><p>否词候选规则（干跑）</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>①</p></td></tr><tr><td class="tiptap-table-cell"><p>5</p></td><td class="tiptap-table-cell"><p>相关性判断 + 每日生成</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>①</p></td></tr><tr><td class="tiptap-table-cell"><p>6</p></td><td class="tiptap-table-cell"><p>AI 提案工作台 + 否词管理 + 审批接口</p></td><td class="tiptap-table-cell"><p>前端 + 后端</p></td><td class="tiptap-table-cell"><p>② ③ ⑤</p></td></tr><tr><td class="tiptap-table-cell"><p>7</p></td><td class="tiptap-table-cell"><p>执行器 + 开闸</p></td><td class="tiptap-table-cell"><p>后端 + 前端开关</p></td><td class="tiptap-table-cell"><p>④</p></td></tr><tr><td class="tiptap-table-cell"><p>8</p></td><td class="tiptap-table-cell"><p>操作日志 + 存记忆</p></td><td class="tiptap-table-cell"><p>前端</p></td><td class="tiptap-table-cell"><p>⑤</p></td></tr></table></div><p>写在前面：你的 AI 不知道这篇文章讲了什么，也不知道我的工作台长什么样。所以每一段指令都把"查什么、用哪个接口、拿哪些字段、怎么算、存到哪"写全了。<strong>不要嫌长删减</strong>，删掉的那部分，AI 就会自己猜。</p><p>这一期是<strong>第一次写亚马逊后台</strong>。第 1 ~ 6 段都不碰写操作，第 7 段才写执行器，而且执行器的开关默认是关的。请严格按顺序来。</p><p>这篇会新增一份固定名字的文件：<code>记忆-AI提案工作台.md</code>（第 8 段收尾时写全）。接口速查不新建，继续往你已有的广告接口速查里加「否定关键词（写）」一节。</p><h3>启动提示词（第一个发，只发一次）</h3><p>🔴 <strong>发之前先改一处</strong>：提示词开头那份文件清单，【】里是我这边的文件名，<strong>换成你自己实际的记忆文件名</strong>。前面几期你的 AI 存记忆时，名字不一定跟我一模一样，有的人还把几份合成了一份。名字对不上没关系，按每一行后面写的"管什么"，找到你自己对应的那份填进去；确实没有的那一行，写"没有"。后面八段里说到「项目总记忆」「接口速查」「广告管理的记忆」这些，指的就是你在这里填的那份。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【AI 提案工作台 + 否词执行器】启动说明。先读完，不要动手。
+
+先在我的本地项目目录里找到并读完下面这几份记忆文件（【】里是我实际的文件名）：
+  1. 项目总记忆【亚马逊工作台-项目记忆.md】：店铺、站点、服务器、整体进度
+  2. 接口速查【Ads-API-接口速查.md】：广告接口的地址、参数、字段
+  3. 搜索词看板的记忆【记忆-搜索词分析看板.md】：搜索词日表、订单口径
+  4. 广告管理的记忆【记忆-广告管理.md】：当前设置表、推广商品日表、活动详情页和跳转函数
+  5. AI 广告知识库的记忆【记忆-AI广告知识库.md】：核心词、放行名单、阈值定义文件
+  6. Listing 增长诊断的记忆【】：取 Listing 原文用的工具和接口（第 3 段要用）
+  7. 后端说明【后端 README.md】：后端和前端加新功能的规矩
+后面各段说到「项目总记忆」「接口速查」「搜索词看板的记忆」「广告管理的记忆」「AI 广告知识库的记忆」，就是指上面对应的那份文件。
+哪份文件找不到，先找内容类似的文件告诉我名字和位置，由我决定，不许新建空文件顶替。
+
+读完用 7 句话复述：我有哪些店铺和站点、分别在哪台服务器上（店机）；搜索词日表、推广商品日表（广告组↔ASIN 对照）、当前设置表（尤其是否定那几类）各叫什么名字；AI 广告知识库里核心词、手动核心词、关联词放行名单存在哪；阈值定义文件在哪；大模型接口的密钥变量名是什么；后端和前端加新功能的规矩是什么。
+哪份文件找不到，先找内容类似的文件告诉我名字和位置，由我决定，不许新建空文件顶替。
+
+一、这次要做什么
+做一个「AI 提案工作台」：程序每天算出否词建议，存成「变更单」，在页面上等我审批；我点了采纳，「执行器」通过亚马逊广告接口把否词挂到后台，挂完回读确认；挂错了能一键回滚。这是这个工作台第一次写亚马逊后台。
+前后端分工（每一段都按这个来）：
+  - 后端：每天生成变更单的程序（放在每日任务里）、列表和审批接口、执行器（放在工人进程里，每 30 秒看一次队列）。所有判断都在后端算。
+  - 前端：AI 提案工作台（总入口 + 台账）、否词管理（数据列表：建议否 / 已否 / 已忽略，否词不做成卡片）、执行器开关、广告管理活动详情的操作日志页签。前端只显示后端算好的结果、只改单子的状态，绝不直接调亚马逊接口。
+  - 页面和执行器不直接调用，通过变更单表的状态传话：页面把状态改成「已批准」，执行器读到再去执行。
+  - 现在是磨合期，只有我点了采纳的单子才执行。以后某类动作磨合好了要改成自动执行，只加一种放行方式，其他代码不动——设计的时候要给这一点留余地。
+
+二、你需要知道的背景（后面每段都会用到）
+1. 变更单：AI 的每一条建议存成一行，格式统一。这一期只有「否词」一种类型，但表和页面要按「以后还会加竞价、预算、广告位、新建活动」来设计，类型用一个字段区分。
+2. 否定精准（NEGATIVE_EXACT）：挂在广告组上，只挡这一个词。否定词组（NEGATIVE_PHRASE）：挂在活动上，挡掉这个活动里所有包含这个词组的搜索。
+3. 三种否词候选：具体词（广告组级否定精准）、词组（活动级否定词组）、同词去重（只在不出单的那个活动里否定精准）。规则在第 4 段，全部写死在代码里，不交给 AI 自由发挥。
+4. 三道保护：持续出单的词不否、核心词不否、知识库里关闭了否词的产品不否。另外，放行名单里的词不剔除，照样出单，但必须醒目标出「放行名单·关联流量，慎否」。
+5. 产品理解（Listing 自动建档）：从 Listing 原文让大模型提炼 定位 / 人群场景 / 兼容清单 / 判断规则 四句话，给 AI 判断「这个词跟产品有没有关系」用。
+6. 相关性三个标签：无关 / 边缘 / 关联流量。只是标签，不删候选，由我决定。
+7. 状态：待处理 → 已批准 → 已执行 → 已生效 / 失败；失败可重试；已生效和失败可回滚 → 回滚中 → 已回滚；待处理可忽略、可过期；执行器关着时采纳 = 已采纳·手动（不动后台）。
+8. 执行器六条铁律：①永不归档活动/广告组/投放词/商品广告，唯一允许归档的是撤销否词和回滚执行器自己建的东西；②执行前回读，否词已存在就跳过；③执行后回读，确认真的挂上才算生效；④能回滚，回滚也要回读；⑤按店铺按站点开关，默认关，只执行开闸后由人点的单子，单日写调用有上限；⑥失败重试只补没成功的，每一次写调用都记执行日志。
+9. 窗口：统计窗口一律按站点当地时间，截到昨天，不含今天。服务器时区如果不是站点时区，不许用数据库的「当前日期」直接算，要用项目里已有的「站点当地昨天」那个函数（去 广告管理的记忆 或 搜索词看板的记忆 里找它的名字；找不到就停下问我）。
+
+三、全图：共 8 段，我会一段一段发给你
+  第 1 段 否词接口速查 + 只读实测     留底：速查「否定关键词（写）」一节 + 一次只读调用记录       状态→「速查就绪」
+  第 2 段 建表                         留底：变更单表、执行日志表、否词库表、产品理解表        状态→「表就绪」
+  第 3 段 产品理解                     留底：每个 ASIN 的自动建档 + 人工补充说明                状态→「产品理解就绪」
+  第 4 段 否词候选规则（干跑）         留底：三种候选 + 三道保护的计算，只出清单不入库         状态→「规则就绪」
+  第 5 段 相关性判断 + 每日生成         留底：规则 + AI 判相关性；每天自动生成变更单              状态→「每日生成在跑」
+  第 6 段 AI 提案工作台 + 否词管理     留底：总入口、台账、否词数据列表（建议否 / 已否 / 已忽略）、批量审批   状态→「可审批」
+  第 7 段 执行器                       留底：执行、回读、回滚、重试；开关默认关；一次真实测试    状态→「执行器已开闸（单站点）」
+  第 8 段 操作日志 + 存记忆             留底：广告管理的操作日志页签；记忆-AI提案工作台.md          状态→「AI 提案工作台（否词）已完成」
+
+四、铁律（每一段都适用，违反任何一条先停下告诉我）
+  1. 🔴 发给亚马逊的请求，只能由这个店铺自己的店机发出。调试也在服务器上做。
+  2. 🔴 第 1 ~ 6 段不许调用任何「创建、修改、删除」类的亚马逊接口。第 7 段只有在我说「开闸」之后，执行器才可以写。
+  3. 写任何外部接口的代码之前，先翻接口速查；速查没有的先去官方文档查清、补进速查再写，不许凭印象写。
+  4. 任何密钥不写进代码、不进前端、不进日志、不进记忆文件，只放服务器的 .env。
+  5. 所有数字和判断由程序按规则算出来；AI 只负责判相关性、写一句理由，不许让 AI 去算或转述数字。
+  6. 🔴 活动编号、广告组编号、关键词编号这些亚马逊的长数字编号，超过 JavaScript 能精确表示的范围，一律当文本存、当文本传，不许转成数字。转错了，执行器就会去改一个不存在的（甚至别的）对象。
+  7. 每张业务表带 租户编号、店铺授权编号、站点 三列，每条查询带这三个条件；租户和可见店铺由后端自己查，不信前端传来的。
+  8. 每段只推进一站。收到某一段先核对「前提」，对不上就停下。同一个问题试 2 次不行就停下问我。
+
+五、记忆与进度
+  在 项目总记忆 里新开一节「AI 提案工作台」，每段验收后主动更新并提醒我看。
+  进度记录沿用四行格式：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：按要求复述现状，复述背景第 1~9 条你的理解，复述 8 段路线图，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：否词接口速查 + 只读实测（后端·只读）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 8 段：否词接口速查 + 只读实测。
+前提：启动说明已复述并经我确认。
+这一段只读文档、写速查、实际调一次「查询」接口。🔴 不许调用任何创建、修改、删除接口。做到「我确认速查」就停。
+
+一、去亚马逊广告接口官方文档（Sponsored Products v3），找到下面两类对象的接口：
+  1. 广告组级否定关键词（negativeKeywords，路径 /sp/negativeKeywords）
+  2. 活动级否定关键词（campaignNegativeKeywords，路径 /sp/campaignNegativeKeywords）
+  每一类都要查清：创建、查询（list）、修改、删除 四个接口。
+
+二、在 接口速查 里新开一节「否定关键词（写）」，每个接口写清：
+  1. 地址、请求方式、请求头（尤其是 Content-Type 和 Accept 的媒体类型，v3 每类对象都不一样，例如 application/vnd.spNegativeKeyword.v3+json，以文档为准）。
+  2. 请求体：创建时要传哪些字段（活动编号 campaignId、广告组编号 adGroupId（活动级的没有）、词 keywordText、匹配方式 matchType、状态 state），每个字段的含义和可选值。
+  3. 查询：怎么按活动编号过滤（campaignIdFilter）、每页最多多少条（maxResults）、怎么翻页（nextToken）。🔴 必须翻到底，否定可能有几千条。
+  4. 🔴 返回格式：批量创建 / 修改的接口返回的是「多状态」结构（207）——一次提交多条，每条单独成功或失败，按提交时的顺序号（index）对应。写清 success 和 error 两个列表长什么样、成功的那条在哪个字段拿到新编号（keywordId）、失败的那条错误信息在哪。
+  5. 🔴 撤销一个否词：文档里是用「删除」接口，还是把 state 改成 ARCHIVED？以文档原文为准写清楚，并写明撤销之后这条否词还能不能恢复。
+  6. 常见报错（重复、超数量上限、对象不存在、权限不足）和限流规则（429 怎么处理）。
+  每一条都附上文档链接。
+
+三、在这个店铺的店机上，实际调一次「查询」接口（只读）：
+  - 选一个你在第 21 期广告管理里看到否定比较多的活动【活动名：】，分别查它的广告组级否定和活动级否定，翻到底。
+  - 告诉我：两类各多少条；挑 3 条把原始返回原样贴给我；
+  - 跟第 21 期广告管理里这个活动的「否定」页签对一下条数，对不上的列出来。
+
+验收：我看过速查，并在亚马逊广告后台打开同一个活动，核对了否定的条数。
+验收通过后：更新 项目总记忆 的「AI 提案工作台」一节和进度记录（第 1 段／…／状态=速查就绪／下一段=第 2 段 建表），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：建表（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 8 段：建表。
+前提：进度记录里第 1 段已完成，状态=速查就绪。
+这一段只建表（先给我看设计，我确认后再建）。做到「验收通过」就停。
+
+在这个店铺的店机的自建 PostgreSQL 数据库里建下面四张表。每张表都带 租户编号、店铺授权编号、站点 三列。
+
+1. 变更单表（一条建议一行；以后竞价、预算、广告位、新建活动都存这张表）：
+   编号、类型（本期只有 否词）、ASIN、范围（具体词 / 词组 / 同词去重:活动编号）、值（否词的词本身，统一小写）、
+   动作（广告组级否定精准 / 活动级否定词组）、对象层级（广告组 / 活动）、
+   执行对象（JSON 列表，每项：活动编号、活动名、广告组编号、广告组名、点击、花费；🔴编号一律存文本）、
+   当前值（JSON，否词为空）、提议值（JSON：词、匹配方式、层级）、
+   证据（JSON：点击、花费、订单、转化率、覆盖活动数、紧急程度、统计窗口、词组的成员词样例、同词去重的出单活动列表、命中的放行名单项）、
+   AI 理由（一句中文）、相关性（无关 / 边缘 / 关联流量 / 空）、相关性来源（规则 / AI）、
+   状态、保鲜截止时间、处理人、处理时间、
+   执行记录（JSON：批准人和时间、重试人和时间、回滚人和时间、每个执行对象的结果、回读结果、错误、尝试次数、运营改动前的原值）、
+   创建时间、更新时间。
+   唯一键：店铺授权编号 + 站点 + 类型 + ASIN + 范围 + 值。
+   状态只有这几个值：待处理、已采纳·手动、已批准、已执行、已生效、失败、回滚中、已回滚、已忽略、已过期（英文键名你定，写进记忆）。
+2. 执行日志表（每一次调亚马逊写接口一行）：
+   变更单编号、阶段（执行 / 回滚）、动作、对象（JSON）、请求原文（JSON）、响应原文（JSON，超过 4000 字截断）、是否成功、错误信息、时间。
+3. 否词库表（采纳过的否词总账）：
+   ASIN、词、匹配方式、层级、理由、变更单编号、采纳人、采纳时间、执行状态（排队 / 手动 / 已生效）。
+   唯一键：店铺授权编号 + 站点 + ASIN + 词 + 匹配方式。
+4. 产品理解表（一个 ASIN 一行）：
+   ASIN、Listing 原文（JSON：标题、品牌、类目、五点、属性、价格）、自动提炼（JSON：定位、人群场景、兼容清单、判断规则）、
+   人工补充定位说明（文本，人工维护）、生成时间。
+
+5. 状态流转写成一个函数或一张对照表，只允许下面这些变化，其他一律拒绝：
+   待处理→已批准（采纳，执行器开着）／待处理→已采纳·手动（采纳，执行器关着）／待处理→已忽略／已忽略→待处理（恢复）／
+   待处理→已过期（超过保鲜期）／已过期→待处理（每日重算时规则又成立）／
+   已批准→待处理（撤回）／已采纳·手动→待处理（撤销）／
+   已批准→已执行→已生效 或 失败／失败→已批准（重试）／
+   已执行、已生效、失败→回滚中→已回滚 或 失败。
+
+每个字段标注它是「程序自动写」「人工维护」还是「AI 生成」。所有建表语句写成可重复执行的升级脚本，按编号接在之前的升级脚本后面。
+
+验收：给我看表结构和状态对照表；升级脚本连续执行两次不报错；插一张测试变更单，故意把它从「待处理」直接改成「已生效」，被拒绝；删掉测试数据。
+验收通过后：更新 项目总记忆 和进度记录（…状态=表就绪／下一段=第 3 段 产品理解），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：产品理解（后端 + 前端）</h3><p>先准备好：想好 Listing 原文从哪拿——SP-API 或 Sorftime，二选一，你手上有哪个用哪个。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 8 段：产品理解（Listing 自动建档）。
+前提：进度记录里第 2 段已完成，状态=表就绪。
+这一段给每个有广告花费的 ASIN 自动生成「产品理解」，并能人工补充。做到「验收通过」就停。
+
+一、Listing 原文从哪来，我用的是【SP-API / Sorftime】（二选一）：
+  - SP-API：商品目录接口 Catalog Items（getCatalogItem，按 ASIN 查，要带站点的 marketplaceId，includedData 至少要 summaries 和 attributes）。
+    标题、品牌在 summaries 里；五点在 attributes 的 bullet_point 里；类目、其他属性也在 attributes 里。以官方文档为准，先补进接口速查再写。
+  - Sorftime：产品详情接口（ProductRequest，按 ASIN 查，带站点）。标题、品牌、类目、五点、属性、价格都在返回里；注意价格的单位（可能是分），以文档和实测为准。
+  - 如果我做 Listing 增长诊断时已经接过其中一个，直接复用那套调用代码（去 项目总记忆 和 Listing 增长诊断的记忆 里找），不要重复接。
+  要拿的字段：标题、品牌、类目、五点（最多 5 条，去掉 HTML 标签）、属性（最多 10 条，格式「名称:值」）、价格。
+  逐个写清它们在接口返回里的原始字段名，补进对应的接口速查。
+  🔴 请求从服务器发，不在我本地电脑发；密钥只放服务器 .env。
+
+二、提炼：调用我已经接好的大模型接口（密钥变量名你在启动时已经复述过），提示词用这段（照抄，【】里换成真实内容）：
+  你是亚马逊广告操盘手。根据产品 Listing 信息提炼「产品定位档案」，用于广告搜索词的否词/关联性判断。
+  Listing：标题=【】；品牌=【】；类目=【】；五点=【用 / 隔开】；属性=【用；隔开】
+  只返回 JSON（不要其他文字）：
+  {"positioning":"一句话说清产品是什么（含规格/容量等关键参数）","audience":"适配人群/使用场景（≤40字）","compat":"兼容或适配的品牌/系列/品类清单，逗号分隔尽量具体（没有则写 无）","negRule":"一句话：什么样的搜索流量算关联流量不该否、什么样算无关流量该否"}
+
+三、缓存规则：
+  1. 一个 ASIN 生成一次，30 天内直接用，不重新生成。
+  2. 🔴 大模型调用本身失败（超时、密钥失效、网络错误，拿到空返回）：本次不写库，下次再试；有过期的旧结果就先用旧的。
+  3. 大模型返回了内容但解析不出 JSON：只存 Listing 原文，自动提炼留空，照样写库（免得每天重复花钱），日志里记一笔。
+  4. 每次调大模型记一行日志：耗时、输入和输出的 token 数。密钥失效（401 / 403）时立刻停止本轮所有调用，10 分钟内不再调，日志里写清楚「请检查 .env 的大模型密钥」。
+
+四、人工补充定位说明：在产品理解表里有一列，页面先在 AI 广告知识库页的顶部（产品名下面）加一个可折叠的「产品理解」区：
+  显示自动提炼的四句话（只读）+ 生成时间 + 一个「重新生成」按钮；下面一个文本框「人工补充定位说明」，我写了就保存。
+  旁边固定一行小字：「人工补充说明优先级最高，与自动提炼冲突时以人工为准。」
+
+五、生成范围：近 30 天有广告花费的 ASIN，按花费从高到低。先手动触发一次，后面第 5 段接进每日任务。
+
+验收：我挑 3 个 ASIN，看自动提炼的四句话靠不靠谱，尤其是兼容清单；我给其中一个写一段人工补充说明并保存；再手动触发一次，确认 30 天内不重复调用大模型（日志里没有新的调用）。
+验收通过后：更新 项目总记忆 和进度记录（…状态=产品理解就绪／下一段=第 4 段 否词候选规则），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：否词候选规则·干跑（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 8 段：否词候选规则（干跑）。
+前提：进度记录里第 3 段已完成，状态=产品理解就绪。
+这一段写否词候选的计算，只出清单给我看，不写变更单表、不调大模型、不碰亚马逊。做到「验收通过」就停。
+
+一、先把阈值加进第 22 期的阈值定义文件（分组叫「否词」），每个带 键名、中文名、默认值、单位、说明、例子：
+  否词统计天数 30；具体词点击门槛 20；警示线 30；紧急线 40；低效转化率线 2%；持续出单不否 2 单；
+  词组点击门槛 100；词组最少成员词 3；词组最少覆盖活动 2；变更单保鲜期 7 天；
+  执行器开关（默认 关，只放全站，不放知识库级）；单日写操作上限 200。
+  读阈值的顺序跟第 22 期一样：这个 ASIN 所在知识库的值 → 全站值 → 定义文件默认值。
+  同时在知识库里加一个开关「本产品关闭否词」，默认不关。
+
+二、对哪些 ASIN 算：近 30 天（截到站点当地昨天）推广商品日表里有点击的 ASIN，按花费从高到低，最多 100 个。
+
+三、每个 ASIN 的搜索词底表（后面三种候选都从这里算）：
+  1. 找出这个 ASIN 的「活动 + 广告组」组合：推广商品日表里这个 ASIN 出现过的所有 活动编号 + 广告组编号。
+  2. 从搜索词日表里取这些组合近 30 天的数据，按 搜索词 × 活动 × 广告组 合计 点击、花费、订单（订单口径和第 16 期看板保持一致，写进记忆）。
+  3. 排除：ASIN 形式的搜索词（b0 开头 10 位那种）；活动或广告组的当前状态不是「投放中」的（从第 21 期当前设置表里查，暂停和归档都排除）。
+
+四、三种候选：
+  ① 具体词：按搜索词跨活动合计。条件：点击 ≥ 具体词点击门槛，且（订单 = 0 或 订单 ÷ 点击 &lt; 低效转化率线），且订单 &lt; 持续出单不否。
+     按花费从高到低最多 50 个。执行对象 = 它出现过的每一个「活动 × 广告组」。动作 = 广告组级否定精准。
+  ② 词组：把每个搜索词转小写，按非字母数字切开，保持原来的顺序，取相邻的 2 个词、3 个词组成词组。
+     去掉完全由虚词组成的词组（虚词表：for with the and of to in on or by at an as from your my is are），词组里每个词至少 2 个字母。
+     每个词组把含它的搜索词合计。条件：点击 ≥ 词组点击门槛，且（订单 = 0 或 转化率 &lt; 低效转化率线），
+     且包含的不同搜索词 ≥ 词组最少成员词，且覆盖的不同活动 ≥ 词组最少覆盖活动，且合计订单 &lt; 持续出单不否。
+     2 个词和 3 个词的各取花费最高的 30 个。执行对象 = 它出现过的每一个活动。动作 = 活动级否定词组。
+     去重：一个 3 词组里包含了一个已经成立的 2 词组，这个 3 词组不要；一个具体词候选里包含了已经成立的词组（按整词包含），这个具体词不要。
+  ③ 同词去重：同一个搜索词，在某一个「活动 × 广告组」里 点击 ≥ 具体词点击门槛 且 订单 = 0；
+     但这个词在这个 ASIN 的全部活动合计 订单 &gt; 0，且合计 转化率 ≥ 低效转化率线。
+     按花费从高到低最多 40 个。执行对象 = 只有零转化的那一个「活动 × 广告组」。动作 = 广告组级否定精准。
+     理由不调大模型，直接用这个句式：「同词去重：该词在本活动「活动名」N 次点击零转化（花费 $X），但在「出单活动名」M 单、…（最多列 3 个）出单——本活动否掉，预算归拢给出单活动跑」。
+     范围字段写成「同词去重:活动编号」，这样同一个词在不同活动里各是一张单子。
+
+五、三道保护（在三种候选算完之后，逐个剔除）：
+  1. 持续出单不否：已经在上面的条件里了，这里再检查一遍。
+  2. 核心词：这个 ASIN 所在知识库的核心词（本周作战总表里标了「核心词」的）+ 手动核心词。候选词和核心词按整词互相包含就剔除
+     （例：核心词 camping lantern，候选 camping lantern rechargeable 剔除；候选 lantern 也剔除，因为它被核心词包含）。
+  3. 这个 ASIN 所在知识库开了「本产品关闭否词」，这个 ASIN 的候选全部剔除。
+  🔴 关联词放行名单不在这里剔除：命中名单的词照样留在候选里，第 5 段会给它打上「放行名单·关联流量，慎否」的标。干跑清单里先在这些词后面注明「命中放行名单：某某」。
+
+六、紧急程度：具体词和同词去重按点击：≥ 紧急线 紧急，≥ 警示线 警示，其他 观察。词组按 词组点击门槛 的 1 倍 / 1.5 倍 / 2 倍 分观察 / 警示 / 紧急。
+
+七、干跑：做一个只有我能调的后端接口（或命令），输入一个 ASIN，输出它的候选清单（三种分开列）+ 被三道保护剔除的词和剔除原因。不写库。
+
+验收：我挑一个广告花费最高的 ASIN 干跑——
+  1. 挑 3 个具体词候选，你把每个词在每个活动里的点击、订单、花费列给我，我用第 16 期的搜索词看板核对；
+  2. 挑 1 个词组候选，列出它的全部成员词；
+  3. 被剔除的词里，我确认核心词都在里面；放行名单的词没被剔除，而是留在候选里并注明了命中哪一项。
+验收通过后：更新 项目总记忆 和进度记录（…状态=规则就绪／下一段=第 5 段 相关性判断 + 每日生成），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：相关性判断 + 每日生成（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 8 段：相关性判断 + 每日生成变更单。
+前提：进度记录里第 4 段已完成，状态=规则就绪。
+这一段给候选判相关性，并让程序每天自动生成变更单。仍然不碰亚马逊。做到「验收通过」就停。
+
+一、先过规则（规则能判的不调大模型），按顺序，命中一条就停：
+  1. 候选词按整词包含 AI 广告知识库里「关联词放行名单」的任何一项 → 相关性=关联流量，来源=规则，另外打一个「放行名单」标记（页面上要醒目显示）。
+     理由同样准备 3 套固定句式，按词挑：
+    「「X」是你在知识库里指定的关联词，按关联流量处理：不建议否，可先降竞价观察」
+    「命中放行名单「X」，属于关联流量；窗口内没转化，建议降竞价而不是否定」
+    「该词带你标注的关联词「X」，人群对得上，暂不否，先控竞价看后续转化」
+  2. 候选词按整词包含第 3 段自动提炼的「兼容清单」里任何一项（清单按逗号、顿号、分号切开，只留 2 个字母以上的英文项）→ 相关性=关联流量，来源=规则。
+  理由用固定句式，准备 3 套，按这个词的文字算一个固定的序号来挑（同一个词每天用同一句，不同词之间不千篇一律）：
+    「含产品兼容的品牌/品类「X」（来自 Listing 自动建档），属关联流量，不建议否」
+    「「X」在本产品的兼容清单里，搜这个词的人可能就是目标用户，先降竞价观察，别急着否」
+    「兼容品类词「X」，误否会伤流量；零转化先从竞价上收」
+  🔴 规则只判「相关」，从不判「无关」。
+
+二、规则判不了的，交给大模型。一个 ASIN 一次调用，把这个 ASIN 所有需要判的候选打包发：
+  1. 背景（按这个顺序拼）：
+     产品：标题（ASIN）
+     Listing 自动建档：定位=；人群场景=；兼容清单=；判断规则=
+     产品五点（节选，最多 400 字）
+     🔴 人工补充定位说明（优先级最高，与自动档案冲突时以此为准）：【有才写】
+     🔴 运营指定的关联词放行名单（其搜索流量一律视为关联流量，不否）：【有才写】
+     （该产品无任何档案资料，判断请更保守）【自动建档和人工说明都没有时才写】
+     该产品近 90 天广告出单词 Top（词/订单数）：按销售额取前 20 个出单的搜索词
+  2. 候选每条只发：词、类型（词组(建议词组否定) / 具体词(建议精准否定)）、点击、订单、转化率、花费、覆盖活动数、词组的成员词样例。不发明细。
+  3. 提示词（照抄）：
+     你是亚马逊广告投手，正在审核否词候选。产品背景：
+     【背景】
+     下面是低效烧钱的否定候选（零转化或转化率低于线）。逐条判断该词/词组与本产品的关联性：
+     - unrelated = 无关流量：用户要的东西我们根本不卖/不兼容 → 该否
+     - borderline = 边缘：人群沾边但需求不完全匹配 → 先观察
+     - related = 关联流量：人群/场景与产品匹配，只是窗口内未转化（如产品兼容的品牌/系列/品类衍生词）→ 不建议否，误否会伤流量
+     判断锚点：优先对照出单词和档案定位——出单词里出现过的同类品牌/系列/场景，其衍生词大概率是关联流量，不是无关流量。
+     只返回 JSON 数组，格式：[{"value":"词","rel":"unrelated|borderline|related","reason":"一句话中文理由（≤40字）"}]，不要任何其他文字。
+     候选：【JSON】
+  4. 解析：rel 不是这三个值的当空；理由截到 120 字。解析失败只记日志，这些候选照样入库，理由留空（页面上显示规则证据）。
+  5. 同词去重的候选不判相关性（理由第 4 段已经给了）。
+  6. 🔴 判过的不重判：这个词之前已经有理由了（不管状态是什么），沿用之前的理由和相关性，不再调大模型。只有新出现的候选，或者之前判失败了理由为空的，才调。
+
+三、写入变更单表（每个候选一行，按唯一键插入或更新）：
+  1. 新的：插入，状态=待处理，保鲜截止=现在 + 保鲜期天数。
+  2. 已存在、状态是 待处理 或 已过期：更新证据、执行对象、提议值、保鲜截止，状态改回待处理；AI 理由只在原来为空时才写（保留第一次的）。
+  3. 🔴 已存在、状态是其他任何值（已忽略、已批准、已生效……）：一个字段都不动。
+  4. 写完之后，这一轮跑过的 ASIN 里，状态是 待处理 或 已过期、但这一轮没再出现的单子，删掉（问题已经自己好了）。
+  5. 另外每天检查一次：状态=待处理、保鲜截止已过的，改成已过期。
+
+四、每日任务：接进 ads-worker 的每日流程，放在「广告报表全部入库之后」（先报表、后算否词，不然用的是前一天的旧数据）。
+  1. 每个站点跑一次：产品理解（第 3 段，30 天内不重做）→ 候选 → 相关性 → 写入。
+  2. 跑完写一条状态：时间、ASIN 数、新增几张、保留几张、清理几张。
+  3. 🔴 同一轮每日任务里，这个站点已经生成过就跳过（进程中途重启时，不重复调大模型）。
+  4. 同一个站点同一时间只能有一个在跑。
+
+验收：我手动触发一次——告诉我新增、保留、清理各几张；规则判了几个、交大模型几个；挑 5 张单子给我看相关性和理由。
+再手动触发一次：大模型调用次数为 0（全部沿用），新增为 0。
+然后我在数据库里把一张测试单改成「已忽略」，再触发一次，确认它没被改回来。
+验收通过后：更新 项目总记忆 和进度记录（…状态=每日生成在跑／下一段=第 6 段 AI 提案工作台 + 否词管理），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：AI 提案工作台 + 否词管理页面 + 审批接口（前端 + 后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 8 段：AI 提案工作台 + 否词管理（两个页面）+ 审批接口。
+前提：进度记录里第 5 段已完成，状态=每日生成在跑。
+这一段做两个页面和它们用的后端接口。执行器还没写，所以这一段采纳 = 「已采纳·手动」，不碰亚马逊。做到「验收通过」就停。
+两个页面的分工：AI 提案工作台 = 总入口（按类型汇总、分流）+ 台账；否词管理 = 否词的数据列表，审批在这里批量做。🔴 否词不要做成卡片，做成数据列表。
+
+一、后端接口（全部要登录，租户和可见店铺由后端自己查）：
+  1. 汇总：按店铺、站点，返回每种类型（这一期只有否词）待处理多少条、其中紧急多少条、花费最高的 5 条；以及 已处理、已忽略·已过期 各多少条。
+  2. 否词列表（给否词管理用），三种：
+     ① 建议否：状态=待处理的否词变更单。支持筛选 产品（按标题、ASIN、父 ASIN 搜）、类型、紧急程度、相关性；支持按任意一列排序（默认花费从高到低）；分页。
+        每行带：变更单编号、词、类型、否定方式、执行对象列表、ASIN（带标题和缩略图，复用第 21 期的产品信息）、点击、订单、转化率、花费、紧急程度、相关性、相关性来源、是否命中放行名单、是否未建档、理由、词组的成员词样例、同词去重的出单活动、保鲜截止。
+     ② 已否：两个来源合并成一张表——
+        a. 否词库表里的（AI 提案挂的），带当时的理由、批准人、批准时间、执行状态；
+        b. 第 21 期广告管理「当前设置」里的全部否定（广告组级否定精准、活动级否定词组，只取没有归档的）。
+        同一个「词 + 匹配方式 + 挂的对象」两边都有的算一条，来源记「AI 提案」；只在当前设置里的，来源记「后台手动」。
+        支持筛选 产品、来源、匹配方式；分页（否定可能有几千条）。
+     ③ 已忽略·已过期：状态=已忽略 或 已过期的否词变更单。
+  3. 处理：一次传一批变更单编号 + 一个动作：采纳 / 忽略 / 恢复 / 撤销 / 重试 / 回滚。只按第 2 段的状态对照表流转，不合法的跳过并告诉前端。
+     🔴 这批里有任何一张不属于当前用户可见的店铺，整批拒绝。
+     采纳时：
+       - 执行器开关关着 → 状态=已采纳·手动；开着 → 状态=已批准，执行记录里写「批准人、批准时间」（第 7 段的执行器只认这两个字段）。
+       - 写进否词库（执行状态：执行器关=手动，开=排队）。
+       - 可以带上我在「展开」里的修改：生效范围（只保留我勾选的执行对象）、否定方式（精准 ↔ 词组；切精准要求每个对象都有广告组编号，切词组要求都有活动编号，不满足就不切）。
+         有修改时，先把变更单改成我的版本，再把原来的 执行对象 / 提议值 / 动作 存进执行记录的「运营改动」里（谁、什么时候、改了哪几项、原值）。
+     撤销：已采纳·手动 或 已批准 → 回到待处理，从否词库删掉。
+     （回滚和重试这一段先把接口和按钮做出来，第 7 段执行器上线后才真正生效。）
+  4. 台账：状态是 已采纳·手动、已批准、已执行、已生效、失败、回滚中、已回滚 的变更单，按处理时间倒序，带执行详情。
+
+二、页面一：菜单「广告」下新增「AI 提案工作台」。
+  1. 顶部三个页签（带数量）：待处理 / 已处理（台账）/ 已忽略·已过期。右上角显示「执行器：关（采纳后需手动去后台挂）」或「执行器：开」。
+  2. 待处理：按类型分区，这一期只有「否词」一个区：标题行写「否词 · 待处理 N 条（紧急 M 条）」，下面一个小表列出花费最高的 5 条（词、产品、点击、花费、紧急程度），区块右上角按钮「去否词管理批量处理 →」，点了跳到否词管理的「建议否」页签。
+     🔴 这个分区要做成可扩展的：以后加竞价、预算、转正，只是多一个区，不改页面结构。
+  3. 已处理（台账）：每张单子一行——类型、词、产品、动作、状态标签、处理人、处理时间、执行详情（执行对象几个、新建几个、已存在跳过几个、回读验证 X/Y、错误信息、回滚结果）、操作按钮：
+     已批准→「撤回」；已采纳·手动→「撤销」（确认框写：将回到待处理并从否词库移除，若已手动在后台挂了需要自己去删）；
+     已执行、已生效→「回滚 ↩」（确认框写：执行器将撤下已挂的否定并回读确认）；失败→「重试」+「回滚 ↩」。
+  4. 已忽略·已过期：每行一个「恢复」按钮。
+
+三、页面二：菜单「广告」下新增「否词管理」，一张数据列表，三个页签：
+  1. 「建议否」：
+     - 顶部筛选：产品搜索框（同时按标题、ASIN、父 ASIN 匹配）、类型、紧急程度、相关性（无关 / 边缘 / 关联流量 / 放行名单）。
+     - 列从左到右：勾选框｜搜索词｜类型｜否定方式｜挂在哪｜产品（缩略图 + ASIN）｜点击｜订单｜转化率｜花费｜紧急程度｜相关性｜建议否的原因｜操作。
+       · 搜索词：词组的话，鼠标放上去显示成员词样例。
+       · 挂在哪：一个对象就写「活动 › 广告组」；多个写「N 个广告组 / N 个活动」，点开列出明细。🔴 活动名用第 21 期写好的那个公共链接函数，点了在当前页跳到活动详情，「返回」回到否词管理原来的位置（页签、筛选、滚动位置都保留）。
+       · 紧急程度：👁 观察 / ⚠️ 警示 / 🔴 紧急；紧急的整行浅红底。
+       · 相关性：关联流量=绿色「🔗 关联流量·慎否」，鼠标放上去提示「人群场景匹配，只是窗口内未转化，误否会伤流量」；命中放行名单的再加醒目的橙色「放行名单」；边缘=黄色；无关=不额外标；没有产品理解的加「⚠️ 未建档」。
+       · 建议否的原因：放在最后，列最宽，文字可以换行。有理由显示理由（规则判的和 AI 判的都在这）；没有理由时显示「零转化：N 次点击 / 花费 $X」或「转化率 X%：N 次点击 M 单」。
+       · 操作：「采纳」「忽略」「展开」。
+     - 点「展开」，这一行下面展开：生效范围（每个执行对象一个勾选框，默认全勾，可以去勾）+ 否定方式下拉（否定词组（活动级）/ 否定精准（广告组级），不能切的选项置灰并说明原因）+ 小字「保鲜：证据有效至 某月某日」。
+     - 默认按花费从高到低；每个表头都能点击排序。
+     - 勾选多行后，底部浮出批量栏：已选 N 条 / 批量采纳 / 批量忽略 / 取消选择。批量采纳时，各行展开里的修改一起带上。
+  2. 「已否」：列：否词｜匹配方式｜挂在哪｜产品｜来源（AI 提案 / 后台手动）｜当时的原因｜谁批的｜什么时候｜执行状态（排队 / 已生效 / 已采纳·手动 / 失败）｜操作。
+     来源是 AI 提案的，操作列放「回滚 ↩」；后台手动的只显示，不提供操作。顶部筛选：产品、来源、匹配方式。
+  3. 「已忽略·已过期」：列同「建议否」，操作列只有「恢复」。
+  4. 🔴 表格固定列宽 + 横向滚动；数字右对齐；空值显示「—」。
+
+四、🔴 两个页面都遵守页面规矩：开头检查登录、每次请求前取最新登录凭证、401 刷新重试一次；上传 OSS 公开桶并刷新 CDN。
+
+验收：
+  1. 打开 AI 提案工作台，「否词」区的条数和否词管理「建议否」的条数一致；点「去否词管理批量处理」能跳过去。
+  2. 在否词管理「建议否」里按花费排序、按产品筛选、按相关性筛「关联流量」，结果对；随便挑一行，点活动名跳到活动详情再返回，回到原来的页签和位置。
+  3. 挑一行展开，去掉一个生效范围的勾、切换一次否定方式后采纳，在数据库里看到变更单是我的版本，执行记录里有原值。
+  4. 这一行状态变成「已采纳·手动」，出现在「已否」里、来源是 AI 提案；在提案工作台台账里撤销，它回到「建议否」、「已否」里没了。
+  5. 「已否」里能看到我以前在后台手动挂的否定，来源是「后台手动」；条数跟第 21 期广告管理里的「否定」页签对得上。
+  6. 批量忽略 3 条，在「已忽略·已过期」里恢复 1 条。
+验收通过后：更新 项目总记忆 和进度记录（…状态=可审批／下一段=第 7 段 执行器），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 7 段：执行器（后端，开关在前端）</h3><p>先准备好：想好第一次开闸用哪个店铺的哪个站点（建议选一个否词单最多、你最熟悉的）。再挑一张"明显该否、花费不大"的否词单当第一张测试单。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 7 段／共 8 段：执行器。
+前提：进度记录里第 6 段已完成，状态=可审批；第 1 段的速查「否定关键词（写）」已确认。
+这一段写执行器：执行、回读、回滚、重试。代码写完后开关保持关闭，我说「开闸」才开。做到「验收通过」就停。
+
+一、执行器放在 ads-worker 里，每 30 秒看一次队列：
+  1. 取单条件（全部满足才取）：
+     - 这个站点的执行器开关=开，而且有「开闸时间」（开关从关变成开的那一刻记下，之后一直开着不更新；关掉再开重新记）；
+     - 状态=已批准，执行记录里有批准人（或重试人），而且批准时间（或重试时间）晚于开闸时间；
+     - 或者 状态=回滚中，执行记录里有回滚人，回滚时间晚于开闸时间。
+     🔴 开闸之前批的、已采纳·手动的，一律不取。
+  2. 每次最多取 4 张，按更新时间先后，一张一张串行执行。同一时间只能有一轮在跑。
+  3. 执行前检查：这个站点今天（站点当地日期）在执行日志表里的写调用次数，到了单日上限就停，这一轮不再取这个站点的单子。
+  4. 调亚马逊接口：相邻两次至少间隔 0.4 秒；遇到 429 分别等 3、6、9 秒重试，三次都不行就让这张单子失败；令牌用项目里已有的获取方法；请求必须由这个店铺的店机发出。
+
+二、执行一张否词单（广告组级否定精准 / 活动级否定词组，按变更单的动作选第 1 段速查里对应的接口）：
+  1. 整理执行对象：否定精准按「活动编号 + 广告组编号」去重；否定词组按「活动编号」去重。没有执行对象 → 失败，原因写「执行对象为空」。
+  2. 🔴 执行前回读：用查询接口，按这些活动编号过滤，翻到底，找出线上已经存在的「同一个词（忽略大小写）+ 同一种匹配方式 + 状态不是已归档」的否定。
+     已经存在的对象，记「已存在」，跳过，不重复创建。
+  3. 剩下的对象，一次批量创建（词、匹配方式、状态=启用；否定精准带活动编号和广告组编号，否定词组只带活动编号）。
+     按第 1 段速查的多状态格式，逐条对应成功和失败：成功的记下新编号，失败的记下错误；每一条都写一行执行日志（请求原文、响应原文、成功否、错误）。
+     整个调用报错（不是部分失败）→ 写一行执行日志，单子失败，尝试次数 +1。
+  4. 状态改成 已执行。
+  5. 🔴 执行后回读：再用查询接口查一次，检查每个执行对象上是不是真的有这个否定了。
+     全部都有 → 已生效，执行记录写回读结果「X/X」和完成时间；否词库里这个词的执行状态改成 已生效。
+     有缺的 → 失败，写清「回读缺 N/总数 个对象」，尝试次数 +1。
+     创建时没拿到新编号的，用回读查到的编号补上。
+
+三、回滚一张否词单（状态=回滚中）：
+  1. 用查询接口找出这些执行对象上，线上现存的这个否定（同词、同匹配方式、未归档）。
+  2. 有的话，按第 1 段速查里写的「撤销否词」方法一次撤掉，写执行日志；有任何一条失败 → 单子失败，执行记录写回滚错误。
+     线上已经没有了 → 写一行执行日志「线上已无该否定，无需操作」。
+  3. 🔴 回滚后回读：再查一次，确认线上已经没有了，才改成 已回滚，并从否词库删掉这个词；还在 → 失败，写清「回读仍有 N 个对象在线」。
+
+四、重试：失败的单子点「重试」后回到已批准，执行器重新走第二步——因为执行前回读会跳过已存在的，所以只会补没成功的那几个。
+
+五、🔴 六条铁律在代码里落实，并在代码最上方用注释逐条写出来：
+  ① 执行器只允许对两类东西做归档 / 删除：撤销否定，以及回滚执行器自己创建的对象。下发任何修改前检查，如果要把活动、广告组、投放词、商品广告改成归档，直接报错拒绝。
+  ② 执行前回读（见二.2）。③ 执行后回读（见二.5、三.3）。④ 能回滚（见三）。
+  ⑤ 开关 + 开闸时间 + 单日上限（见一）。⑥ 重试只补没成功的、每次写调用都记执行日志（见二、四）。
+
+六、开关：在第 22 期的全站阈值页「否词」分组里，「执行器开关」按店铺、按站点各一个；打开时弹确认框：「打开后，你在AI 提案工作台点的采纳会直接改亚马逊后台。确定打开 店铺X 站点Y？」。
+   AI 提案工作台右上角的「执行器：开 / 关」跟着变。
+
+七、测试（按顺序，每一步做完告诉我结果再做下一步）：
+  1. 开关关着时，采纳一张单子 → 状态应是「已采纳·手动」，执行器不碰它。撤销它。
+  2. 我说「开闸」后，你打开我指定的那一个站点的开关。确认刚才那张「已采纳·手动」的历史单子没有被执行。
+  3. 我挑一张测试单，只留一个生效范围，点采纳 → 30 秒到 1 分钟内状态应变成「已生效」，台账显示「回读验证 1/1」。我去亚马逊广告后台那个广告组的否定关键词里核对。
+  4. 我在台账里点「回滚」→ 状态变成「已回滚」，否词库里没了。我去后台核对，那个否定已经是归档状态。
+  5. 我先在后台手动给某个广告组挂一个否定精准，再在工作台采纳同一个词、同一个广告组的单子 → 应该显示「已存在跳过 1」，并且是「已生效」，没有重复挂。
+  6. 把执行日志表里这几张单子的记录全部贴给我看。
+
+验收：上面 6 步全部通过。
+验收通过后：更新 项目总记忆（记下开了哪个店铺哪个站点、开闸时间）和进度记录（…状态=执行器已开闸（单站点）／下一段=第 8 段 操作日志 + 存记忆），然后停下。
+🔴 不要自己去开其他站点的开关。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 8 段：操作日志 + 存记忆（前端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 8 段／共 8 段：广告管理的操作日志 + 存记忆。
+前提：进度记录里第 7 段已完成，状态=执行器已开闸（单站点）。
+这一段把执行器做过的事接回第 21 期的广告管理，并写记忆。做到「验收通过」就停。
+
+一、广告管理 → 活动详情，新增一个页签「操作日志」：
+  列出执行日志表里，执行对象涉及这个活动的全部记录，按时间倒序：时间、阶段（执行 / 回滚）、动作、对象（广告组名 / 词）、成功否、错误信息、对应的变更单（点了跳到AI 提案工作台台账里那一行）、批准人。
+  🔴 只显示，不在这里做任何操作。
+
+二、AI 提案工作台台账里每一行加一个「日志」小按钮，展开显示这张单子的全部执行日志（请求原文和响应原文默认折叠）。
+
+三、存记忆：在我本地项目目录新建 记忆-AI提案工作台.md（文件名固定，不要改），写清：
+  - 这 8 段各留下了什么：四张表、升级脚本、后端文件和接口、页面、阈值定义文件里加了哪些阈值；
+  - 变更单的字段、状态的英文键名和中文名、状态对照表；
+  - 否词三种候选和三道保护的全部规则、紧急程度怎么分；
+  - 产品理解：Listing 原文从哪个工具拿、提示词原文、缓存规则；
+  - 相关性：规则怎么判、给大模型的背景和提示词原文、判过不重判的规则；
+  - 每日生成：在每日任务的哪一步、续鲜 / 过期 / 自愈 / 已处理不动 的规则；
+  - 执行器：六条铁律、取单条件、开闸时间规则、节奏、单日上限、目前开了哪些站点；
+  - 出了问题先查哪：AI 提案工作台台账 → 这张单子的执行日志（请求和响应原文）→ pm2 日志 → 接口速查「否定关键词（写）」。
+  然后在 项目总记忆 里登记这份文件的位置，写一句：
+  「以后凡是改否词规则、变更单、AI 提案工作台、执行器，先读这份文件。下一期的竞价、广告位、预算，也是往同一张变更单表、同一个执行器里加新类型，不另起一套。」
+
+四、更新进度记录（第 8 段／完成／状态=AI 提案工作台（否词）已完成／主线到此结束），然后停下。不要自己接着做竞价、预算这些功能，也不要自己去开其他站点的执行器开关。
+
+验收：我在广告管理打开第 7 段测试过的那个活动，「操作日志」页签里能看到执行和回滚两条记录，点了能跳到台账。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>11 · 没有广告 API 的读者</h2><p>这一篇你能做到第 6 段。</p><ul><li><p><strong>第 1 段</strong>：跳过（没有接口可查）。</p></li><li><p><strong>第 2 ~ 6 段</strong>：照做。搜索词数据来自你每周导入的报表，跟有 API 的人是同一张表。产品理解、否词规则、相关性判断、提案工作台都一样。</p></li><li><p><strong>第 7 段</strong>：做不了。你的执行器开关永远是关的，采纳 = 已采纳·手动。</p></li><li><p><strong>代替办法</strong>：在否词管理的「已否」页签加一个"导出"按钮，把执行状态是"手动"的否词按亚马逊<strong>批量操作表格</strong>的格式导出来，去后台上传一次。格式以你在后台下载的批量操作模板为准，让 AI 照着模板生成，别让它凭印象写列名。上传完回到「已否」，把这批标记为"已挂"。</p></li></ul><p>做到第 6 段，你已经有了一个"AI 每天帮你挑否词、你点一下就记账"的工具，只是最后一步挂否词还得自己去后台。</p><hr><h2>12 · 一店一机的人注意</h2><ul><li><p>四张表、每日生成、执行器，每台机器都要有。沿用你的发布脚本一次发到所有机器。</p></li><li><p><strong>执行器只执行本机店铺的单子</strong>。审批接口加一道检查：这批单子里有任何一张不属于本机绑定的店铺，整批拒绝。前端按店铺把请求发到对应的机器上（第 21 期已经这么做了）。</p></li><li><p>执行器开关按店铺开，开一台验一台。别一次全开。</p></li><li><p>各机的每日生成时间要错开，大模型接口是共用的，同一时间一起调容易撞限流。</p></li></ul><p>前端只有一份，不用动。</p><hr><h2>13 · 本篇验收点</h2><p>不设作业，只有验收点，三条：</p><ol><li><p>打开否词管理，随便挑一行建议否的词，你能在这一行上说清楚：它花了多少钱、点了几次、出了几单、挂在哪几个活动里、为什么建议否（或者为什么标成关联流量）。点活动名能跳到活动详情核对。切到「已否」，你能说出这个产品一共否了哪些词、哪些是 AI 提案挂的、哪些是以前后台手动挂的。</p></li><li><p>一张否词单，从你点采纳，到亚马逊后台真的挂上，再到你一键回滚、后台真的撤下，全过程在台账里都有记录，执行日志里能看到每一次请求和返回。</p></li><li><p>跑一周之后，回头翻"已忽略"那一栏：你忽略掉的单子里，有没有一类是程序反复提、你反复忽略的？有的话，那就是你该去改阈值或者加放行名单的地方。</p></li></ol><p>第三条最重要。这套东西不是做完就完了，它是跟着你一起调出来的。</p><hr><h2>14 · 下一期</h2><p><strong>【第二十四期】AI 广告 · 活动操作卡：竞价、广告位、预算</strong>。</p><p>否词跑顺了，下一期往同一个AI 提案工作台里加三类动作：竞价、广告位、预算。它们比否词危险得多——改错了就是真金白银，所以规则也多得多：</p><ul><li><p>按第 22 期的 CPA 两条线分三个区：<strong>低于加码线就加，高于可承受线才降，中间不动</strong>。</p></li><li><p><strong>先加预算，再加竞价</strong>：预算都没花完，加竞价没有意义。</p></li><li><p><strong>降价一点一点降</strong>：每次最多降 10%，降完冷却 3 天再看；降完单量跌了 30% 以上，回拉一半，停止再降。</p></li><li><p><strong>哪些情况不降</strong>：推广期、自然位还在升、之前降价已经伤过单。</p></li><li><p><strong>最低花费护栏</strong>：活动每天只花几美金的，再降就没曝光了，不出降价单。</p></li></ul><p>还有执行器那条铁律的另一半：改数值的单子，<strong>执行前回读，线上当前值跟单子上记的对不上，就自动作废</strong>。</p></div></div>
+        <div class="tiptap-preview"><div class="tiptap-wrapper"><p>开始之前，先确认三件事。</p><p>第一，第 21 期的广告管理已经做完、对过账。本篇要用到它同步进来的「当前设置」——尤其是<strong>否定</strong>那一类（否定精准、否定词组）。执行器挂否词之前要先知道线上已经有哪些否定，挂完还要回读核对，靠的就是这一套。活动名能一点就跳到活动详情，也是第 21 期做好的。</p><p>第二，第 22 期的 AI 广告知识库已经在每周跑。本篇的否词要从知识库里读三样东西：<strong>核心词</strong>、<strong>手动核心词</strong>、<strong>关联词放行名单</strong>。另外，知识库第 6 段建的那份「阈值定义文件」，本篇会往里加一批否词用的阈值。</p><p>第三，第 16 期的搜索词分析看板。否词的原始数据就是那张搜索词日表，本篇做完之后，你可以拿看板去核对 AI 提的每一个否词。</p><p>这三步没走完，先回去走完。</p><hr><h2>00 · 先说清楚这一期在整条路线上的位置</h2><p>这个系列要走到的地方是：<strong>AI 提出调整方案，人在页面上点一下通过，AI 自己通过接口去亚马逊后台把它改掉</strong>。这是磨合期的样子；磨合好了，有些动作连"点一下"都可以省掉，AI 判完直接执行，人只看台账（01 节细讲）。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>期</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>动不动后台</p></th></tr><tr><td class="tiptap-table-cell"><p>21</p></td><td class="tiptap-table-cell"><p>广告管理：把广告后台搬进工作台，每一条判断都能点进去核对</p></td><td class="tiptap-table-cell"><p>不动。只读</p></td></tr><tr><td class="tiptap-table-cell"><p>22</p></td><td class="tiptap-table-cell"><p>AI 广告知识库：把 AI 做判断要用的依据，每周汇总到一个地方，并给出每个词"该加、该稳、该降"的方向</p></td><td class="tiptap-table-cell"><p>不动。只读数据、只写自己的知识库表</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>23（本篇）</strong></p></td><td class="tiptap-table-cell"><p><strong>AI 提案工作台 + AI 执行器：AI 提案 → 人工审批 → 接口执行，先只做否词</strong></p></td><td class="tiptap-table-cell"><p><strong>第一次真动后台</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>24</p></td><td class="tiptap-table-cell"><p>活动操作卡：竞价、广告位、预算</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>25</p></td><td class="tiptap-table-cell"><p>让 AI 像人一样找原因：回溯诊断 + 掉位追回</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>26</p></td><td class="tiptap-table-cell"><p>出单词转正：表现很好的词自动新建独立活动</p></td><td class="tiptap-table-cell"><p>动</p></td></tr><tr><td class="tiptap-table-cell"><p>27</p></td><td class="tiptap-table-cell"><p>管理视图 + 周战报：这套东西到底省了多少钱、多少时间</p></td><td class="tiptap-table-cell"><p>不动</p></td></tr></table></div><p>前两期只读，是在打底：第 21 期解决"人能核对"，第 22 期解决"AI 有依据"。从这一期开始，程序要真的去改你的广告后台了。</p><p>这一期要带你从零做出两样东西：</p><ul><li><p><strong>AI 提案工作台</strong>（前端页面 + 后端接口）：AI 每天把建议存成一张张「变更单」，在这个页面上等你审批；你点采纳或忽略，后端记下来。</p></li><li><p><strong>执行器</strong>（后端工人）：你采纳之后，由它去调亚马逊接口把改动做掉，改完回读核对；挂错了一键回滚；每一步都进台账。</p></li></ul><p>这一期只往里放一类动作——否词。第 24 期往同一个工作台里加竞价、广告位、预算，第 26 期加转正，工作台、执行器、台账都不用重做，只是多一种单子。所以这一期多花点功夫把骨架搭对，后面每一期都省事。</p><hr><h2>本篇目录</h2><p>本篇分三部分：先讲业务理解（为什么这么判断），再讲怎么设计（前后端各做什么），最后一段段带你做出来。</p><p><strong>第一部分 · 业务理解</strong></p><ul><li><p>01 · 为什么先做"提案"：这是磨合期</p></li><li><p>02 · 为什么第一个开闸的是否词</p></li><li><p>03 · 否词判断：三种候选 + 三道保护 + 放行名单</p></li><li><p>04 · 产品理解：让 AI 判断"这个词跟产品有没有关系"</p></li></ul><p><strong>第二部分 · 怎么设计</strong></p><ul><li><p>05 · 前后端全景：一张单子从生成到执行，经过哪几站</p></li><li><p>06 · 变更单：所有建议统一成一种格式</p></li><li><p>07 · 前端：AI 提案工作台 + 否词管理（数据列表）</p></li><li><p>08 · 后端：执行器的六条铁律</p></li><li><p>09 · 回滚与已处理台账</p></li></ul><p><strong>第三部分 · 动手</strong></p><ul><li><p>10 · 启动提示词 + 八段指令（前后端交替，一段一验收）</p></li><li><p>11 · 没有广告 API 的读者</p></li><li><p>12 · 一店一机的人注意</p></li><li><p>13 · 本篇验收点</p></li><li><p>14 · 下一期</p></li></ul><hr><h1>第一部分 · 业务理解</h1><h2>01 · 为什么先做"提案"：这是磨合期</h2><p>先说清楚：<strong>"AI 提案、人审批"不是这套东西的最终形态，是磨合期的形态</strong>。</p><p>最终的样子是：某一类动作，AI 已经判得足够准，你连续几周都是照单全收，那这一类就不再出提案，AI 直接执行，人只看台账，有问题再回滚。人从"每一条都要点"，变成"只管例外"。</p><p>但一上来就让 AI 自己动后台，是不行的。因为有两样东西还没磨合好：</p><p><strong>一是规则还没磨合好。</strong>我给的阈值是按我的产品调出来的，放到你的类目上不一定合适；规则本身也总有没想到的情况。</p><p>讲一个真事。这次改工作台的时候，AI 一开始把一个大词判成了"已经进前 10，可以降"。规则本身没错：自然位在前 10、而且稳定的词，广告可以一点点往下降。但这个词上周是第 2 名，这周是第 5 名。它确实在前 10，可它是<strong>从第 2 名掉下来的</strong>。从第 2 名掉到第 5 名，和从第 15 名爬到第 5 名，是两件完全相反的事：前一种要赶紧加码追回，后一种可以观察着慢慢降。这时候降广告，等于自己再推一把，让它掉得更快。</p><p>我在提案工作台上一眼就看出来了，没批。后来把规则改成了第 22 期里那套"掉位 / 稳定 / 上升"三态。要是当时没有审批这一步，这个词就被降下去了，而且要过好几天从单量上才能发现。</p><p><strong>二是信任还没磨合好。</strong>运营要亲眼看到 AI 连续一段时间判得对，才敢放手让它自己动。这个信任没法靠讲道理建立，只能靠一张张单子攒出来。</p><p>所以磨合期里，人在环里不是为了每一条都重新判断一遍——每天几百个词，人也判断不过来，这正是要用 AI 的原因——而是做两件事：</p><ol><li><p><strong>拦住那一两条明显不对的</strong>。运营扫一眼就能看出"这个词不对劲"。</p></li><li><p><strong>把 AI 判错的地方攒下来</strong>。你忽略的单子、你在页面上改过的单子，都会留底。攒上几周，回头一看就知道规则哪里该改、阈值该调到多少。规则越调越准，你忽略和改动的单子越来越少——到那时候，这一类动作就可以放手了。</p></li></ol><p>所以本篇做的工作台和执行器，从一开始就按"以后要放手"来设计：<strong>出提案、放行、执行是三个分开的环节</strong>。执行器只认"这张单子被放行了"，不管放行它的是人还是规则。本篇只做"人放行"这一种；哪天你决定某一类动作可以自动执行了，只需要加一种放行方式，出提案和执行的代码都不用动。</p><hr><h2>02 · 为什么第一个开闸的是否词</h2><p>要开闸动后台，从哪一类开始？我选的是否词，三个原因：</p><ol><li><p><strong>能撤</strong>。挂错了一个否词，撤下来就行，词马上恢复投放。竞价、预算改错了虽然也能改回去，但中间那几天花出去的钱、丢掉的排名是回不来的。</p></li><li><p><strong>不直接花钱</strong>。否词只会让广告少花钱，不会让它多花钱。最坏的情况是否掉了一个其实能出单的词，损失的是流量。</p></li><li><p><strong>对错好判断</strong>。一个词该不该否，运营看一眼搜索词就知道。竞价该降 10% 还是 15%，就没这么好判断。</p></li></ol><p>但"否词最安全"有个前提：<strong>别否掉能出单的词</strong>。否掉一个烂词，省的是几十美金；否掉一个能出单的词，丢的是一整条流量线，而且你很可能永远不知道自己丢了它——词被否掉之后，搜索词报表里就再也不会出现它了，你连回头看的机会都没有。</p><p>所以这一期的规则，一大半是在讲"哪些词不许否"。</p><hr><h2>03 · 否词判断：三种候选 + 三道保护 + 放行名单</h2><h3>先回答第 16 期的讨论题</h3><p>第 16 期末尾留了一道讨论题："花了多少钱还没出单就该否掉，你心里那条线是多少？新品期和稳定期，这条线一样吗？"</p><p>我的答案是：</p><ul><li><p><strong>线不用钱划，用点击划</strong>。同样 20 次点击，CPC 0.5 美金的词花了 10 美金，CPC 2 美金的词花了 40 美金。用钱划线，便宜的词永远到不了线，贵的词没几次点击就被否了。点击数才是"给了它多少次机会"。</p></li><li><p><strong>我的线是 20 次点击零转化</strong>，或者点击够了但转化率低于 2%。</p></li><li><p><strong>新品期和稳定期不一样</strong>，所以这条线是阈值，不是写死的数字。全站一套，每个产品可以在知识库里单独改（第 22 期第四块讲过阈值分两层）。新品期可以把线放宽到 40 次，稳定期收紧到 20 次。</p></li></ul><h3>统计口径</h3><ul><li><p><strong>看多少天</strong>：近 30 天，截到昨天（站点当地时间）。今天的数据不完整，不算。</p></li><li><p><strong>看哪些活动</strong>：只看<strong>投放中</strong>的活动和广告组。已经暂停或归档的，不出否词——它们本来就没在花钱，否了也没意义。</p></li><li><p><strong>按产品看，不按活动看</strong>：把投放了同一个 ASIN 的所有活动的搜索词放在一起算。一个词在 A 活动点了 8 次、B 活动点了 15 次，单看哪个活动都没到 20 次，合起来 23 次零转化，就该处理了。</p></li><li><p><strong>排除 ASIN 流量</strong>：搜索词里那些 B0 开头的 ASIN（商品投放带来的），不进否词，它们走另一套逻辑。</p></li></ul><h3>跟知识库里"零转化烧钱词"的关系</h3><p>第 22 期的知识库里有一块「零转化烧钱词」：点击 ≥ 5、0 单，按花费排序。它和本篇的否词提案是一前一后的关系：</p><ul><li><p><strong>零转化烧钱词是观察池</strong>。点击 5 次就进来，门槛很低，目的是让你一眼看到钱烧在哪，还没到该否的时候。另一个用处是给新品当预挂否词的参考：同类产品已经验证过不转化的词，新品上架第一天就可以先挂上，不用再交一遍学费。</p></li><li><p><strong>否词提案是行动清单</strong>。一个词在观察池里点击涨到 20 次还是 0 单（或者转化率低于 2%），又没被三道保护挡住，就进否词提案，等你审批。</p></li></ul><p>所以你在知识库里看到一个烧钱词，不用急着自己去后台否——它够了线，会自己出现在否词管理里。</p><h3>三种候选</h3><p><strong>① 具体词 → 广告组级否定精准</strong></p><p>一个搜索词，跨活动合计：点击 ≥ 20，并且（零转化，或转化率 &lt; 2%），并且出单 &lt; 2 单 → 进候选。</p><p>在它出现过的每一个"活动 × 广告组"里，各挂一个<strong>否定精准</strong>。</p><p>例：露营灯的搜索词 camping chair，近 30 天在两个自动活动里合计 26 次点击，0 单，花了 21 美金。进候选，在这两个广告组里各挂一个否定精准 camping chair。</p><p><strong>② 词组 → 活动级否定词组</strong></p><p>有时候不是一个词差，是一类词都差。比如搜索词里所有带 string lights（串灯）的词：outdoor string lights、string lights for patio、led string lights……单看每个词都只有十几次点击，到不了 20 次的线，但合起来 140 次点击才出 1 单。这时候一个一个否太慢，应该把 string lights 这个词组整个否掉。</p><p>做法：把搜索词按顺序拆成相邻的 2 个词、3 个词（去掉 for、with、the 这类没意义的虚词），每个词组把含它的搜索词加起来算。</p><p>条件比具体词严得多，因为<strong>词组否定会挡掉整个活动里所有包含这个词组的搜索</strong>，误杀面大：</p><ul><li><p>合计点击 ≥ 100；</p></li><li><p>零转化，或转化率 &lt; 2%；</p></li><li><p>至少包含 3 个不同的搜索词；</p></li><li><p>至少出现在 2 个活动里（只在一个活动里差，可能是那个活动的问题，不是词的问题）；</p></li><li><p>合计出单 &lt; 2 单（词组里已经有词在持续出单，词组否定会把那个出单词一起挡掉）。</p></li></ul><p>满足条件的，在它出现过的每个活动里挂一个<strong>否定词组</strong>。</p><p>两条去重规则：</p><ul><li><p><strong>只做 2 个词以上的词组</strong>。单个词（比如 lights）太粗，否掉它等于把整个品类都否了。</p></li><li><p><strong>已经被词组盖住的，就不再单独出</strong>。string lights 成立了，string lights for patio 这个 3 词组和 outdoor string lights 这个具体词就不再单独出单，避免一个问题出三张单子。</p></li></ul><p><strong>③ 同词去重 → 只在不出单的活动里否</strong></p><p>这一种直接回答第 16 期看板那一节的例子：同一个词在好几个活动里都有花费，在 A 活动出单很好，在 B 活动点了 20 次一单没出。</p><p>这个词本身是好词，不能全否。正确做法是<strong>只在 B 活动里否掉它</strong>，让它的预算和点击都归拢到 A 活动去跑。</p><p>条件：这个词在本活动点击 ≥ 20、零转化；但它在全部活动合计是有出单的，而且合计转化率 ≥ 2%（说明词本身是健康的）。</p><p>这种单子的理由不用 AI 写，规则直接给："这个词在本活动 25 次点击零转化（花费 18 美金），但在『露营灯-精准-camping lantern』出了 9 单——本活动否掉，预算归拢给出单活动跑"。词已经被出单活动证明是相关的，再让 AI 判"相关不相关"反而会误导。</p><h3>三道保护（命中任何一道，就不出否词单）</h3><ol><li><p><strong>持续出单的词不否</strong>：近 30 天出单 ≥ 2 单的词，不进否词候选；词组合计出单 ≥ 2 单的，也不做词组否定。ACoS 高但一直有单，说明词是对的，只是 CPC 贵。这种词交给第 24 期的降竞价慢慢处理，不要一刀否掉。</p></li><li><p><strong>核心词不否</strong>：知识库里的核心词和手动核心词，以及跟核心词互相包含的词（按整词算，比如核心词是 camping lantern，那 camping lantern rechargeable 也受保护），都不出否词单。</p></li><li><p><strong>按产品关闭</strong>：某个产品你暂时不想让 AI 碰否词（比如刚上新、正在测词），在知识库里把这个产品的否词关掉，它就不出任何否词单。</p></li></ol><h3>放行名单：不藏起来，标出来</h3><p>知识库里的关联词放行名单（比如露营灯的 hurricane supplies），处理方式跟上面三道保护不一样：<strong>包含名单里的词，照样出单，但列表里醒目地标出"🔗 放行名单·关联流量，慎否"</strong>，理由直接写"这是你在知识库里指定的关联词，建议先降竞价观察，不要否"。</p><p>为什么不直接挡掉？因为名单是按"包含"去匹配的。你写了 hurricane，包含 hurricane 的搜索词不一定都跟灯有关——比如 hurricane shutters（防风百叶窗）。直接挡掉，这种真该否的词你就永远看不到了。标出来交给人，误否的风险靠醒目的标签挡住，漏否的风险靠人眼补上。</p><h3>紧急程度</h3><p>同样是候选，烧得越多越该先处理。按零转化点击分三档，在列表里用不同颜色标出来：</p><ul><li><p>👁 观察：20 ~ 29 次</p></li><li><p>⚠️ 警示：30 ~ 39 次</p></li><li><p>🔴 紧急：40 次以上</p></li></ul><p>词组按它自己的门槛缩放：100 / 150 / 200 次。</p><h3>本篇加进阈值表的阈值</h3><p>第 22 期说过，阈值是跟着判断场景长出来的。否词这个场景，往同一张阈值表里加这几个（编号接着第 22 期往下排，例子还是那个露营灯）：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>#</p></th><th class="tiptap-table-header"><p>阈值</p></th><th class="tiptap-table-header"><p>我的值</p></th><th class="tiptap-table-header"><p>什么意思（举例）</p></th></tr><tr><td class="tiptap-table-cell"><p>12</p></td><td class="tiptap-table-cell"><p>否词统计天数</p></td><td class="tiptap-table-cell"><p>近 30 天</p></td><td class="tiptap-table-cell"><p>只看近 30 天截到昨天的搜索词。改成 14 天，判断更灵敏，但样本少、误判多</p></td></tr><tr><td class="tiptap-table-cell"><p>13</p></td><td class="tiptap-table-cell"><p>具体词点击门槛</p></td><td class="tiptap-table-cell"><p>20 次</p></td><td class="tiptap-table-cell"><p>一个词跨活动合计 20 次点击零转化，进候选。新品期可以放宽到 40</p></td></tr><tr><td class="tiptap-table-cell"><p>14</p></td><td class="tiptap-table-cell"><p>警示线 / 紧急线</p></td><td class="tiptap-table-cell"><p>30 / 40 次</p></td><td class="tiptap-table-cell"><p>只影响列表里的颜色和排序，不影响进不进候选</p></td></tr><tr><td class="tiptap-table-cell"><p>15</p></td><td class="tiptap-table-cell"><p>低效转化率线</p></td><td class="tiptap-table-cell"><p>2%</p></td><td class="tiptap-table-cell"><p>点击够了、有出单，但转化率低于 2% 也算低效。60 次点击 1 单（1.7%），进候选；60 次点击 2 单，被第 16 条挡住</p></td></tr><tr><td class="tiptap-table-cell"><p>16</p></td><td class="tiptap-table-cell"><p>持续出单不否</p></td><td class="tiptap-table-cell"><p>2 单</p></td><td class="tiptap-table-cell"><p>近 30 天出了 2 单以上的词，再贵也不否，交给降竞价。改成 3，出 2 单的词也可能被否</p></td></tr><tr><td class="tiptap-table-cell"><p>17</p></td><td class="tiptap-table-cell"><p>词组点击门槛</p></td><td class="tiptap-table-cell"><p>100 次</p></td><td class="tiptap-table-cell"><p>词组里所有搜索词合计点击 ≥ 100 才考虑否词组。改成 50，会把一些"关联流量"的词组也提出来，要慎重</p></td></tr><tr><td class="tiptap-table-cell"><p>18</p></td><td class="tiptap-table-cell"><p>词组最少成员词</p></td><td class="tiptap-table-cell"><p>3 个</p></td><td class="tiptap-table-cell"><p>词组下面至少有 3 个不同的搜索词，才算"一类词都差"</p></td></tr><tr><td class="tiptap-table-cell"><p>19</p></td><td class="tiptap-table-cell"><p>词组最少覆盖活动</p></td><td class="tiptap-table-cell"><p>2 个</p></td><td class="tiptap-table-cell"><p>只在一个活动里差，可能是那个活动的问题，不出词组否定</p></td></tr><tr><td class="tiptap-table-cell"><p>20</p></td><td class="tiptap-table-cell"><p>变更单保鲜期</p></td><td class="tiptap-table-cell"><p>7 天</p></td><td class="tiptap-table-cell"><p>一张单子 7 天没人处理，又没有被每天的重算续上，就自动过期，防止批到一张证据早已过时的老单子</p></td></tr><tr><td class="tiptap-table-cell"><p>21</p></td><td class="tiptap-table-cell"><p>执行器开关</p></td><td class="tiptap-table-cell"><p>关</p></td><td class="tiptap-table-cell"><p>按店铺、按站点开。不开，采纳了也不会动后台</p></td></tr><tr><td class="tiptap-table-cell"><p>22</p></td><td class="tiptap-table-cell"><p>单日写操作上限</p></td><td class="tiptap-table-cell"><p>200 次</p></td><td class="tiptap-table-cell"><p>一个站点一天最多调 200 次写接口，到了就停，第二天再继续。防程序出 bug 时一口气改几千条</p></td></tr></table></div><p><strong>还是那句话：这些是我按自己产品调出来的参考值，不是标准答案</strong>。你先照着搭起来，跑两周，看看提出来的否词对不对劲，再按自己的类目改。</p><hr><h2>04 · 产品理解：让 AI 判断"这个词跟产品有没有关系"</h2><p>规则能告诉你"这个词花了钱不出单"，但告诉不了你"这个词该不该否"。</p><p>还是露营灯的例子。近 30 天，这两个词都是 25 次点击、0 单：</p><ul><li><p>camping chair（露营椅）</p></li><li><p>power outage lights（停电用的灯）</p></li></ul><p>规则看它们一模一样。但运营一眼就知道：露营椅跟灯没关系，该否；停电用的灯，搜这个词的人正是要买应急灯的人，只是这 30 天恰好没转化，否掉就亏了。</p><p>区别在于<strong>懂不懂这个产品</strong>。所以 AI 判断之前，要先让它"认识"这个产品。这就是<strong>产品理解</strong>，在我的工作台里叫"Listing 自动建档"。</p><h3>建档不靠人手写</h3><p>一开始我想让运营给每个产品写一段说明，后来发现没人写，写了也不更新。所以改成自动的：</p><ol><li><p>拿到这个 ASIN 的 Listing 原文：标题、品牌、类目、五点、属性。来源两个，你手上有哪个用哪个：<strong>SP-API 的商品目录接口</strong>（Catalog Items，自己店铺的 ASIN 都能查），或者 <strong>Sorftime 的产品详情接口</strong>。</p></li><li><p>让 AI 提炼成四句话：</p><ul><li><p><strong>定位</strong>：一句话说清这是什么产品，带关键参数（尺寸、容量、功率……）。</p></li><li><p><strong>人群场景</strong>：谁会买、在什么场景用。</p></li><li><p><strong>兼容清单</strong>：这个产品兼容或适配的品牌、系列、品类，逗号分开，越具体越好。没有就写"无"。</p></li><li><p><strong>判断规则</strong>：一句话说清，什么样的搜索算关联流量不该否，什么样的算无关流量该否。</p></li></ul></li><li><p>存起来，30 天内不重新生成（Listing 不会天天变）。</p></li></ol><p>如果你对 AI 提炼的不满意，可以手写一段"人工补充定位说明"。<strong>人工写的优先级最高</strong>，跟自动建档冲突时以人工为准。</p><h3>先过规则，规则判不了的才交给 AI</h3><p>每个候选词，先过两条规则：</p><ol><li><p>命中知识库里的<strong>放行名单</strong> → 直接判"关联流量"，标"放行名单"，用固定句式写理由，不调 AI。</p></li><li><p>命中自动建档里的<strong>兼容清单</strong> → 直接判"关联流量"，用固定句式写理由，不调 AI。</p></li></ol><p><strong>规则只判"相关"，从不判"无关"</strong>。判一个词无关，需要真正理解语义，留给 AI。</p><p>剩下的交给 AI。每个产品一次调用，把这个产品的所有新候选打包发过去，带上这些背景：</p><ul><li><p>标题、自动建档的四句话、五点；</p></li><li><p>人工补充定位说明（标注"优先级最高"）；</p></li><li><p>放行名单；</p></li><li><p><strong>这个产品近 90 天广告出单最多的 20 个词</strong>。这一条最关键：出单词里出现过的场景、系列，它们的衍生词大概率是关联流量。AI 拿这些当锚点，比只看标题准得多。</p></li></ul><p>AI 给每个词判一个标签 + 一句理由：</p><ul><li><p><strong>无关</strong>：用户要的东西我们根本不卖、不兼容 → 该否。</p></li><li><p><strong>边缘</strong>：人群沾边，但需求不完全匹配 → 先观察。</p></li><li><p><strong>关联流量</strong>：人群、场景都对，只是这段时间没转化 → 不建议否，误否会伤流量。</p></li></ul><p>我吃过的亏：一开始只给 AI 看产品标题，它把一个产品兼容的系列衍生词判成了无关。加上自动建档和出单词之后，这类误判才少下来。</p><h3>AI 的标签只是标签，不删候选</h3><p>注意：AI 判了"关联流量"，这一条<strong>照样出现在否词管理的「建议否」里</strong>，只是标一个绿色的"🔗 关联流量·慎否"，理由里写清楚为什么。</p><p>为什么不直接删掉？因为 AI 也会判错。删掉了，人就看不到了；留着、标清楚，让人决定。这跟 01 节讲的是同一个道理：AI 出提案，人拍板。</p><h3>省钱的两个细节</h3><ul><li><p><strong>判过的词不重判</strong>。同一个词今天判过了，明天它还在候选里，直接沿用第一次的标签和理由，不再调 AI。每天几百个词，不这么做，大模型的费用会比你想象的高。</p></li><li><p><strong>大模型调用失败，不能静默</strong>。超时、密钥失效，都要记日志；密钥失效（401/403）时立刻停下，别换着密钥一直试——换哪个都一样失败，白白刷一堆报错。</p></li></ul><hr><h1>第二部分 · 怎么设计</h1><h2>05 · 前后端全景：一张单子从生成到执行，经过哪几站</h2><p>先看全图。一张否词单从出生到挂上亚马逊，要经过五站：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【后端·每天】广告报表入库
+      ↓
+【后端·每天】① 否词生成器：读搜索词、当前设置、知识库、产品理解、阈值 → 算出候选 → 写进「变更单表」（待处理）
+      ↓
+【前端】② AI 提案工作台（总入口，按类型汇总）→ 否词管理（数据列表）：把待处理的否词一行行列出来
+      ↓  你点「采纳」或「忽略」
+【后端】③ 审批接口：只改变更单的状态（已批准 / 已忽略），不碰亚马逊
+      ↓
+【后端·每 30 秒】④ 执行器：取出已批准的单子 → 执行前回读 → 调亚马逊接口 → 执行后回读 → 已生效 / 失败；每一次写调用记进「执行日志表」
+      ↓
+【前端】⑤ 已处理台账 / 否词库 / 广告管理的「操作日志」：看结果；点「回滚」→ 回到 ③ 改状态 → ④ 执行器撤下 → 已回滚
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>后端要做的五样东西</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>后端</p></th><th class="tiptap-table-header"><p>放在哪</p></th><th class="tiptap-table-header"><p>什么时候跑</p></th><th class="tiptap-table-header"><p>读什么</p></th><th class="tiptap-table-header"><p>写什么</p></th><th class="tiptap-table-header"><p>第几段做</p></th></tr><tr><td class="tiptap-table-cell"><p>四张表</p></td><td class="tiptap-table-cell"><p>店机的自建数据库</p></td><td class="tiptap-table-cell"><p>—</p></td><td class="tiptap-table-cell"><p>—</p></td><td class="tiptap-table-cell"><p>变更单、执行日志、否词库、产品理解</p></td><td class="tiptap-table-cell"><p>2</p></td></tr><tr><td class="tiptap-table-cell"><p>产品理解</p></td><td class="tiptap-table-cell"><p>每日任务（ads-worker）里</p></td><td class="tiptap-table-cell"><p>每天，30 天内不重做</p></td><td class="tiptap-table-cell"><p>Listing 原文（SP-API 或 Sorftime）</p></td><td class="tiptap-table-cell"><p>产品理解表</p></td><td class="tiptap-table-cell"><p>3</p></td></tr><tr><td class="tiptap-table-cell"><p>否词生成器</p></td><td class="tiptap-table-cell"><p>每日任务里，广告报表入库之后</p></td><td class="tiptap-table-cell"><p>每天一次</p></td><td class="tiptap-table-cell"><p>搜索词日表、推广商品日表、当前设置、知识库、阈值、产品理解</p></td><td class="tiptap-table-cell"><p>变更单表</p></td><td class="tiptap-table-cell"><p>4、5</p></td></tr><tr><td class="tiptap-table-cell"><p>列表接口 + 审批接口</p></td><td class="tiptap-table-cell"><p>后端网站服务</p></td><td class="tiptap-table-cell"><p>你打开页面、点按钮时</p></td><td class="tiptap-table-cell"><p>变更单表、否词库、当前设置（线上已有的否定）</p></td><td class="tiptap-table-cell"><p>变更单表（状态）、否词库</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>执行器</p></td><td class="tiptap-table-cell"><p>工人进程（ads-worker）里</p></td><td class="tiptap-table-cell"><p>每 30 秒看一次队列</p></td><td class="tiptap-table-cell"><p>变更单表（已批准、回滚中）、亚马逊线上的否定</p></td><td class="tiptap-table-cell"><p>亚马逊后台、变更单表、执行日志表、否词库</p></td><td class="tiptap-table-cell"><p>7</p></td></tr></table></div><h3>前端要做的五个地方</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>前端</p></th><th class="tiptap-table-header"><p>在哪</p></th><th class="tiptap-table-header"><p>干什么</p></th><th class="tiptap-table-header"><p>第几段做</p></th></tr><tr><td class="tiptap-table-cell"><p>AI 提案工作台</p></td><td class="tiptap-table-cell"><p>菜单「广告」下新增一页</p></td><td class="tiptap-table-cell"><p>总入口：按类型汇总待处理、分流；已处理（台账）；已忽略·已过期</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>否词管理</p></td><td class="tiptap-table-cell"><p>菜单「广告」下新增一页</p></td><td class="tiptap-table-cell"><p>数据列表，三个页签：建议否（审批）/ 已否 / 已忽略·已过期</p></td><td class="tiptap-table-cell"><p>6</p></td></tr><tr><td class="tiptap-table-cell"><p>产品理解区</p></td><td class="tiptap-table-cell"><p>AI 广告知识库页顶部</p></td><td class="tiptap-table-cell"><p>看 AI 自动提炼的产品理解，写人工补充说明</p></td><td class="tiptap-table-cell"><p>3</p></td></tr><tr><td class="tiptap-table-cell"><p>执行器开关</p></td><td class="tiptap-table-cell"><p>阈值设置页「否词」分组</p></td><td class="tiptap-table-cell"><p>按店铺、按站点开闸</p></td><td class="tiptap-table-cell"><p>7</p></td></tr><tr><td class="tiptap-table-cell"><p>操作日志页签</p></td><td class="tiptap-table-cell"><p>广告管理 › 活动详情</p></td><td class="tiptap-table-cell"><p>这个活动被执行器改过什么、谁批的</p></td><td class="tiptap-table-cell"><p>8</p></td></tr></table></div><h3>四条分工原则</h3><p>这四条决定了代码怎么拆，第三部分每一段都按它来：</p><ol><li><p><strong>判断全在后端，前端不算任何东西</strong>。页面只显示后端算好的结果：哪些词该否、紧急程度、相关性、理由。规则改了只改后端一处，页面不用动。</p></li><li><p><strong>前端只改状态，不碰亚马逊</strong>。你点采纳，只是把单子的状态改成"已批准"。真正调亚马逊接口的，全系统只有执行器一个。这样页面上点得再快、点重了，都不会直接打到亚马逊；执行器有节奏、有上限、有回读，所有写操作都从它这一个口子出去。</p></li><li><p><strong>页面和执行器通过变更单表"对话"，不直接调用</strong>。页面写状态，执行器读状态、写结果，页面再读结果。这也是 01 节说的"以后要放手只改一处"的原因：自动执行，无非是让程序代替人去改那个状态。</p></li><li><p><strong>所有写亚马逊的请求，都从这个店铺自己的店机发出</strong>。跟第 21 期拉数据的铁律是同一条。</p></li></ol><h2>06 · 变更单：所有建议统一成一种格式</h2><p>否词的候选算出来了，接下来要存。这里是本篇最重要的设计：<strong>不管是否词、改竞价、改预算还是新建活动，所有建议都存成同一种格式的"变更单"</strong>。</p><p>为什么要统一？因为后面四期会不断加新的动作类型。如果每类动作各存各的、各有各的审批页、各写各的执行代码，到第 26 期你会有五个审批页、五套执行逻辑，哪个出了问题都不好查。统一成变更单，审批页、执行器、台账都只有一套，加新动作只是多一种单子。</p><h3>一张变更单记什么</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>记什么</p></th><th class="tiptap-table-header"><p>说明</p></th><th class="tiptap-table-header"><p>否词的例子</p></th></tr><tr><td class="tiptap-table-cell"><p>类型</p></td><td class="tiptap-table-cell"><p>这是哪一类建议</p></td><td class="tiptap-table-cell"><p>否词</p></td></tr><tr><td class="tiptap-table-cell"><p>产品</p></td><td class="tiptap-table-cell"><p>哪个 ASIN 名下的</p></td><td class="tiptap-table-cell"><p>B0XXXXXXXX</p></td></tr><tr><td class="tiptap-table-cell"><p>动作</p></td><td class="tiptap-table-cell"><p>具体要做什么</p></td><td class="tiptap-table-cell"><p>广告组级否定精准 / 活动级否定词组</p></td></tr><tr><td class="tiptap-table-cell"><p>执行对象</p></td><td class="tiptap-table-cell"><p>要改哪些活动、广告组（带编号和名字）</p></td><td class="tiptap-table-cell"><p>2 个"活动 × 广告组"</p></td></tr><tr><td class="tiptap-table-cell"><p>当前值</p></td><td class="tiptap-table-cell"><p>改之前线上是什么</p></td><td class="tiptap-table-cell"><p>否词没有当前值（新挂的）；改竞价的话就是"现在 0.85"</p></td></tr><tr><td class="tiptap-table-cell"><p>提议值</p></td><td class="tiptap-table-cell"><p>改之后应该是什么</p></td><td class="tiptap-table-cell"><p>词 camping chair，否定精准</p></td></tr><tr><td class="tiptap-table-cell"><p>证据</p></td><td class="tiptap-table-cell"><p>凭什么这么建议</p></td><td class="tiptap-table-cell"><p>26 次点击、0 单、花费 21 美金、紧急程度、出现在哪几个活动</p></td></tr><tr><td class="tiptap-table-cell"><p>AI 理由</p></td><td class="tiptap-table-cell"><p>一句话</p></td><td class="tiptap-table-cell"><p>"露营椅与露营灯无关，人群不买灯"</p></td></tr><tr><td class="tiptap-table-cell"><p>相关性</p></td><td class="tiptap-table-cell"><p>无关 / 边缘 / 关联流量，以及是规则判的还是 AI 判的</p></td><td class="tiptap-table-cell"><p>无关（AI）</p></td></tr><tr><td class="tiptap-table-cell"><p>状态</p></td><td class="tiptap-table-cell"><p>走到哪一步了</p></td><td class="tiptap-table-cell"><p>待处理</p></td></tr><tr><td class="tiptap-table-cell"><p>保鲜截止</p></td><td class="tiptap-table-cell"><p>证据什么时候过时</p></td><td class="tiptap-table-cell"><p>7 天后</p></td></tr><tr><td class="tiptap-table-cell"><p>处理人、处理时间</p></td><td class="tiptap-table-cell"><p>谁批的、什么时候批的</p></td><td class="tiptap-table-cell"><p><br class="ProseMirror-trailingBreak"></p></td></tr><tr><td class="tiptap-table-cell"><p>执行记录</p></td><td class="tiptap-table-cell"><p>执行结果、回读结果、错误、重试次数、回滚记录、运营改动前的原值</p></td><td class="tiptap-table-cell"><p><br class="ProseMirror-trailingBreak"></p></td></tr></table></div><h3>状态怎么走</h3><p>一张单子从出生到结束，只能按下面的箭头走：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">待处理 ──采纳──→ 已批准（排队执行）──→ 已执行（回读中）──→ 已生效
+   │              │                              └──→ 失败 ──重试──→ 已批准
+   │              └──撤回──→ 待处理
+   ├──忽略──→ 已忽略 ──恢复──→ 待处理
+   └──7 天没人处理──→ 已过期
+
+已生效 / 失败 ──回滚──→ 回滚中 ──→ 已回滚
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>还有一条支路：<strong>执行器没开的时候</strong>，采纳不会进"已批准"，而是进"<strong>已采纳·手动</strong>"——意思是"我同意这个建议，但要自己去后台挂"。这张单子进否词库，但程序不会碰后台。</p><h3>每天重算，单子会自己"续命"和"自愈"</h3><p>否词候选每天重算一次（在广告报表全部入库之后跑）。重算的时候：</p><ul><li><p><strong>还成立的</strong>：刷新证据，保鲜期再续 7 天。已经过期的单子，如果规则又成立了，复活成"待处理"，证据是新的。</p></li><li><p><strong>不成立了的</strong>（比如这个词后来出单了，或者你改了阈值）：待处理和已过期的单子自动删掉。这叫"自愈"——问题自己好了，单子也就不该留着了。</p></li><li><p><strong>已经处理过的</strong>（批了、忽略了、执行了），重算<strong>永远不动它</strong>。你忽略过的词，第二天不会又冒出来让你再忽略一次。</p></li></ul><p>这几条决定了提案工作台上的东西永远是"今天还成立的问题"，不会越积越多。</p><hr><h2>07 · 前端：AI 提案工作台 + 否词管理</h2><p>前端是两个页面，分工不一样：</p><ul><li><p><strong>AI 提案工作台</strong>是总入口：所有类型的提案在这里汇总、分流，所有处理过的单子在这里记台账（09 节）。</p></li><li><p><strong>否词管理</strong>是干活的地方：否词一次几十上百条，适合在一张数据列表里筛选、排序、勾选、批量处理。</p></li></ul><p>为什么否词不用卡片？卡片适合"一张单子要看很多信息、改很多参数"的动作，比如下一期的活动操作卡（竞价、广告位、预算放在一起看）。否词不一样：每一条要看的就是那几个数——点了几次、出了几单、花了多少、为什么建议否——一行就放得下。几十条否词做成卡片，要翻好几屏；做成列表，一屏能扫完，按花费一排序，先处理烧钱最多的。</p><h3>AI 提案工作台：总入口</h3><ul><li><p>顶部三个页签：<strong>待处理 / 已处理（台账）/ 已忽略·已过期</strong>，每个页签带数量。</p></li><li><p>「待处理」按类型分区。这一期只有一个区「否词」：显示待处理多少条、其中紧急多少条，下面列出花费最高的 5 条（词、产品、花费、点击），区块右上角一个按钮「去否词管理批量处理 →」。第 24 期加活动操作卡、第 26 期加转正，就是在这里多一个区。</p></li><li><p>右上角显示执行器的状态：「执行器：开」或「执行器：关（采纳后需要自己去后台挂）」。</p></li></ul><h3>否词管理：一张数据列表，三个页签</h3><p><strong>页签一「建议否」</strong>：程序算出来、等你审批的否词（状态是待处理的变更单）。</p><p>顶部一排筛选：产品（能按标题、ASIN、父 ASIN 搜）、类型（具体词 / 词组 / 同词去重）、紧急程度、相关性（无关 / 边缘 / 关联流量 / 放行名单）。默认按花费从高到低排，每一列表头都能点击排序。</p><p>每个词一行，列从左到右：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>列</p></th><th class="tiptap-table-header"><p>内容</p></th></tr><tr><td class="tiptap-table-cell"><p>勾选框</p></td><td class="tiptap-table-cell"><p>批量操作用</p></td></tr><tr><td class="tiptap-table-cell"><p>搜索词</p></td><td class="tiptap-table-cell"><p>词本身；词组的话鼠标放上去显示成员词样例（最多 8 个），让你看清楚这个词组会挡掉哪些词</p></td></tr><tr><td class="tiptap-table-cell"><p>类型</p></td><td class="tiptap-table-cell"><p>具体词 / 词组 / 🔁 同词去重</p></td></tr><tr><td class="tiptap-table-cell"><p>否定方式</p></td><td class="tiptap-table-cell"><p>否定精准（广告组级）/ 否定词组（活动级）</p></td></tr><tr><td class="tiptap-table-cell"><p>挂在哪</p></td><td class="tiptap-table-cell"><p>只有一个对象时直接写「活动 › 广告组」；多个时写「3 个广告组」，点开看明细。<strong>活动名可以点</strong>，跳到第 21 期的活动详情，返回回到原位</p></td></tr><tr><td class="tiptap-table-cell"><p>产品</p></td><td class="tiptap-table-cell"><p>缩略图 + ASIN</p></td></tr><tr><td class="tiptap-table-cell"><p>点击 / 订单 / 转化率 / 花费</p></td><td class="tiptap-table-cell"><p>近 30 天跨活动合计</p></td></tr><tr><td class="tiptap-table-cell"><p>紧急程度</p></td><td class="tiptap-table-cell"><p>👁 观察 / ⚠️ 警示 / 🔴 紧急，紧急的整行浅红底</p></td></tr><tr><td class="tiptap-table-cell"><p>相关性</p></td><td class="tiptap-table-cell"><p>🔗 关联流量·慎否（绿）/ 边缘（黄）/ 无关；命中放行名单的加一个醒目的橙色「放行名单」；产品理解缺失的加「⚠️ 未建档」</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>建议否的原因</strong></p></td><td class="tiptap-table-cell"><p>放在最后一列，最宽：AI 判的就是 AI 那一句理由，规则判的就是规则的固定句式（同词去重写清在哪个活动出了几单）。没有理由的显示"零转化：N 次点击 / 花费 $X"</p></td></tr><tr><td class="tiptap-table-cell"><p>操作</p></td><td class="tiptap-table-cell"><p>采纳 / 忽略 / 展开</p></td></tr></table></div><p>点「展开」，这一行下面展开两样可以改的东西：</p><ul><li><p><strong>生效范围</strong>：列出要挂的每一个"活动 × 广告组"，默认全部勾上。你觉得某个活动不该挂，去掉勾就行。</p></li><li><p><strong>否定方式</strong>：否定精准（广告组级）↔ 否定词组（活动级）可以切换。比如 AI 建议在某个广告组挂否定精准，你觉得整个活动都该挡掉，就切成活动级否定词组。</p></li></ul><p>勾选多行之后，底部浮出一条批量操作栏：已选 N 条 / 批量采纳 / 批量忽略 / 取消选择。</p><p><strong>页签二「已否」</strong>：线上已经挂着的否定，回答"哪些已经否了"。</p><p>数据有两个来源，合在一张表里：</p><ol><li><p>通过 AI 提案挂上去的（否词库表）；</p></li><li><p>第 21 期广告管理同步进来的"当前设置"里的全部否定——包括运营以前在后台手动挂的。</p></li></ol><p>列：否词、匹配方式、挂在哪（活动 › 广告组）、产品、<strong>来源</strong>（AI 提案 / 后台手动）、当时的原因（AI 提案的才有）、谁批的、什么时候、执行状态（排队 / 已生效 / 已采纳·手动 / 失败）、操作。来源是 AI 提案的，操作列有「回滚」，点了走 09 节的回滚流程；后台手动挂的只显示，不在这里改。</p><p>有了这一页，你想知道"这个词是不是已经否过了""这个产品一共否了哪些词""哪些是 AI 建议否的"，筛一下就知道。</p><p><strong>页签三「已忽略·已过期」</strong>：被你忽略的、7 天没处理过期的，每行一个「恢复」按钮。跑上一两周回头翻这一页，你会看到程序反复提、你反复忽略的是哪一类词——那就是该改阈值或者该加放行名单的地方。</p><h3>人改过的，要留底</h3><p>你在展开里去掉了一个勾、切了否定方式，采纳的时候程序会把单子改成你的版本再执行，<strong>同时把 AI 原来的版本存进执行记录</strong>：谁改的、什么时候改的、改了哪几项、原来是什么。</p><p>这个底以后有两个用处：一是出了问题能分清是 AI 提错了还是人改错了；二是攒多了，你能看出 AI 在哪类词上总被人改，那就是规则该调的地方。</p><hr><h2>08 · 后端：执行器的六条铁律</h2><p>人点了采纳，单子进入"已批准"。执行器是后端工人进程里的一个循环，每 30 秒看一次变更单表，取几张"已批准"和"回滚中"的出来处理。</p><p>执行器是整个系列里最要小心的一段代码，我给它定了六条铁律，每一条都是有原因的：</p><p><strong>① 永远不归档正向对象</strong></p><p>活动、广告组、投放词、商品广告，执行器一律不许归档（ARCHIVED）。要停用，只能暂停（PAUSED）。</p><p>原因：亚马逊里归档是<strong>不可逆</strong>的，归档了就再也启用不了，活动的历史数据和积累的权重都跟着没了。暂停随时能恢复。</p><p>唯一允许归档的两种情况：撤销否词（官方的"删除否词"本来就是归档），以及回滚执行器自己新建的东西。</p><p><strong>② 执行前先回读</strong></p><p>动手之前，先去亚马逊查一次线上现在是什么样，跟单子上记的对一下：</p><ul><li><p>改数值的（竞价、预算，第 24 期用）：线上当前值跟单子上记的"当前值"对不上，说明这几天有人在后台改过了，<strong>这张单子自动作废</strong>，不盲写。不然你会用一个基于旧数据的建议，覆盖掉同事刚做的调整。</p></li><li><p>新挂否词：先查这个广告组里是不是已经有同一个词、同一种匹配方式的否定了。有了就跳过，记"已存在"——可能是运营之前手动挂过。</p></li></ul><p><strong>③ 执行后再回读</strong></p><p>接口返回"成功"不算数，执行完再查一次线上，<strong>确认真的改成了</strong>，才标"已生效"。查不到就标"失败"，写清楚缺了哪几个。</p><p>为什么不信接口返回？因为批量接口经常是"部分成功"：一次挂 5 个否词，3 个成功 2 个失败，返回码照样是成功。只看返回码，你会以为 5 个都挂上了。</p><p><strong>④ 能回滚</strong></p><p>每一张执行过的单子，都能一键撤回：否词就把挂上去的否定撤掉；改数值的就把单子上记的"当前值"写回去；新建的东西就归档掉。回滚完同样要回读确认。</p><p><strong>⑤ 开关和上限</strong></p><ul><li><p><strong>开关按店铺、按站点开</strong>，默认关。第一次开闸，只开一个店铺的一个站点，跑顺了再开下一个。</p></li><li><p><strong>只执行开闸之后由人点的单子</strong>。开闸之前批过的、历史上"已采纳·手动"的，开闸后一律不补执行。不然你打开开关的那一刻，执行器会把几个月前批过的一堆旧单子全部执行一遍。"由人点的"这一条，就是 01 节说的磨合期放行条件；以后某一类动作磨合好了、要自动执行，就在这里加一种放行来源，其他都不用动。</p></li><li><p><strong>单日写操作上限</strong>：一个站点一天最多 200 次写调用，到了就停。</p></li></ul><p><strong>⑥ 幂等，每一次写都留痕</strong></p><ul><li><p>失败了点"重试"，只补没成功的那几个，已经挂上的不重复挂（靠第②条的"已存在就跳过"）。</p></li><li><p>每一次调亚马逊写接口，请求原文、返回原文、成功还是失败、错误信息，全部记进执行日志。出了任何问题，翻执行日志就能看到程序当时到底发了什么、亚马逊回了什么。</p></li></ul><h3>节奏</h3><ul><li><p>每 30 秒取最多 4 张单子，一张一张串行执行。</p></li><li><p>相邻两次接口调用至少间隔 0.4 秒。</p></li><li><p>遇到限流（429），等 3 秒、6 秒、9 秒各重试一次，三次都不行就标失败，等人点重试。</p></li></ul><hr><h2>09 · 回滚与已处理台账</h2><p>AI 提案工作台的"已处理"页签，就是台账。每一张处理过的单子一行，带状态、执行结果和操作按钮：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>状态</p></th><th class="tiptap-table-header"><p>显示</p></th><th class="tiptap-table-header"><p>能做什么</p></th></tr><tr><td class="tiptap-table-cell"><p>已批准，排队中</p></td><td class="tiptap-table-cell"><p>⏳ 已批准·排队执行</p></td><td class="tiptap-table-cell"><p><strong>撤回</strong>：回到待处理，还没执行，不动线上</p></td></tr><tr><td class="tiptap-table-cell"><p>已采纳·手动</p></td><td class="tiptap-table-cell"><p>✓ 已采纳·手动</p></td><td class="tiptap-table-cell"><p><strong>撤销</strong>：回到待处理，从否词库移除（如果你已经自己去后台挂了，需要自己去删）</p></td></tr><tr><td class="tiptap-table-cell"><p>已执行，回读中</p></td><td class="tiptap-table-cell"><p>⏳ 已执行·回读验证中</p></td><td class="tiptap-table-cell"><p><strong>回滚</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>已生效</p></td><td class="tiptap-table-cell"><p>✓ 已生效（回读确认）</p></td><td class="tiptap-table-cell"><p><strong>回滚</strong>：执行器撤下已挂的否定，回读确认</p></td></tr><tr><td class="tiptap-table-cell"><p>失败</p></td><td class="tiptap-table-cell"><p>✗ 失败 + 错误原因</p></td><td class="tiptap-table-cell"><p><strong>重试</strong>（只补没成功的）/ <strong>回滚</strong>（把已挂上的部分撤掉）</p></td></tr><tr><td class="tiptap-table-cell"><p>回滚中</p></td><td class="tiptap-table-cell"><p>↩ 回滚中</p></td><td class="tiptap-table-cell"><p>—</p></td></tr><tr><td class="tiptap-table-cell"><p>已回滚</p></td><td class="tiptap-table-cell"><p>↩ 已回滚（线上已撤）</p></td><td class="tiptap-table-cell"><p>—</p></td></tr></table></div><p>每一行还显示执行详情："执行对象 2 个（新建 1 / 已存在跳过 1）· 回读验证 2/2"。</p><p>否词那一边，否词管理的「已否」页签就是这个店铺的否词总账（07 节）：AI 提案挂的和后台手动挂的都在里面。回滚了的词，会自动从否词库移除，「已否」里也就没有了。</p><hr><h1>第三部分 · 动手</h1><h2>10 · 动手：启动提示词 + 八段指令</h2><p>下面八段按顺序发给你的 AI，<strong>一段跑完、验收通过，再发下一段</strong>。八段是前后端交替推进的，每段标题后面标了它做的是后端还是前端，对照 05 节的全景图，你随时知道自己做到了哪一站：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>段</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>后端 / 前端</p></th><th class="tiptap-table-header"><p>对应全景图</p></th></tr><tr><td class="tiptap-table-cell"><p>1</p></td><td class="tiptap-table-cell"><p>否词接口速查 + 只读实测</p></td><td class="tiptap-table-cell"><p>后端（只读）</p></td><td class="tiptap-table-cell"><p>④ 的准备</p></td></tr><tr><td class="tiptap-table-cell"><p>2</p></td><td class="tiptap-table-cell"><p>建表</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>全部的地基</p></td></tr><tr><td class="tiptap-table-cell"><p>3</p></td><td class="tiptap-table-cell"><p>产品理解</p></td><td class="tiptap-table-cell"><p>后端 + 前端</p></td><td class="tiptap-table-cell"><p>① 的输入</p></td></tr><tr><td class="tiptap-table-cell"><p>4</p></td><td class="tiptap-table-cell"><p>否词候选规则（干跑）</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>①</p></td></tr><tr><td class="tiptap-table-cell"><p>5</p></td><td class="tiptap-table-cell"><p>相关性判断 + 每日生成</p></td><td class="tiptap-table-cell"><p>后端</p></td><td class="tiptap-table-cell"><p>①</p></td></tr><tr><td class="tiptap-table-cell"><p>6</p></td><td class="tiptap-table-cell"><p>AI 提案工作台 + 否词管理 + 审批接口</p></td><td class="tiptap-table-cell"><p>前端 + 后端</p></td><td class="tiptap-table-cell"><p>② ③ ⑤</p></td></tr><tr><td class="tiptap-table-cell"><p>7</p></td><td class="tiptap-table-cell"><p>执行器 + 开闸</p></td><td class="tiptap-table-cell"><p>后端 + 前端开关</p></td><td class="tiptap-table-cell"><p>④</p></td></tr><tr><td class="tiptap-table-cell"><p>8</p></td><td class="tiptap-table-cell"><p>操作日志 + 存记忆</p></td><td class="tiptap-table-cell"><p>前端</p></td><td class="tiptap-table-cell"><p>⑤</p></td></tr></table></div><p>写在前面：你的 AI 不知道这篇文章讲了什么，也不知道我的工作台长什么样。所以每一段指令都把"查什么、用哪个接口、拿哪些字段、怎么算、存到哪"写全了。<strong>不要嫌长删减</strong>，删掉的那部分，AI 就会自己猜。</p><p>这一期是<strong>第一次写亚马逊后台</strong>。第 1 ~ 6 段都不碰写操作，第 7 段才写执行器，而且执行器的开关默认是关的。请严格按顺序来。</p><p>这篇会新增一份固定名字的文件：<code>记忆-AI提案工作台.md</code>（第 8 段收尾时写全）。接口速查不新建，继续往你已有的广告接口速查里加「否定关键词（写）」一节。</p><h3>启动提示词（第一个发，只发一次）</h3><p>🔴 <strong>发之前先改一处</strong>：提示词开头那份文件清单，【】里是我这边的文件名，<strong>换成你自己实际的记忆文件名</strong>。前面几期你的 AI 存记忆时，名字不一定跟我一模一样，有的人还把几份合成了一份。名字对不上没关系，按每一行后面写的"管什么"，找到你自己对应的那份填进去；确实没有的那一行，写"没有"。后面八段里说到「项目总记忆」「接口速查」「广告管理的记忆」这些，指的就是你在这里填的那份。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【AI 提案工作台 + 否词执行器】启动说明。先读完，不要动手。
+
+先在我的本地项目目录里找到并读完下面这几份记忆文件（【】里是我实际的文件名）：
+  1. 项目总记忆【亚马逊工作台-项目记忆.md】：店铺、站点、服务器、整体进度
+  2. 接口速查【Ads-API-接口速查.md】：广告接口的地址、参数、字段
+  3. 搜索词看板的记忆【记忆-搜索词分析看板.md】：搜索词日表、订单口径
+  4. 广告管理的记忆【记忆-广告管理.md】：当前设置表、推广商品日表、活动详情页和跳转函数
+  5. AI 广告知识库的记忆【记忆-AI广告知识库.md】：核心词、放行名单、阈值定义文件
+  6. Listing 增长诊断的记忆【】：取 Listing 原文用的工具和接口（第 3 段要用）
+  7. 后端说明【后端 README.md】：后端和前端加新功能的规矩
+后面各段说到「项目总记忆」「接口速查」「搜索词看板的记忆」「广告管理的记忆」「AI 广告知识库的记忆」，就是指上面对应的那份文件。
+哪份文件找不到，先找内容类似的文件告诉我名字和位置，由我决定，不许新建空文件顶替。
+
+读完用 7 句话复述：我有哪些店铺和站点、分别在哪台服务器上（店机）；搜索词日表、推广商品日表（广告组↔ASIN 对照）、当前设置表（尤其是否定那几类）各叫什么名字；AI 广告知识库里核心词、手动核心词、关联词放行名单存在哪；阈值定义文件在哪；大模型接口的密钥变量名是什么；后端和前端加新功能的规矩是什么。
+哪份文件找不到，先找内容类似的文件告诉我名字和位置，由我决定，不许新建空文件顶替。
+
+一、这次要做什么
+做一个「AI 提案工作台」：程序每天算出否词建议，存成「变更单」，在页面上等我审批；我点了采纳，「执行器」通过亚马逊广告接口把否词挂到后台，挂完回读确认；挂错了能一键回滚。这是这个工作台第一次写亚马逊后台。
+前后端分工（每一段都按这个来）：
+  - 后端：每天生成变更单的程序（放在每日任务里）、列表和审批接口、执行器（放在工人进程里，每 30 秒看一次队列）。所有判断都在后端算。
+  - 前端：AI 提案工作台（总入口 + 台账）、否词管理（数据列表：建议否 / 已否 / 已忽略，否词不做成卡片）、执行器开关、广告管理活动详情的操作日志页签。前端只显示后端算好的结果、只改单子的状态，绝不直接调亚马逊接口。
+  - 页面和执行器不直接调用，通过变更单表的状态传话：页面把状态改成「已批准」，执行器读到再去执行。
+  - 现在是磨合期，只有我点了采纳的单子才执行。以后某类动作磨合好了要改成自动执行，只加一种放行方式，其他代码不动——设计的时候要给这一点留余地。
+
+二、你需要知道的背景（后面每段都会用到）
+1. 变更单：AI 的每一条建议存成一行，格式统一。这一期只有「否词」一种类型，但表和页面要按「以后还会加竞价、预算、广告位、新建活动」来设计，类型用一个字段区分。
+2. 否定精准（NEGATIVE_EXACT）：挂在广告组上，只挡这一个词。否定词组（NEGATIVE_PHRASE）：挂在活动上，挡掉这个活动里所有包含这个词组的搜索。
+3. 三种否词候选：具体词（广告组级否定精准）、词组（活动级否定词组）、同词去重（只在不出单的那个活动里否定精准）。规则在第 4 段，全部写死在代码里，不交给 AI 自由发挥。
+4. 三道保护：持续出单的词不否、核心词不否、知识库里关闭了否词的产品不否。另外，放行名单里的词不剔除，照样出单，但必须醒目标出「放行名单·关联流量，慎否」。
+5. 产品理解（Listing 自动建档）：从 Listing 原文让大模型提炼 定位 / 人群场景 / 兼容清单 / 判断规则 四句话，给 AI 判断「这个词跟产品有没有关系」用。
+6. 相关性三个标签：无关 / 边缘 / 关联流量。只是标签，不删候选，由我决定。
+7. 状态：待处理 → 已批准 → 已执行 → 已生效 / 失败；失败可重试；已生效和失败可回滚 → 回滚中 → 已回滚；待处理可忽略、可过期；执行器关着时采纳 = 已采纳·手动（不动后台）。
+8. 执行器六条铁律：①永不归档活动/广告组/投放词/商品广告，唯一允许归档的是撤销否词和回滚执行器自己建的东西；②执行前回读，否词已存在就跳过；③执行后回读，确认真的挂上才算生效；④能回滚，回滚也要回读；⑤按店铺按站点开关，默认关，只执行开闸后由人点的单子，单日写调用有上限；⑥失败重试只补没成功的，每一次写调用都记执行日志。
+9. 窗口：统计窗口一律按站点当地时间，截到昨天，不含今天。服务器时区如果不是站点时区，不许用数据库的「当前日期」直接算，要用项目里已有的「站点当地昨天」那个函数（去 广告管理的记忆 或 搜索词看板的记忆 里找它的名字；找不到就停下问我）。
+
+三、全图：共 8 段，我会一段一段发给你
+  第 1 段 否词接口速查 + 只读实测     留底：速查「否定关键词（写）」一节 + 一次只读调用记录       状态→「速查就绪」
+  第 2 段 建表                         留底：变更单表、执行日志表、否词库表、产品理解表        状态→「表就绪」
+  第 3 段 产品理解                     留底：每个 ASIN 的自动建档 + 人工补充说明                状态→「产品理解就绪」
+  第 4 段 否词候选规则（干跑）         留底：三种候选 + 三道保护的计算，只出清单不入库         状态→「规则就绪」
+  第 5 段 相关性判断 + 每日生成         留底：规则 + AI 判相关性；每天自动生成变更单              状态→「每日生成在跑」
+  第 6 段 AI 提案工作台 + 否词管理     留底：总入口、台账、否词数据列表（建议否 / 已否 / 已忽略）、批量审批   状态→「可审批」
+  第 7 段 执行器                       留底：执行、回读、回滚、重试；开关默认关；一次真实测试    状态→「执行器已开闸（单站点）」
+  第 8 段 操作日志 + 存记忆             留底：广告管理的操作日志页签；记忆-AI提案工作台.md          状态→「AI 提案工作台（否词）已完成」
+
+四、铁律（每一段都适用，违反任何一条先停下告诉我）
+  1. 🔴 发给亚马逊的请求，只能由这个店铺自己的店机发出。调试也在服务器上做。
+  2. 🔴 第 1 ~ 6 段不许调用任何「创建、修改、删除」类的亚马逊接口。第 7 段只有在我说「开闸」之后，执行器才可以写。
+  3. 写任何外部接口的代码之前，先翻接口速查；速查没有的先去官方文档查清、补进速查再写，不许凭印象写。
+  4. 任何密钥不写进代码、不进前端、不进日志、不进记忆文件，只放服务器的 .env。
+  5. 所有数字和判断由程序按规则算出来；AI 只负责判相关性、写一句理由，不许让 AI 去算或转述数字。
+  6. 🔴 活动编号、广告组编号、关键词编号这些亚马逊的长数字编号，超过 JavaScript 能精确表示的范围，一律当文本存、当文本传，不许转成数字。转错了，执行器就会去改一个不存在的（甚至别的）对象。
+  7. 每张业务表带 租户编号、店铺授权编号、站点 三列，每条查询带这三个条件；租户和可见店铺由后端自己查，不信前端传来的。
+  8. 每段只推进一站。收到某一段先核对「前提」，对不上就停下。同一个问题试 2 次不行就停下问我。
+
+五、记忆与进度
+  在 项目总记忆 里新开一节「AI 提案工作台」，每段验收后主动更新并提醒我看。
+  进度记录沿用四行格式：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：按要求复述现状，复述背景第 1~9 条你的理解，复述 8 段路线图，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：否词接口速查 + 只读实测（后端·只读）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 8 段：否词接口速查 + 只读实测。
+前提：启动说明已复述并经我确认。
+这一段只读文档、写速查、实际调一次「查询」接口。🔴 不许调用任何创建、修改、删除接口。做到「我确认速查」就停。
+
+一、去亚马逊广告接口官方文档（Sponsored Products v3），找到下面两类对象的接口：
+  1. 广告组级否定关键词（negativeKeywords，路径 /sp/negativeKeywords）
+  2. 活动级否定关键词（campaignNegativeKeywords，路径 /sp/campaignNegativeKeywords）
+  每一类都要查清：创建、查询（list）、修改、删除 四个接口。
+
+二、在 接口速查 里新开一节「否定关键词（写）」，每个接口写清：
+  1. 地址、请求方式、请求头（尤其是 Content-Type 和 Accept 的媒体类型，v3 每类对象都不一样，例如 application/vnd.spNegativeKeyword.v3+json，以文档为准）。
+  2. 请求体：创建时要传哪些字段（活动编号 campaignId、广告组编号 adGroupId（活动级的没有）、词 keywordText、匹配方式 matchType、状态 state），每个字段的含义和可选值。
+  3. 查询：怎么按活动编号过滤（campaignIdFilter）、每页最多多少条（maxResults）、怎么翻页（nextToken）。🔴 必须翻到底，否定可能有几千条。
+  4. 🔴 返回格式：批量创建 / 修改的接口返回的是「多状态」结构（207）——一次提交多条，每条单独成功或失败，按提交时的顺序号（index）对应。写清 success 和 error 两个列表长什么样、成功的那条在哪个字段拿到新编号（keywordId）、失败的那条错误信息在哪。
+  5. 🔴 撤销一个否词：文档里是用「删除」接口，还是把 state 改成 ARCHIVED？以文档原文为准写清楚，并写明撤销之后这条否词还能不能恢复。
+  6. 常见报错（重复、超数量上限、对象不存在、权限不足）和限流规则（429 怎么处理）。
+  每一条都附上文档链接。
+
+三、在这个店铺的店机上，实际调一次「查询」接口（只读）：
+  - 选一个你在第 21 期广告管理里看到否定比较多的活动【活动名：】，分别查它的广告组级否定和活动级否定，翻到底。
+  - 告诉我：两类各多少条；挑 3 条把原始返回原样贴给我；
+  - 跟第 21 期广告管理里这个活动的「否定」页签对一下条数，对不上的列出来。
+
+验收：我看过速查，并在亚马逊广告后台打开同一个活动，核对了否定的条数。
+验收通过后：更新 项目总记忆 的「AI 提案工作台」一节和进度记录（第 1 段／…／状态=速查就绪／下一段=第 2 段 建表），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：建表（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 8 段：建表。
+前提：进度记录里第 1 段已完成，状态=速查就绪。
+这一段只建表（先给我看设计，我确认后再建）。做到「验收通过」就停。
+
+在这个店铺的店机的自建 PostgreSQL 数据库里建下面四张表。每张表都带 租户编号、店铺授权编号、站点 三列。
+
+1. 变更单表（一条建议一行；以后竞价、预算、广告位、新建活动都存这张表）：
+   编号、类型（本期只有 否词）、ASIN、范围（具体词 / 词组 / 同词去重:活动编号）、值（否词的词本身，统一小写）、
+   动作（广告组级否定精准 / 活动级否定词组）、对象层级（广告组 / 活动）、
+   执行对象（JSON 列表，每项：活动编号、活动名、广告组编号、广告组名、点击、花费；🔴编号一律存文本）、
+   当前值（JSON，否词为空）、提议值（JSON：词、匹配方式、层级）、
+   证据（JSON：点击、花费、订单、转化率、覆盖活动数、紧急程度、统计窗口、词组的成员词样例、同词去重的出单活动列表、命中的放行名单项）、
+   AI 理由（一句中文）、相关性（无关 / 边缘 / 关联流量 / 空）、相关性来源（规则 / AI）、
+   状态、保鲜截止时间、处理人、处理时间、
+   执行记录（JSON：批准人和时间、重试人和时间、回滚人和时间、每个执行对象的结果、回读结果、错误、尝试次数、运营改动前的原值）、
+   创建时间、更新时间。
+   唯一键：店铺授权编号 + 站点 + 类型 + ASIN + 范围 + 值。
+   状态只有这几个值：待处理、已采纳·手动、已批准、已执行、已生效、失败、回滚中、已回滚、已忽略、已过期（英文键名你定，写进记忆）。
+2. 执行日志表（每一次调亚马逊写接口一行）：
+   变更单编号、阶段（执行 / 回滚）、动作、对象（JSON）、请求原文（JSON）、响应原文（JSON，超过 4000 字截断）、是否成功、错误信息、时间。
+3. 否词库表（采纳过的否词总账）：
+   ASIN、词、匹配方式、层级、理由、变更单编号、采纳人、采纳时间、执行状态（排队 / 手动 / 已生效）。
+   唯一键：店铺授权编号 + 站点 + ASIN + 词 + 匹配方式。
+4. 产品理解表（一个 ASIN 一行）：
+   ASIN、Listing 原文（JSON：标题、品牌、类目、五点、属性、价格）、自动提炼（JSON：定位、人群场景、兼容清单、判断规则）、
+   人工补充定位说明（文本，人工维护）、生成时间。
+
+5. 状态流转写成一个函数或一张对照表，只允许下面这些变化，其他一律拒绝：
+   待处理→已批准（采纳，执行器开着）／待处理→已采纳·手动（采纳，执行器关着）／待处理→已忽略／已忽略→待处理（恢复）／
+   待处理→已过期（超过保鲜期）／已过期→待处理（每日重算时规则又成立）／
+   已批准→待处理（撤回）／已采纳·手动→待处理（撤销）／
+   已批准→已执行→已生效 或 失败／失败→已批准（重试）／
+   已执行、已生效、失败→回滚中→已回滚 或 失败。
+
+每个字段标注它是「程序自动写」「人工维护」还是「AI 生成」。所有建表语句写成可重复执行的升级脚本，按编号接在之前的升级脚本后面。
+
+验收：给我看表结构和状态对照表；升级脚本连续执行两次不报错；插一张测试变更单，故意把它从「待处理」直接改成「已生效」，被拒绝；删掉测试数据。
+验收通过后：更新 项目总记忆 和进度记录（…状态=表就绪／下一段=第 3 段 产品理解），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：产品理解（后端 + 前端）</h3><p>先准备好：想好 Listing 原文从哪拿——SP-API 或 Sorftime，二选一，你手上有哪个用哪个。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 8 段：产品理解（Listing 自动建档）。
+前提：进度记录里第 2 段已完成，状态=表就绪。
+这一段给每个有广告花费的 ASIN 自动生成「产品理解」，并能人工补充。做到「验收通过」就停。
+
+一、Listing 原文从哪来，我用的是【SP-API / Sorftime】（二选一）：
+  - SP-API：商品目录接口 Catalog Items（getCatalogItem，按 ASIN 查，要带站点的 marketplaceId，includedData 至少要 summaries 和 attributes）。
+    标题、品牌在 summaries 里；五点在 attributes 的 bullet_point 里；类目、其他属性也在 attributes 里。以官方文档为准，先补进接口速查再写。
+  - Sorftime：产品详情接口（ProductRequest，按 ASIN 查，带站点）。标题、品牌、类目、五点、属性、价格都在返回里；注意价格的单位（可能是分），以文档和实测为准。
+  - 如果我做 Listing 增长诊断时已经接过其中一个，直接复用那套调用代码（去 项目总记忆 和 Listing 增长诊断的记忆 里找），不要重复接。
+  要拿的字段：标题、品牌、类目、五点（最多 5 条，去掉 HTML 标签）、属性（最多 10 条，格式「名称:值」）、价格。
+  逐个写清它们在接口返回里的原始字段名，补进对应的接口速查。
+  🔴 请求从服务器发，不在我本地电脑发；密钥只放服务器 .env。
+
+二、提炼：调用我已经接好的大模型接口（密钥变量名你在启动时已经复述过），提示词用这段（照抄，【】里换成真实内容）：
+  你是亚马逊广告操盘手。根据产品 Listing 信息提炼「产品定位档案」，用于广告搜索词的否词/关联性判断。
+  Listing：标题=【】；品牌=【】；类目=【】；五点=【用 / 隔开】；属性=【用；隔开】
+  只返回 JSON（不要其他文字）：
+  {"positioning":"一句话说清产品是什么（含规格/容量等关键参数）","audience":"适配人群/使用场景（≤40字）","compat":"兼容或适配的品牌/系列/品类清单，逗号分隔尽量具体（没有则写 无）","negRule":"一句话：什么样的搜索流量算关联流量不该否、什么样算无关流量该否"}
+
+三、缓存规则：
+  1. 一个 ASIN 生成一次，30 天内直接用，不重新生成。
+  2. 🔴 大模型调用本身失败（超时、密钥失效、网络错误，拿到空返回）：本次不写库，下次再试；有过期的旧结果就先用旧的。
+  3. 大模型返回了内容但解析不出 JSON：只存 Listing 原文，自动提炼留空，照样写库（免得每天重复花钱），日志里记一笔。
+  4. 每次调大模型记一行日志：耗时、输入和输出的 token 数。密钥失效（401 / 403）时立刻停止本轮所有调用，10 分钟内不再调，日志里写清楚「请检查 .env 的大模型密钥」。
+
+四、人工补充定位说明：在产品理解表里有一列，页面先在 AI 广告知识库页的顶部（产品名下面）加一个可折叠的「产品理解」区：
+  显示自动提炼的四句话（只读）+ 生成时间 + 一个「重新生成」按钮；下面一个文本框「人工补充定位说明」，我写了就保存。
+  旁边固定一行小字：「人工补充说明优先级最高，与自动提炼冲突时以人工为准。」
+
+五、生成范围：近 30 天有广告花费的 ASIN，按花费从高到低。先手动触发一次，后面第 5 段接进每日任务。
+
+验收：我挑 3 个 ASIN，看自动提炼的四句话靠不靠谱，尤其是兼容清单；我给其中一个写一段人工补充说明并保存；再手动触发一次，确认 30 天内不重复调用大模型（日志里没有新的调用）。
+验收通过后：更新 项目总记忆 和进度记录（…状态=产品理解就绪／下一段=第 4 段 否词候选规则），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：否词候选规则·干跑（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 8 段：否词候选规则（干跑）。
+前提：进度记录里第 3 段已完成，状态=产品理解就绪。
+这一段写否词候选的计算，只出清单给我看，不写变更单表、不调大模型、不碰亚马逊。做到「验收通过」就停。
+
+一、先把阈值加进第 22 期的阈值定义文件（分组叫「否词」），每个带 键名、中文名、默认值、单位、说明、例子：
+  否词统计天数 30；具体词点击门槛 20；警示线 30；紧急线 40；低效转化率线 2%；持续出单不否 2 单；
+  词组点击门槛 100；词组最少成员词 3；词组最少覆盖活动 2；变更单保鲜期 7 天；
+  执行器开关（默认 关，只放全站，不放知识库级）；单日写操作上限 200。
+  读阈值的顺序跟第 22 期一样：这个 ASIN 所在知识库的值 → 全站值 → 定义文件默认值。
+  同时在知识库里加一个开关「本产品关闭否词」，默认不关。
+
+二、对哪些 ASIN 算：近 30 天（截到站点当地昨天）推广商品日表里有点击的 ASIN，按花费从高到低，最多 100 个。
+
+三、每个 ASIN 的搜索词底表（后面三种候选都从这里算）：
+  1. 找出这个 ASIN 的「活动 + 广告组」组合：推广商品日表里这个 ASIN 出现过的所有 活动编号 + 广告组编号。
+  2. 从搜索词日表里取这些组合近 30 天的数据，按 搜索词 × 活动 × 广告组 合计 点击、花费、订单（订单口径和第 16 期看板保持一致，写进记忆）。
+  3. 排除：ASIN 形式的搜索词（b0 开头 10 位那种）；活动或广告组的当前状态不是「投放中」的（从第 21 期当前设置表里查，暂停和归档都排除）。
+
+四、三种候选：
+  ① 具体词：按搜索词跨活动合计。条件：点击 ≥ 具体词点击门槛，且（订单 = 0 或 订单 ÷ 点击 &lt; 低效转化率线），且订单 &lt; 持续出单不否。
+     按花费从高到低最多 50 个。执行对象 = 它出现过的每一个「活动 × 广告组」。动作 = 广告组级否定精准。
+  ② 词组：把每个搜索词转小写，按非字母数字切开，保持原来的顺序，取相邻的 2 个词、3 个词组成词组。
+     去掉完全由虚词组成的词组（虚词表：for with the and of to in on or by at an as from your my is are），词组里每个词至少 2 个字母。
+     每个词组把含它的搜索词合计。条件：点击 ≥ 词组点击门槛，且（订单 = 0 或 转化率 &lt; 低效转化率线），
+     且包含的不同搜索词 ≥ 词组最少成员词，且覆盖的不同活动 ≥ 词组最少覆盖活动，且合计订单 &lt; 持续出单不否。
+     2 个词和 3 个词的各取花费最高的 30 个。执行对象 = 它出现过的每一个活动。动作 = 活动级否定词组。
+     去重：一个 3 词组里包含了一个已经成立的 2 词组，这个 3 词组不要；一个具体词候选里包含了已经成立的词组（按整词包含），这个具体词不要。
+  ③ 同词去重：同一个搜索词，在某一个「活动 × 广告组」里 点击 ≥ 具体词点击门槛 且 订单 = 0；
+     但这个词在这个 ASIN 的全部活动合计 订单 &gt; 0，且合计 转化率 ≥ 低效转化率线。
+     按花费从高到低最多 40 个。执行对象 = 只有零转化的那一个「活动 × 广告组」。动作 = 广告组级否定精准。
+     理由不调大模型，直接用这个句式：「同词去重：该词在本活动「活动名」N 次点击零转化（花费 $X），但在「出单活动名」M 单、…（最多列 3 个）出单——本活动否掉，预算归拢给出单活动跑」。
+     范围字段写成「同词去重:活动编号」，这样同一个词在不同活动里各是一张单子。
+
+五、三道保护（在三种候选算完之后，逐个剔除）：
+  1. 持续出单不否：已经在上面的条件里了，这里再检查一遍。
+  2. 核心词：这个 ASIN 所在知识库的核心词（本周作战总表里标了「核心词」的）+ 手动核心词。候选词和核心词按整词互相包含就剔除
+     （例：核心词 camping lantern，候选 camping lantern rechargeable 剔除；候选 lantern 也剔除，因为它被核心词包含）。
+  3. 这个 ASIN 所在知识库开了「本产品关闭否词」，这个 ASIN 的候选全部剔除。
+  🔴 关联词放行名单不在这里剔除：命中名单的词照样留在候选里，第 5 段会给它打上「放行名单·关联流量，慎否」的标。干跑清单里先在这些词后面注明「命中放行名单：某某」。
+
+六、紧急程度：具体词和同词去重按点击：≥ 紧急线 紧急，≥ 警示线 警示，其他 观察。词组按 词组点击门槛 的 1 倍 / 1.5 倍 / 2 倍 分观察 / 警示 / 紧急。
+
+七、干跑：做一个只有我能调的后端接口（或命令），输入一个 ASIN，输出它的候选清单（三种分开列）+ 被三道保护剔除的词和剔除原因。不写库。
+
+验收：我挑一个广告花费最高的 ASIN 干跑——
+  1. 挑 3 个具体词候选，你把每个词在每个活动里的点击、订单、花费列给我，我用第 16 期的搜索词看板核对；
+  2. 挑 1 个词组候选，列出它的全部成员词；
+  3. 被剔除的词里，我确认核心词都在里面；放行名单的词没被剔除，而是留在候选里并注明了命中哪一项。
+验收通过后：更新 项目总记忆 和进度记录（…状态=规则就绪／下一段=第 5 段 相关性判断 + 每日生成），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：相关性判断 + 每日生成（后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 8 段：相关性判断 + 每日生成变更单。
+前提：进度记录里第 4 段已完成，状态=规则就绪。
+这一段给候选判相关性，并让程序每天自动生成变更单。仍然不碰亚马逊。做到「验收通过」就停。
+
+一、先过规则（规则能判的不调大模型），按顺序，命中一条就停：
+  1. 候选词按整词包含 AI 广告知识库里「关联词放行名单」的任何一项 → 相关性=关联流量，来源=规则，另外打一个「放行名单」标记（页面上要醒目显示）。
+     理由同样准备 3 套固定句式，按词挑：
+    「「X」是你在知识库里指定的关联词，按关联流量处理：不建议否，可先降竞价观察」
+    「命中放行名单「X」，属于关联流量；窗口内没转化，建议降竞价而不是否定」
+    「该词带你标注的关联词「X」，人群对得上，暂不否，先控竞价看后续转化」
+  2. 候选词按整词包含第 3 段自动提炼的「兼容清单」里任何一项（清单按逗号、顿号、分号切开，只留 2 个字母以上的英文项）→ 相关性=关联流量，来源=规则。
+  理由用固定句式，准备 3 套，按这个词的文字算一个固定的序号来挑（同一个词每天用同一句，不同词之间不千篇一律）：
+    「含产品兼容的品牌/品类「X」（来自 Listing 自动建档），属关联流量，不建议否」
+    「「X」在本产品的兼容清单里，搜这个词的人可能就是目标用户，先降竞价观察，别急着否」
+    「兼容品类词「X」，误否会伤流量；零转化先从竞价上收」
+  🔴 规则只判「相关」，从不判「无关」。
+
+二、规则判不了的，交给大模型。一个 ASIN 一次调用，把这个 ASIN 所有需要判的候选打包发：
+  1. 背景（按这个顺序拼）：
+     产品：标题（ASIN）
+     Listing 自动建档：定位=；人群场景=；兼容清单=；判断规则=
+     产品五点（节选，最多 400 字）
+     🔴 人工补充定位说明（优先级最高，与自动档案冲突时以此为准）：【有才写】
+     🔴 运营指定的关联词放行名单（其搜索流量一律视为关联流量，不否）：【有才写】
+     （该产品无任何档案资料，判断请更保守）【自动建档和人工说明都没有时才写】
+     该产品近 90 天广告出单词 Top（词/订单数）：按销售额取前 20 个出单的搜索词
+  2. 候选每条只发：词、类型（词组(建议词组否定) / 具体词(建议精准否定)）、点击、订单、转化率、花费、覆盖活动数、词组的成员词样例。不发明细。
+  3. 提示词（照抄）：
+     你是亚马逊广告投手，正在审核否词候选。产品背景：
+     【背景】
+     下面是低效烧钱的否定候选（零转化或转化率低于线）。逐条判断该词/词组与本产品的关联性：
+     - unrelated = 无关流量：用户要的东西我们根本不卖/不兼容 → 该否
+     - borderline = 边缘：人群沾边但需求不完全匹配 → 先观察
+     - related = 关联流量：人群/场景与产品匹配，只是窗口内未转化（如产品兼容的品牌/系列/品类衍生词）→ 不建议否，误否会伤流量
+     判断锚点：优先对照出单词和档案定位——出单词里出现过的同类品牌/系列/场景，其衍生词大概率是关联流量，不是无关流量。
+     只返回 JSON 数组，格式：[{"value":"词","rel":"unrelated|borderline|related","reason":"一句话中文理由（≤40字）"}]，不要任何其他文字。
+     候选：【JSON】
+  4. 解析：rel 不是这三个值的当空；理由截到 120 字。解析失败只记日志，这些候选照样入库，理由留空（页面上显示规则证据）。
+  5. 同词去重的候选不判相关性（理由第 4 段已经给了）。
+  6. 🔴 判过的不重判：这个词之前已经有理由了（不管状态是什么），沿用之前的理由和相关性，不再调大模型。只有新出现的候选，或者之前判失败了理由为空的，才调。
+
+三、写入变更单表（每个候选一行，按唯一键插入或更新）：
+  1. 新的：插入，状态=待处理，保鲜截止=现在 + 保鲜期天数。
+  2. 已存在、状态是 待处理 或 已过期：更新证据、执行对象、提议值、保鲜截止，状态改回待处理；AI 理由只在原来为空时才写（保留第一次的）。
+  3. 🔴 已存在、状态是其他任何值（已忽略、已批准、已生效……）：一个字段都不动。
+  4. 写完之后，这一轮跑过的 ASIN 里，状态是 待处理 或 已过期、但这一轮没再出现的单子，删掉（问题已经自己好了）。
+  5. 另外每天检查一次：状态=待处理、保鲜截止已过的，改成已过期。
+
+四、每日任务：接进 ads-worker 的每日流程，放在「广告报表全部入库之后」（先报表、后算否词，不然用的是前一天的旧数据）。
+  1. 每个站点跑一次：产品理解（第 3 段，30 天内不重做）→ 候选 → 相关性 → 写入。
+  2. 跑完写一条状态：时间、ASIN 数、新增几张、保留几张、清理几张。
+  3. 🔴 同一轮每日任务里，这个站点已经生成过就跳过（进程中途重启时，不重复调大模型）。
+  4. 同一个站点同一时间只能有一个在跑。
+
+验收：我手动触发一次——告诉我新增、保留、清理各几张；规则判了几个、交大模型几个；挑 5 张单子给我看相关性和理由。
+再手动触发一次：大模型调用次数为 0（全部沿用），新增为 0。
+然后我在数据库里把一张测试单改成「已忽略」，再触发一次，确认它没被改回来。
+验收通过后：更新 项目总记忆 和进度记录（…状态=每日生成在跑／下一段=第 6 段 AI 提案工作台 + 否词管理），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：AI 提案工作台 + 否词管理页面 + 审批接口（前端 + 后端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 8 段：AI 提案工作台 + 否词管理（两个页面）+ 审批接口。
+前提：进度记录里第 5 段已完成，状态=每日生成在跑。
+这一段做两个页面和它们用的后端接口。执行器还没写，所以这一段采纳 = 「已采纳·手动」，不碰亚马逊。做到「验收通过」就停。
+两个页面的分工：AI 提案工作台 = 总入口（按类型汇总、分流）+ 台账；否词管理 = 否词的数据列表，审批在这里批量做。🔴 否词不要做成卡片，做成数据列表。
+
+一、后端接口（全部要登录，租户和可见店铺由后端自己查）：
+  1. 汇总：按店铺、站点，返回每种类型（这一期只有否词）待处理多少条、其中紧急多少条、花费最高的 5 条；以及 已处理、已忽略·已过期 各多少条。
+  2. 否词列表（给否词管理用），三种：
+     ① 建议否：状态=待处理的否词变更单。支持筛选 产品（按标题、ASIN、父 ASIN 搜）、类型、紧急程度、相关性；支持按任意一列排序（默认花费从高到低）；分页。
+        每行带：变更单编号、词、类型、否定方式、执行对象列表、ASIN（带标题和缩略图，复用第 21 期的产品信息）、点击、订单、转化率、花费、紧急程度、相关性、相关性来源、是否命中放行名单、是否未建档、理由、词组的成员词样例、同词去重的出单活动、保鲜截止。
+     ② 已否：两个来源合并成一张表——
+        a. 否词库表里的（AI 提案挂的），带当时的理由、批准人、批准时间、执行状态；
+        b. 第 21 期广告管理「当前设置」里的全部否定（广告组级否定精准、活动级否定词组，只取没有归档的）。
+        同一个「词 + 匹配方式 + 挂的对象」两边都有的算一条，来源记「AI 提案」；只在当前设置里的，来源记「后台手动」。
+        支持筛选 产品、来源、匹配方式；分页（否定可能有几千条）。
+     ③ 已忽略·已过期：状态=已忽略 或 已过期的否词变更单。
+  3. 处理：一次传一批变更单编号 + 一个动作：采纳 / 忽略 / 恢复 / 撤销 / 重试 / 回滚。只按第 2 段的状态对照表流转，不合法的跳过并告诉前端。
+     🔴 这批里有任何一张不属于当前用户可见的店铺，整批拒绝。
+     采纳时：
+       - 执行器开关关着 → 状态=已采纳·手动；开着 → 状态=已批准，执行记录里写「批准人、批准时间」（第 7 段的执行器只认这两个字段）。
+       - 写进否词库（执行状态：执行器关=手动，开=排队）。
+       - 可以带上我在「展开」里的修改：生效范围（只保留我勾选的执行对象）、否定方式（精准 ↔ 词组；切精准要求每个对象都有广告组编号，切词组要求都有活动编号，不满足就不切）。
+         有修改时，先把变更单改成我的版本，再把原来的 执行对象 / 提议值 / 动作 存进执行记录的「运营改动」里（谁、什么时候、改了哪几项、原值）。
+     撤销：已采纳·手动 或 已批准 → 回到待处理，从否词库删掉。
+     （回滚和重试这一段先把接口和按钮做出来，第 7 段执行器上线后才真正生效。）
+  4. 台账：状态是 已采纳·手动、已批准、已执行、已生效、失败、回滚中、已回滚 的变更单，按处理时间倒序，带执行详情。
+
+二、页面一：菜单「广告」下新增「AI 提案工作台」。
+  1. 顶部三个页签（带数量）：待处理 / 已处理（台账）/ 已忽略·已过期。右上角显示「执行器：关（采纳后需手动去后台挂）」或「执行器：开」。
+  2. 待处理：按类型分区，这一期只有「否词」一个区：标题行写「否词 · 待处理 N 条（紧急 M 条）」，下面一个小表列出花费最高的 5 条（词、产品、点击、花费、紧急程度），区块右上角按钮「去否词管理批量处理 →」，点了跳到否词管理的「建议否」页签。
+     🔴 这个分区要做成可扩展的：以后加竞价、预算、转正，只是多一个区，不改页面结构。
+  3. 已处理（台账）：每张单子一行——类型、词、产品、动作、状态标签、处理人、处理时间、执行详情（执行对象几个、新建几个、已存在跳过几个、回读验证 X/Y、错误信息、回滚结果）、操作按钮：
+     已批准→「撤回」；已采纳·手动→「撤销」（确认框写：将回到待处理并从否词库移除，若已手动在后台挂了需要自己去删）；
+     已执行、已生效→「回滚 ↩」（确认框写：执行器将撤下已挂的否定并回读确认）；失败→「重试」+「回滚 ↩」。
+  4. 已忽略·已过期：每行一个「恢复」按钮。
+
+三、页面二：菜单「广告」下新增「否词管理」，一张数据列表，三个页签：
+  1. 「建议否」：
+     - 顶部筛选：产品搜索框（同时按标题、ASIN、父 ASIN 匹配）、类型、紧急程度、相关性（无关 / 边缘 / 关联流量 / 放行名单）。
+     - 列从左到右：勾选框｜搜索词｜类型｜否定方式｜挂在哪｜产品（缩略图 + ASIN）｜点击｜订单｜转化率｜花费｜紧急程度｜相关性｜建议否的原因｜操作。
+       · 搜索词：词组的话，鼠标放上去显示成员词样例。
+       · 挂在哪：一个对象就写「活动 › 广告组」；多个写「N 个广告组 / N 个活动」，点开列出明细。🔴 活动名用第 21 期写好的那个公共链接函数，点了在当前页跳到活动详情，「返回」回到否词管理原来的位置（页签、筛选、滚动位置都保留）。
+       · 紧急程度：👁 观察 / ⚠️ 警示 / 🔴 紧急；紧急的整行浅红底。
+       · 相关性：关联流量=绿色「🔗 关联流量·慎否」，鼠标放上去提示「人群场景匹配，只是窗口内未转化，误否会伤流量」；命中放行名单的再加醒目的橙色「放行名单」；边缘=黄色；无关=不额外标；没有产品理解的加「⚠️ 未建档」。
+       · 建议否的原因：放在最后，列最宽，文字可以换行。有理由显示理由（规则判的和 AI 判的都在这）；没有理由时显示「零转化：N 次点击 / 花费 $X」或「转化率 X%：N 次点击 M 单」。
+       · 操作：「采纳」「忽略」「展开」。
+     - 点「展开」，这一行下面展开：生效范围（每个执行对象一个勾选框，默认全勾，可以去勾）+ 否定方式下拉（否定词组（活动级）/ 否定精准（广告组级），不能切的选项置灰并说明原因）+ 小字「保鲜：证据有效至 某月某日」。
+     - 默认按花费从高到低；每个表头都能点击排序。
+     - 勾选多行后，底部浮出批量栏：已选 N 条 / 批量采纳 / 批量忽略 / 取消选择。批量采纳时，各行展开里的修改一起带上。
+  2. 「已否」：列：否词｜匹配方式｜挂在哪｜产品｜来源（AI 提案 / 后台手动）｜当时的原因｜谁批的｜什么时候｜执行状态（排队 / 已生效 / 已采纳·手动 / 失败）｜操作。
+     来源是 AI 提案的，操作列放「回滚 ↩」；后台手动的只显示，不提供操作。顶部筛选：产品、来源、匹配方式。
+  3. 「已忽略·已过期」：列同「建议否」，操作列只有「恢复」。
+  4. 🔴 表格固定列宽 + 横向滚动；数字右对齐；空值显示「—」。
+
+四、🔴 两个页面都遵守页面规矩：开头检查登录、每次请求前取最新登录凭证、401 刷新重试一次；上传 OSS 公开桶并刷新 CDN。
+
+验收：
+  1. 打开 AI 提案工作台，「否词」区的条数和否词管理「建议否」的条数一致；点「去否词管理批量处理」能跳过去。
+  2. 在否词管理「建议否」里按花费排序、按产品筛选、按相关性筛「关联流量」，结果对；随便挑一行，点活动名跳到活动详情再返回，回到原来的页签和位置。
+  3. 挑一行展开，去掉一个生效范围的勾、切换一次否定方式后采纳，在数据库里看到变更单是我的版本，执行记录里有原值。
+  4. 这一行状态变成「已采纳·手动」，出现在「已否」里、来源是 AI 提案；在提案工作台台账里撤销，它回到「建议否」、「已否」里没了。
+  5. 「已否」里能看到我以前在后台手动挂的否定，来源是「后台手动」；条数跟第 21 期广告管理里的「否定」页签对得上。
+  6. 批量忽略 3 条，在「已忽略·已过期」里恢复 1 条。
+验收通过后：更新 项目总记忆 和进度记录（…状态=可审批／下一段=第 7 段 执行器），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 7 段：执行器（后端，开关在前端）</h3><p>先准备好：想好第一次开闸用哪个店铺的哪个站点（建议选一个否词单最多、你最熟悉的）。再挑一张"明显该否、花费不大"的否词单当第一张测试单。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 7 段／共 8 段：执行器。
+前提：进度记录里第 6 段已完成，状态=可审批；第 1 段的速查「否定关键词（写）」已确认。
+这一段写执行器：执行、回读、回滚、重试。代码写完后开关保持关闭，我说「开闸」才开。做到「验收通过」就停。
+
+一、执行器放在 ads-worker 里，每 30 秒看一次队列：
+  1. 取单条件（全部满足才取）：
+     - 这个站点的执行器开关=开，而且有「开闸时间」（开关从关变成开的那一刻记下，之后一直开着不更新；关掉再开重新记）；
+     - 状态=已批准，执行记录里有批准人（或重试人），而且批准时间（或重试时间）晚于开闸时间；
+     - 或者 状态=回滚中，执行记录里有回滚人，回滚时间晚于开闸时间。
+     🔴 开闸之前批的、已采纳·手动的，一律不取。
+  2. 每次最多取 4 张，按更新时间先后，一张一张串行执行。同一时间只能有一轮在跑。
+  3. 执行前检查：这个站点今天（站点当地日期）在执行日志表里的写调用次数，到了单日上限就停，这一轮不再取这个站点的单子。
+  4. 调亚马逊接口：相邻两次至少间隔 0.4 秒；遇到 429 分别等 3、6、9 秒重试，三次都不行就让这张单子失败；令牌用项目里已有的获取方法；请求必须由这个店铺的店机发出。
+
+二、执行一张否词单（广告组级否定精准 / 活动级否定词组，按变更单的动作选第 1 段速查里对应的接口）：
+  1. 整理执行对象：否定精准按「活动编号 + 广告组编号」去重；否定词组按「活动编号」去重。没有执行对象 → 失败，原因写「执行对象为空」。
+  2. 🔴 执行前回读：用查询接口，按这些活动编号过滤，翻到底，找出线上已经存在的「同一个词（忽略大小写）+ 同一种匹配方式 + 状态不是已归档」的否定。
+     已经存在的对象，记「已存在」，跳过，不重复创建。
+  3. 剩下的对象，一次批量创建（词、匹配方式、状态=启用；否定精准带活动编号和广告组编号，否定词组只带活动编号）。
+     按第 1 段速查的多状态格式，逐条对应成功和失败：成功的记下新编号，失败的记下错误；每一条都写一行执行日志（请求原文、响应原文、成功否、错误）。
+     整个调用报错（不是部分失败）→ 写一行执行日志，单子失败，尝试次数 +1。
+  4. 状态改成 已执行。
+  5. 🔴 执行后回读：再用查询接口查一次，检查每个执行对象上是不是真的有这个否定了。
+     全部都有 → 已生效，执行记录写回读结果「X/X」和完成时间；否词库里这个词的执行状态改成 已生效。
+     有缺的 → 失败，写清「回读缺 N/总数 个对象」，尝试次数 +1。
+     创建时没拿到新编号的，用回读查到的编号补上。
+
+三、回滚一张否词单（状态=回滚中）：
+  1. 用查询接口找出这些执行对象上，线上现存的这个否定（同词、同匹配方式、未归档）。
+  2. 有的话，按第 1 段速查里写的「撤销否词」方法一次撤掉，写执行日志；有任何一条失败 → 单子失败，执行记录写回滚错误。
+     线上已经没有了 → 写一行执行日志「线上已无该否定，无需操作」。
+  3. 🔴 回滚后回读：再查一次，确认线上已经没有了，才改成 已回滚，并从否词库删掉这个词；还在 → 失败，写清「回读仍有 N 个对象在线」。
+
+四、重试：失败的单子点「重试」后回到已批准，执行器重新走第二步——因为执行前回读会跳过已存在的，所以只会补没成功的那几个。
+
+五、🔴 六条铁律在代码里落实，并在代码最上方用注释逐条写出来：
+  ① 执行器只允许对两类东西做归档 / 删除：撤销否定，以及回滚执行器自己创建的对象。下发任何修改前检查，如果要把活动、广告组、投放词、商品广告改成归档，直接报错拒绝。
+  ② 执行前回读（见二.2）。③ 执行后回读（见二.5、三.3）。④ 能回滚（见三）。
+  ⑤ 开关 + 开闸时间 + 单日上限（见一）。⑥ 重试只补没成功的、每次写调用都记执行日志（见二、四）。
+
+六、开关：在第 22 期的全站阈值页「否词」分组里，「执行器开关」按店铺、按站点各一个；打开时弹确认框：「打开后，你在AI 提案工作台点的采纳会直接改亚马逊后台。确定打开 店铺X 站点Y？」。
+   AI 提案工作台右上角的「执行器：开 / 关」跟着变。
+
+七、测试（按顺序，每一步做完告诉我结果再做下一步）：
+  1. 开关关着时，采纳一张单子 → 状态应是「已采纳·手动」，执行器不碰它。撤销它。
+  2. 我说「开闸」后，你打开我指定的那一个站点的开关。确认刚才那张「已采纳·手动」的历史单子没有被执行。
+  3. 我挑一张测试单，只留一个生效范围，点采纳 → 30 秒到 1 分钟内状态应变成「已生效」，台账显示「回读验证 1/1」。我去亚马逊广告后台那个广告组的否定关键词里核对。
+  4. 我在台账里点「回滚」→ 状态变成「已回滚」，否词库里没了。我去后台核对，那个否定已经是归档状态。
+  5. 我先在后台手动给某个广告组挂一个否定精准，再在工作台采纳同一个词、同一个广告组的单子 → 应该显示「已存在跳过 1」，并且是「已生效」，没有重复挂。
+  6. 把执行日志表里这几张单子的记录全部贴给我看。
+
+验收：上面 6 步全部通过。
+验收通过后：更新 项目总记忆（记下开了哪个店铺哪个站点、开闸时间）和进度记录（…状态=执行器已开闸（单站点）／下一段=第 8 段 操作日志 + 存记忆），然后停下。
+🔴 不要自己去开其他站点的开关。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 8 段：操作日志 + 存记忆（前端）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 8 段／共 8 段：广告管理的操作日志 + 存记忆。
+前提：进度记录里第 7 段已完成，状态=执行器已开闸（单站点）。
+这一段把执行器做过的事接回第 21 期的广告管理，并写记忆。做到「验收通过」就停。
+
+一、广告管理 → 活动详情，新增一个页签「操作日志」：
+  列出执行日志表里，执行对象涉及这个活动的全部记录，按时间倒序：时间、阶段（执行 / 回滚）、动作、对象（广告组名 / 词）、成功否、错误信息、对应的变更单（点了跳到AI 提案工作台台账里那一行）、批准人。
+  🔴 只显示，不在这里做任何操作。
+
+二、AI 提案工作台台账里每一行加一个「日志」小按钮，展开显示这张单子的全部执行日志（请求原文和响应原文默认折叠）。
+
+三、存记忆：在我本地项目目录新建 记忆-AI提案工作台.md（文件名固定，不要改），写清：
+  - 这 8 段各留下了什么：四张表、升级脚本、后端文件和接口、页面、阈值定义文件里加了哪些阈值；
+  - 变更单的字段、状态的英文键名和中文名、状态对照表；
+  - 否词三种候选和三道保护的全部规则、紧急程度怎么分；
+  - 产品理解：Listing 原文从哪个工具拿、提示词原文、缓存规则；
+  - 相关性：规则怎么判、给大模型的背景和提示词原文、判过不重判的规则；
+  - 每日生成：在每日任务的哪一步、续鲜 / 过期 / 自愈 / 已处理不动 的规则；
+  - 执行器：六条铁律、取单条件、开闸时间规则、节奏、单日上限、目前开了哪些站点；
+  - 出了问题先查哪：AI 提案工作台台账 → 这张单子的执行日志（请求和响应原文）→ pm2 日志 → 接口速查「否定关键词（写）」。
+  然后在 项目总记忆 里登记这份文件的位置，写一句：
+  「以后凡是改否词规则、变更单、AI 提案工作台、执行器，先读这份文件。下一期的竞价、广告位、预算，也是往同一张变更单表、同一个执行器里加新类型，不另起一套。」
+
+四、更新进度记录（第 8 段／完成／状态=AI 提案工作台（否词）已完成／主线到此结束），然后停下。不要自己接着做竞价、预算这些功能，也不要自己去开其他站点的执行器开关。
+
+验收：我在广告管理打开第 7 段测试过的那个活动，「操作日志」页签里能看到执行和回滚两条记录，点了能跳到台账。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>11 · 没有广告 API 的读者</h2><p>这一篇你能做到第 6 段。</p><ul><li><p><strong>第 1 段</strong>：跳过（没有接口可查）。</p></li><li><p><strong>第 2 ~ 6 段</strong>：照做。搜索词数据来自你每周导入的报表，跟有 API 的人是同一张表。产品理解、否词规则、相关性判断、提案工作台都一样。</p></li><li><p><strong>第 7 段</strong>：做不了。你的执行器开关永远是关的，采纳 = 已采纳·手动。</p></li><li><p><strong>代替办法</strong>：在否词管理的「已否」页签加一个"导出"按钮，把执行状态是"手动"的否词按亚马逊<strong>批量操作表格</strong>的格式导出来，去后台上传一次。格式以你在后台下载的批量操作模板为准，让 AI 照着模板生成，别让它凭印象写列名。上传完回到「已否」，把这批标记为"已挂"。</p></li></ul><p>做到第 6 段，你已经有了一个"AI 每天帮你挑否词、你点一下就记账"的工具，只是最后一步挂否词还得自己去后台。</p><hr><h2>12 · 一店一机的人注意</h2><ul><li><p>四张表、每日生成、执行器，每台机器都要有。沿用你的发布脚本一次发到所有机器。</p></li><li><p><strong>执行器只执行本机店铺的单子</strong>。审批接口加一道检查：这批单子里有任何一张不属于本机绑定的店铺，整批拒绝。前端按店铺把请求发到对应的机器上（第 21 期已经这么做了）。</p></li><li><p>执行器开关按店铺开，开一台验一台。别一次全开。</p></li><li><p>各机的每日生成时间要错开，大模型接口是共用的，同一时间一起调容易撞限流。</p></li></ul><p>前端只有一份，不用动。</p><hr><h2>13 · 本篇验收点</h2><p>不设作业，只有验收点，三条：</p><ol><li><p>打开否词管理，随便挑一行建议否的词，你能在这一行上说清楚：它花了多少钱、点了几次、出了几单、挂在哪几个活动里、为什么建议否（或者为什么标成关联流量）。点活动名能跳到活动详情核对。切到「已否」，你能说出这个产品一共否了哪些词、哪些是 AI 提案挂的、哪些是以前后台手动挂的。</p></li><li><p>一张否词单，从你点采纳，到亚马逊后台真的挂上，再到你一键回滚、后台真的撤下，全过程在台账里都有记录，执行日志里能看到每一次请求和返回。</p></li><li><p>跑一周之后，回头翻"已忽略"那一栏：你忽略掉的单子里，有没有一类是程序反复提、你反复忽略的？有的话，那就是你该去改阈值或者加放行名单的地方。</p></li></ol><p>第三条最重要。这套东西不是做完就完了，它是跟着你一起调出来的。</p><hr><h2>14 · 下一期</h2><p><strong>【第二十四期】AI 广告 · 活动操作卡：竞价、广告位、预算</strong>。</p><p>否词跑顺了，下一期往同一个AI 提案工作台里加三类动作：竞价、广告位、预算。它们比否词危险得多——改错了就是真金白银，所以规则也多得多：</p><ul><li><p>按第 22 期的 CPA 两条线分三个区：<strong>低于加码线就加，高于可承受线才降，中间不动</strong>。</p></li><li><p><strong>先加预算，再加竞价</strong>：预算都没花完，加竞价没有意义。</p></li><li><p><strong>降价一点一点降</strong>：每次最多降 10%，降完冷却 3 天再看；降完单量跌了 30% 以上，回拉一半，停止再降。</p></li><li><p><strong>哪些情况不降</strong>：推广期、自然位还在升、之前降价已经伤过单。</p></li><li><p><strong>最低花费护栏</strong>：活动每天只花几美金的，再降就没曝光了，不出降价单。</p></li></ul><p>还有执行器那条铁律的另一半：改数值的单子，<strong>执行前回读，线上当前值跟单子上记的对不上，就自动作废</strong>。</p></div></div>
+        <div class="risk_warning_tips"></div>
+        <footer>
+                <div class="horizon-line"></div>
+                <img id="logo" src="/assets_dweb/logo@1x.png">
+                <div class="text">知识星球</div>
+                <div class="horizon-line"></div>
+        </footer>
+        <div class="qrcode-container">
+            <img class="qrcode" id="qrcode">
+            <div class="text-desc">扫码加入星球</div>
+            <div class="text-desc">查看更多优质内容</div>
+        </div>
+        <div id="qrcode-url">https://wx.zsxq.com/mweb/views/joingroup/join_group.html?group_id=48885112585588</div>
+        <input type="hidden" name="group_allow_copy" value="true" />
+        <input type="hidden" name="group_enable_watermark" value="true" />
+        <input type="hidden" name="member_id" value="158855228142" />
+        <input type="hidden" name="member_name" value="xixi" />
+        <input type="hidden" name="member_role" value="other" />
+    </div>
+    <div class="message-container-overlay">
+    </div>
+    
+    <!-- JavaScript优化加载 -->
+    <script src="/js/jr-qrcode.js" defer></script>
+    <script src="/js/content-protection.js" defer></script>
+    <link rel="modulepreload" href="/js/utils.js" />
+    <script type="module" src="/js/article_dweb.js"></script>
+
+    <!-- placeholder:  -->
+</body>
+</html>

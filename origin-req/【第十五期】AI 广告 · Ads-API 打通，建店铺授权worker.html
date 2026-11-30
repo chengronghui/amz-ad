@@ -1,0 +1,777 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico">
+    <title>【第十五期】AI 广告 · Ads-API 打通，建店铺授权worker</title>
+    
+    <!-- 关键CSS直接加载（PC网络较好） -->
+    <link rel="stylesheet" href="./css/quill.snow.css?t=202208171505" />
+    <link rel="stylesheet" href="./css/github.css" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/article.css" />
+    <link rel="stylesheet" href="./css/tiptap-content.css" />
+
+    <script src="/js/external_link_check.js"></script>
+</head>
+
+<body>
+    <div class="post js_watermark quill-editor dark:!bg-[#20242A]">
+        <h1 class="title title-mark dark:!text-slate-300">【第十五期】AI 广告 · Ads-API 打通，建店铺授权worker</h1>
+        <div class="group-info">
+            <a href="https://wx.zsxq.com/group/48885112585588">
+                <span>来自：</span>
+                <span class="group-name">于新的教练圈｜亚马逊</span>
+            </a>
+        </div>
+        <div class="author-info">
+            <div class="author">
+                <img src="https://images.zsxq.com/Fi3gdSG-RUuEBP1eE8uVcALam1O9?e=2127196800&token=q6iZ0sQtf9U7s1qz0r4yMawNq3-u2w6lbnai6y2J:dMSH868SSsYVHLe_Nnmc9WsH38E="  alt="用户头像" />
+                <span class="nick-name">于新</span>
+            </div>
+            <span class="date" id="article-date">2026年09月20日 21:43</span>
+        </div>
+        <div class="ql-snow">
+            <div class="content ql-editor"><div class="tiptap-wrapper"><p>开始上手了，不要心急，一定要看完理解了，再动手，先去看13、14期再来这里动手。</p><blockquote><p>这篇从"广告 API 审批通过的那封邮件"开始，到"在你自己的店铺授权页上，看到自己店铺各个站点的广告账户"结束。</p><p>顺序就是我自己当时搭的顺序。老规矩：概念给人，操作给 AI。</p></blockquote><p><strong>做完你会得到什么：</strong> 工作台多了一个菜单页和一个「店铺授权」页。你在授权页点"添加店铺"，走完授权，就看到这个店铺的美国站、加拿大站、墨西哥站……一行一行列出来，旁边写着授权时间、到期时间、数据所在的服务器 IP。</p><img class="tiptap-image" src="https://article-images.zsxq.com/Fkfo4zzammrohtDHGpjlC9saPY4Y" alt="image.png"><p><br class="ProseMirror-trailingBreak"></p><p><strong>这篇没有作业</strong>，每段有验收点。作业放在下一篇《搜索词分析看板》一起交。</p><p><strong>谁来做这篇：</strong> 有广告 API 的同学（方案篇里的第①②种人）。前提是四件套已经齐了：没搭过的先做《AI 搭建最小四件套》，搭过的先过一遍那篇第 5 节的体检。没 API 的第③种人跳过这篇，直接等下一篇。</p><p>🔴 <strong>这篇必须有域名。</strong> 亚马逊的授权回调只认 https 开头的正式域名，不认 IP。所以四件套的第 7 段（域名上线）必须已经做完。</p><hr><h2>0. 先分清三个账号、三个环境</h2><p>这篇最容易出事的地方不是代码，是<strong>在错的地方登了错的账号</strong>。先把这张表看熟，后面每一步我都会告诉你"现在用哪个账号、在哪个环境"。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>账号</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>登哪些网站</p></th><th class="tiptap-table-header"><p>🔴 在哪个环境登</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>开发者账号</strong></p></td><td class="tiptap-table-cell"><p>你申请广告 API 时用的那个邮箱账号（一般是公司邮箱）</p></td><td class="tiptap-table-cell"><p>① 开发者后台 developer.amazon.com ② 亚马逊广告合作伙伴后台（Partner Network）advertising.amazon.com/partner-network ——两个后台是同一个账号</p></td><td class="tiptap-table-cell"><p><strong>普通电脑的「开发者专用窗口」</strong>（下面教你建）。🔴 永远不进紫鸟</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>卖家账号</strong></p></td><td class="tiptap-table-cell"><p>你店铺的卖家后台账号</p></td><td class="tiptap-table-cell"><p>卖家后台、广告后台、授权时的"同意"页</p></td><td class="tiptap-table-cell"><p>🔴 <strong>只在紫鸟里、这个店铺自己的浏览器环境里</strong>。永远不在普通浏览器登</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>工作台账号</strong></p></td><td class="tiptap-table-cell"><p>你在四件套里给自己注册的那个登录邮箱</p></td><td class="tiptap-table-cell"><p>你自己的工作台</p></td><td class="tiptap-table-cell"><p>哪里都能登。平时在普通浏览器用；<strong>做店铺授权时，要在紫鸟的店铺环境里登</strong>（第 4 节讲为什么）</p></td></tr></table></div><p><strong>建一个「开发者专用窗口」（一次性，2 分钟）：</strong> 打开电脑上的 Chrome → 点右上角头像 → 「添加」→ 新建一个用户，名字就叫"亚马逊开发者"。它是一个独立的浏览器窗口，里面干干净净，没有你的购物号、没有别的亚马逊登录。以后所有开发者账号的事，都只在这个窗口里做；这个窗口里也<strong>只登开发者账号和收批准邮件的那个邮箱</strong>，别的亚马逊账号一律不登。（不用无痕窗口，是因为无痕关掉就没了，这个专用窗口以后还要反复用。）</p><p>还有一条贯穿全篇的铁律：</p><p>🔴 <strong>所有发给亚马逊的请求，只从服务器发，绝不从你本地电脑发。</strong> 换令牌、查站点、以后拉报表，全部都是。很多教程（包括 AI 默认的做法）会让你"先在本地跑个小脚本验证一下"——不要。你本地电脑的网络今天是家里宽带、明天是公司 WiFi、后天挂着代理；而服务器的 IP 是固定的、干净的。让亚马逊看到的调用方，从第一次请求起就始终是同一个地方。验证也在服务器上验证。</p><hr><h2>1. 盘点：审批通过时，你手上应该有什么</h2><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>在哪</p></th><th class="tiptap-table-header"><p>用哪个账号、哪个环境看</p></th><th class="tiptap-table-header"><p>说明</p></th></tr><tr><td class="tiptap-table-cell"><p>开发者账号</p></td><td class="tiptap-table-cell"><p>developer.amazon.com</p></td><td class="tiptap-table-cell"><p>开发者账号 / 开发者专用窗口</p></td><td class="tiptap-table-cell"><p>后面所有"应用"的事都用它</p></td></tr><tr><td class="tiptap-table-cell"><p>安全配置文件（Security Profile）</p></td><td class="tiptap-table-cell"><p>developer.amazon.com → 右上角「控制台」→「我的设置」→「安全配置文件管理」</p></td><td class="tiptap-table-cell"><p>同上</p></td><td class="tiptap-table-cell"><p>这就是你的"应用"。申请 API 时已经建过并选过它。里面有 <strong>Client ID</strong> 和 <strong>Client Secret</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>合作伙伴后台账号（Partner Network）</p></td><td class="tiptap-table-cell"><p>advertising.amazon.com/partner-network</p></td><td class="tiptap-table-cell"><p>同上（和开发者后台是同一个账号）</p></td><td class="tiptap-table-cell"><p>你申请广告 API 的那张表单就是在这里提交的。这篇里它基本用不上，知道在哪就行</p></td></tr><tr><td class="tiptap-table-cell"><p>批准邮件</p></td><td class="tiptap-table-cell"><p>你申请时留的邮箱</p></td><td class="tiptap-table-cell"><p>在开发者专用窗口里登网页版邮箱看</p></td><td class="tiptap-table-cell"><p>标题类似 "Your Amazon Advertising API access request has been approved"，里面有 <strong>Assign access</strong> 链接。🔴 先别点，看完第 2 节再点</p></td></tr></table></div><p>🔴 常见走错的门：developer.amazon.com 里有个"添加新应用程序"（让你选图书、天气、影视分类的那个），那是应用商店的，<strong>跟广告 API 没有任何关系</strong>，别填。广告 API 的"应用"指的就是上面那个安全配置文件。</p><hr><h2>2. 把权限挂到应用上：Assign access（最容易翻车的一步）</h2><p>批准邮件里的 Assign access 链接，作用是把"广告 API 的权限"挂到你的安全配置文件上。</p><p>🔴 这个链接<strong>只能用一次，而且你在哪个浏览器窗口打开它，它就绑到那个窗口里登录着的亚马逊账号上</strong>。窗口里登的是购物号，它就绑给购物号；登的是卖家号，就绑给卖家号——绑错了，链接作废，正主永远收不到权限。</p><p>所以一步一步来，别跳：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：开发者账号 ｜ 环境：普通电脑的「开发者专用窗口」｜ 🔴 不碰紫鸟
+<br class="ProseMirror-trailingBreak"></code></pre></div><ol><li><p>打开第 0 节建的「开发者专用窗口」。</p></li><li><p>在这个窗口里打开 developer.amazon.com，用<strong>开发者账号</strong>登录。登完看一眼右上角，确认显示的是开发者账号的名字。</p></li><li><p>还是在这个窗口里，新开一个标签页，登录你收批准邮件的那个邮箱的<strong>网页版</strong>，找到批准邮件。<br>（邮件是在手机或别的邮件软件里收到的？那就在那边长按 Assign access 链接 →「复制链接地址」，发给自己，再粘贴到<strong>这个窗口</strong>的地址栏里打开。🔴 不要在手机上、邮件软件里直接点。）</p></li><li><p>在这个窗口里点 Assign access 链接。</p></li><li><p>页面会让你选一个安全配置文件 → 选你申请时用的那个 → 勾上 <code>advertising::campaign_management</code> → 点确认。</p></li><li><p>看到成功提示，这一步就完了。</p></li></ol><p>🔴 为什么不能在紫鸟里点：紫鸟的店铺环境里登着卖家账号，链接会绑到卖家账号上直接作废；而且在店铺环境里去登一个开发者账号，本身就是关联风险。</p><p><strong>点错了怎么办：</strong> 链接已经失效，自己救不回来。只能用开发者账号的邮箱给广告 API 支持团队发邮件（<a target="_blank" class="external-link" href="http://mailto:ads-api-onboarding@amazon.com">ads-api-onboarding@amazon.com</a>），说明 Assign access 链接点错了账号、请求重发。一来一回一周起步，我见过卡一个月的。所以宁可慢，别点错。</p><p>做完后，合作伙伴后台的「关联应用程序」里，状态可能一直显示"等待中"。<strong>不用管，不影响后面任何一步</strong>，它自己会过。</p><hr><h2>3. 给应用做设置，把钥匙交给服务器</h2><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：开发者账号 ｜ 环境：「开发者专用窗口」
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>3.1 先确认 api 子域名通了</h3><p>这篇里亚马逊要把人送回 <code>https://api.你的域名/...</code> 这个地址，所以 <strong>api 这个子域名必须已经解析到你的服务器，并且 https 能打开</strong>。</p><ul><li><p>四件套第 7 段里已经做过这件事。验证方法：浏览器打开 <code>https://api.你的域名/api/punch/latest</code>，出现"未授权"之类的提示（而不是打不开）就说明通了。</p></li><li><p>如果打不开：去阿里云「云解析 DNS」→ 找到你的域名 → 添加记录：<strong>记录类型 A、主机记录 api、记录值填服务器公网 IP</strong> → 保存。然后让你的 AI 回到四件套第 7 段，把 api 子域名的 HTTPS 证书配好。</p></li></ul><h3>3.2 在开发者后台做三处设置</h3><p>路径：developer.amazon.com → 右上角点「<strong>控制台</strong>」→ 第二行菜单点「<strong>我的设置</strong>」→ 展开后在「企业安全功能」那一列点「<strong>安全配置文件管理</strong>」→ 点你的安全配置文件 → 切到「<strong>Web 设置</strong>」页签 → 点「编辑」。</p><p>你会看到四项：客户端 ID、客户端密钥、允许的源、允许返回 URL。</p><ol><li><p><strong>允许返回 URL</strong>：填 <code>https://api.你的域名/ads-auth/callback</code>，保存。（上面那项「允许的源」填你的前端地址 <code>https://www.你的域名</code> 即可。）<br>这是卖家点完"同意"之后，亚马逊把人送回来的地址。🔴 必须和后面代码里用的<strong>一字不差</strong>：https 不能写成 http，末尾不能多一个斜杠，大小写也要一样。授权失败十次里有六次是这里对不上。</p></li><li><p><strong>记下客户端 ID（Client ID）</strong>（一长串 amzn1.application-oa2-client 开头的）。它不算机密，可以直接发给 AI。</p></li><li><p><strong>客户端密钥（Client Secret）</strong>：点「显示密钥」。🔴 这个是机密，<strong>不要发到 AI 的聊天框里</strong>，先留着这个页面别关，3.3 要用。</p></li></ol><p>另外切到同一个安全配置文件的「常规」页签，把<strong>名称和 Logo</strong> 改得正式一点。卖家点"同意"的那个页面上会显示"某某应用请求访问你的广告数据"，别让它显示"测试 1"。</p><h3>3.3 把密钥交给服务器（你不用自己登服务器）</h3><p>你不需要会操作服务器。做法是：<strong>AI 在你电脑上生成一个待填的小文件 → 你用记事本打开、把密钥粘进去保存 → AI 把文件传到服务器 → AI 删掉你电脑上的那一份。</strong> 全程密钥不经过聊天框，AI 也不打开看。</p><p>这一步放在下面的「第 2 段」指令里，AI 会带着你做，这里先知道有这么回事。</p><hr><h2>4. 先看懂：一次店铺授权是怎么走的</h2><p>动手之前，先把这张图看懂。AI 会写代码，但流程为什么这么设计，你得自己明白。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">① 你打开紫鸟，进【这个店铺自己的浏览器环境】，在里面登录你的工作台，打开「店铺授权」页
+        ↓
+② 点"添加店铺"，填店铺别名、选区域 → 后端生成一条授权链接（里面带一个一次性的"暗号"）
+        ↓
+③ 弹窗提醒你确认"现在是不是在这个店铺的紫鸟环境里" → 你点「复制链接」
+   → 在同一个紫鸟浏览器里新开标签页，粘贴打开
+        ↓
+④ 亚马逊让你用卖家账号登录（紫鸟里一般已经登着），显示"某某应用请求访问"→ 你点同意
+        ↓
+⑤ 亚马逊把浏览器送回你的回调地址，带着一个"授权码"和那个暗号
+        ↓
+⑥ 后端核对暗号 → 🔴 从服务器拿授权码去亚马逊换"长期令牌"
+        ↓
+⑦ 后端把长期令牌加密存进自建库 → 🔴 从服务器去亚马逊查这个店铺有哪些站点 → 存库
+        ↓
+⑧ 回到「店铺授权」页，自动刷出这个店铺和它的各个站点
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>三重保险：防止在错的环境里授权</h3><p>卖家账号只能出现在紫鸟的店铺环境里。万一你在普通浏览器里打开了授权链接，亚马逊会让你登录卖家账号——你一登，这个店铺就在一个陌生环境里留下了登录记录。所以这里设了三道保险：</p><ol><li><p><strong>第一道：整个授权操作都在紫鸟里做。</strong> 不是"在外面生成链接、再拿进紫鸟"，而是直接在紫鸟的店铺环境里登录工作台、打开授权页。人已经在对的环境里了，后面怎么点都不会出圈。</p></li><li><p><strong>第二道：弹窗确认。</strong> 点"添加店铺"后，弹窗用醒目的字问你："你现在是在【店铺别名】的紫鸟环境里吗？"要你勾选确认，才显示链接。</p></li><li><p><strong>第三道：只给复制，不给跳转。</strong> 链接只能复制，不做成"点击直接打开"的按钮。万一你是在本地普通浏览器里点到这一步的，手一滑也不会直接跳去亚马逊登录页。</p></li></ol><h3>那个"暗号"（state）是干什么的？</h3><p>第⑤步，是亚马逊把浏览器"送"回你的回调地址，这只是一次普通的页面跳转，<strong>不带你工作台的登录凭证</strong>。所以后端收到这次请求时，并不知道"这是谁、这次授权该记到哪个租户名下"。靠的就是这个暗号：第②步生成链接时，后端记下"这个暗号 = 某某租户、某某人、某某店铺别名"；第⑥步收到暗号，一查就知道是谁的。</p><p>所以暗号必须：足够长的随机串、30 分钟过期、用一次就作废。不然别人捡到链接，就能把他的店铺挂到你名下，或者反过来。</p><h3>五样东西，分清是什么、干什么用的</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>打个比方</p></th><th class="tiptap-table-header"><p>谁发的</p></th><th class="tiptap-table-header"><p>干什么用</p></th><th class="tiptap-table-header"><p>寿命</p></th><th class="tiptap-table-header"><p>放哪</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>Client ID</strong></p></td><td class="tiptap-table-cell"><p>你这个应用的"工号"</p></td><td class="tiptap-table-cell"><p>开发者后台，建安全配置文件时就有</p></td><td class="tiptap-table-cell"><p>每次找亚马逊办事都要报工号，说明"我是哪个应用"</p></td><td class="tiptap-table-cell"><p>长期</p></td><td class="tiptap-table-cell"><p>服务器 .env。不算机密</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Client Secret</strong></p></td><td class="tiptap-table-cell"><p>工号对应的"密码"</p></td><td class="tiptap-table-cell"><p>同上</p></td><td class="tiptap-table-cell"><p>换令牌时证明"我真的是这个应用，不是冒充的"</p></td><td class="tiptap-table-cell"><p>亚马逊要求按年更换</p></td><td class="tiptap-table-cell"><p>🔴 只在服务器 .env</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>授权码（code）</strong></p></td><td class="tiptap-table-cell"><p>一次性的"取件码"</p></td><td class="tiptap-table-cell"><p>卖家点同意后，亚马逊放在回调地址里送回来</p></td><td class="tiptap-table-cell"><p>只有一个用途：拿去换长期令牌。它本身什么接口都调不了</p></td><td class="tiptap-table-cell"><p>几分钟，用一次就废</p></td><td class="tiptap-table-cell"><p>不存，拿到立刻用掉</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>长期令牌（refresh token）</strong></p></td><td class="tiptap-table-cell"><p>卖家发给你的"长期门禁卡"</p></td><td class="tiptap-table-cell"><p>用取件码 + 工号 + 密码，从服务器向亚马逊换来</p></td><td class="tiptap-table-cell"><p>证明"这个店铺的卖家同意过我访问"。🔴 它<strong>不能直接拿去调接口</strong>，唯一用途是换下面的临时通行证</p></td><td class="tiptap-table-cell"><p>🔴 <strong>从同意那天起 365 天固定过期</strong>（亚马逊 2026 年新政策，用不用都过期），到期必须去紫鸟里重新同意一次</p></td><td class="tiptap-table-cell"><p>🔴 加密后存自建库。<strong>授权时间、到期时间一起存</strong></p></td></tr><tr><td class="tiptap-table-cell"><p><strong>临时令牌（access token）</strong></p></td><td class="tiptap-table-cell"><p>当场有效的"临时通行证"</p></td><td class="tiptap-table-cell"><p>用门禁卡向亚马逊换来</p></td><td class="tiptap-table-cell"><p><strong>真正调接口时出示的就是它</strong>：查站点、拉报表、以后改竞价，每个请求都带着它</p></td><td class="tiptap-table-cell"><p>1 小时</p></td><td class="tiptap-table-cell"><p>🔴 <strong>程序自动获取</strong>：每次调接口前看一眼，快过期就用门禁卡自动换张新的，存在内存里用。绝不手动复制粘贴</p></td></tr></table></div><p>一句话串起来：<strong>工号和密码证明"我是谁"，取件码换门禁卡，门禁卡换通行证，通行证才能进门办事。</strong></p><p><strong>区域</strong>：亚马逊广告分三个大区，授权地址、换令牌地址、接口地址各不一样。北美（美加墨巴）一套，欧洲一套，远东（日本、澳洲等）一套。先只做你店铺所在的那个区，具体地址让 AI 去官方文档查（第 1 段就干这个）。</p><hr><h2>5. 店铺授权页长什么样</h2><p>这一页<strong>不用自己发明</strong>，市面上的 ERP（积加、领星、赛狐……）都有"店铺授权"页，交互都差不多。第 5 段指令里，AI 会先让你去截图对标。</p><p>但有几样东西是我要求你的授权页上必须有的：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>列</p></th><th class="tiptap-table-header"><p>为什么要有</p></th></tr><tr><td class="tiptap-table-cell"><p>店铺别名</p></td><td class="tiptap-table-cell"><p>你自己起的名字，团队一眼认得出</p></td></tr><tr><td class="tiptap-table-cell"><p>授权类型：<strong>广告 API / SP-API</strong></p></td><td class="tiptap-table-cell"><p>🔴 现在只做广告 API，但表格和数据库从第一天就把"授权类型"留出来。以后打通 SP-API，授权也做在这同一页，同一个店铺两种授权、各有各的授权时间，不用再造一页</p></td></tr><tr><td class="tiptap-table-cell"><p>区域、卖家编号</p></td><td class="tiptap-table-cell"><p>授权回来自动带出</p></td></tr><tr><td class="tiptap-table-cell"><p>站点列表（US / CA / MX…）+ 每个站点一个<strong>同步开关</strong></p></td><td class="tiptap-table-cell"><p>授权回来的站点默认<strong>不同步</strong>，打开哪个才拉哪个的数据</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>授权时间、到期时间、剩余天数</strong></p></td><td class="tiptap-table-cell"><p>365 天固定过期。到期前 30 天标黄、过期标红。这一列能救命</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>服务器 IP</strong></p></td><td class="tiptap-table-cell"><p>这个店铺的数据是从哪台服务器去请求亚马逊的。一套系统多店铺（方案 A）的，所有行同一个 IP；一店一机（方案 B）的，每行各是各的。写在页面上，哪个店铺走哪台机一目了然</p></td></tr><tr><td class="tiptap-table-cell"><p>状态</p></td><td class="tiptap-table-cell"><p>正常 / 即将到期 / 已过期 / 授权失败</p></td></tr><tr><td class="tiptap-table-cell"><p>操作</p></td><td class="tiptap-table-cell"><p>重新授权、停用</p></td></tr></table></div><hr><h2>6. 六段指令</h2><p>先说明三个固定的文件名，整个系列都用它们。名字是我帮你起好的，<strong>你和你的 AI 都按这个名字找，别改</strong>：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>文件名</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>谁建的</p></th></tr><tr><td class="tiptap-table-cell"><p><code>亚马逊工作台-项目记忆.md</code></p></td><td class="tiptap-table-cell"><p>整个工作台的总账：服务器、库、桶、域名、页面各是什么</p></td><td class="tiptap-table-cell"><p>四件套那篇建的</p></td></tr><tr><td class="tiptap-table-cell"><p><code>Ads-API-接口速查.md</code></p></td><td class="tiptap-table-cell"><p>这篇第 1 段建。授权相关接口的官方说法 + 你自己实测的结果 + 报错对照</p></td><td class="tiptap-table-cell"><p>这篇</p></td></tr><tr><td class="tiptap-table-cell"><p><code>记忆-Ads授权页打通.md</code></p></td><td class="tiptap-table-cell"><p>这篇最后一段建。这次做了什么、踩了什么坑、以后怎么重新授权、出错先查哪</p></td><td class="tiptap-table-cell"><p>这篇</p></td></tr></table></div><p>为什么要有「接口速查」：AI 写亚马逊接口，很多是凭印象写的，地址、参数、报错含义经常记错。让它<strong>先去读官方文档，把要用的接口抄成一份速查存在本地</strong>，写代码时照着速查写，报错时先翻速查和文档自己查原因——而不是瞎猜，也不用每次都跑来问我。先读文档、再实测、把实测结果写回速查：文档告诉你"应该是什么样"，实测告诉你"实际是什么样"，两样都留底，以后备用。</p><h3>启动提示词（第一个发，只发一次）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【Ads-API 打通】启动说明。先读完，不要动手。
+
+先在我的本地项目目录里找到文件 亚马逊工作台-项目记忆.md 和后端的 README.md，读完用 5 句话复述我现有的四件套
+（服务器、自建 PostgreSQL 数据库、Supabase 登录与租户、后端 features/ 目录规矩、OSS 两个桶、前端怎么上传）。
+如果找不到 亚马逊工作台-项目记忆.md：先找有没有内容类似的文件（比如叫"项目记忆"的），告诉我它的名字和位置，
+由我决定是否改名成 亚马逊工作台-项目记忆.md。不许自己新建一份空的顶替。
+
+这次的目标：在现有四件套上，打通亚马逊广告 API 的店铺授权。终点是：我在工作台的「店铺授权」页添加一个店铺，
+走完授权后，页面上列出这个店铺的各个站点，并显示授权时间、到期时间、服务器 IP。
+
+一、全图：共 6 段，我会一段一段发给你
+  第 1 段 读官方文档，建接口速查   留底：Ads-API-接口速查.md                      状态→「速查就绪」
+  第 2 段 密钥上服务器 + 数据表 + 令牌库  留底：.env 新增项、4 张表、加密存取、临时令牌自动续期  状态→「令牌库就绪」
+  第 3 段 授权接口                 留底：生成授权链接、回调兑换、查站点入库        状态→「授权接口就绪」
+  第 4 段 前端壳：菜单页            留底：登录后进入带左侧菜单的工作台              状态→「菜单页就绪」
+  第 5 段 店铺授权页                留底：添加店铺、三重保险、列表、到期提醒         状态→「授权页就绪」
+  第 6 段 真授权一次 + 验收 + 存记忆  留底：一个真实店铺授权成功；记忆-Ads授权页打通.md  状态→「Ads-API 已打通」
+
+二、铁律（每一段都适用，违反任何一条都要先停下告诉我）
+  1. 🔴 所有发给亚马逊接口的请求（换令牌、查站点、以后的一切接口）只允许从服务器发出。
+     不许在我的本地电脑上运行任何会请求亚马逊接口的脚本或命令，验证、调试也一律在服务器上做。
+     （在本地打开亚马逊的官方文档网页阅读，不算请求接口，可以。）
+  2. 密钥类的值（Client Secret、加密密钥等）不经过聊天框：你生成待填文件，我用记事本填，你上传到服务器后删除本地那份。
+     你不要打开、打印、复述这个文件的内容，也不要把密钥写进代码、日志、任何记忆文件。
+  3. 长期令牌（refresh token）必须加密后才能存库；任何接口、日志、页面都不许输出令牌明文。
+  4. 写任何亚马逊接口的代码之前，先翻 Ads-API-接口速查.md；速查里没有的，先去官方文档查清楚、补进速查，再写。不许凭印象写。
+     遇到亚马逊返回的报错：先查速查里的报错对照，再查官方文档，把原因和出处告诉我；确实查不到再说"不确定"。
+  5. 沿用后端现有规矩：一个功能一个文件夹；验登录用现成的公共环节；租户编号由后端自己查，不用前端传的；
+     每张业务表带租户编号，每条查询带租户条件。
+  6. 每段只推进一站。收到某一段先核对"前提"，对不上就停下告诉我，不许提前做后面的段。
+  7. 每做一步先用一句人话告诉我这一步是干什么的。同一个问题试 2 次不行就停下问我。
+
+三、记忆与进度
+  在 亚马逊工作台-项目记忆.md 里新开一节「广告 API」，写清：安全配置文件名称、Client ID、回调地址、区域、
+  相关的表、相关的后端文件夹、前端页面各是什么放在哪，以及另外两份文件（接口速查、授权页打通记忆）的位置。
+  每段验收后主动更新并提醒我看。进度记录沿用四行格式：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：复述四件套现状，复述 6 段路线图，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：读官方文档，建接口速查</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 6 段：读官方文档，建接口速查。
+前提：启动说明已读，亚马逊工作台-项目记忆.md 已找到。
+这一段只读文档、写速查，不写任何代码，不请求任何亚马逊接口。做到"我确认速查"就停。
+
+请去亚马逊广告 API 的官方文档站（advertising.amazon.com/API/docs）读下面这些内容，
+然后在我的本地项目目录建文件 Ads-API-接口速查.md：
+1. 授权流程（Login with Amazon 授权码流程）：授权链接怎么拼、每个参数是什么意思、scope 怎么写、state 是什么。
+2. 用授权码换长期令牌、用长期令牌换临时令牌：请求地址、请求方式、参数、返回里每个字段的含义、临时令牌的有效期。
+3. 三个大区（北美 / 欧洲 / 远东）各自的：授权地址、换令牌地址、接口地址。做成一张对照表。
+4. 查站点接口（profiles）：地址、必带的请求头（哪些头、各填什么）、返回里每个字段的含义（站点编号、国家、币种、时区、卖家编号、账号类型）。
+5. 长期令牌的过期政策（2026 年更新的那条：从同意之日起固定多久过期），原文怎么说。
+6. 报错对照表：授权和换令牌阶段常见的报错（如 invalid_grant、invalid_client、unauthorized_client、redirect_uri 不匹配、
+   401、403、429 等），每个写清：什么意思、最常见的原因、该怎么处理。
+7. 限流说明：被限流时返回什么、应该怎么等待重试。
+
+速查的格式要求：
+- 每一条后面附官方文档的链接和你查阅的日期；
+- 每个接口留一个空的「实测记录」小节，以后在服务器上实测到的真实返回、和文档不一致的地方，都写回这里；
+- 文档里没写清、你不确定的地方，明确标"不确定"，不许编。
+
+验收：把速查的目录和区域对照表念给我听；我随口问你一个报错（比如 invalid_grant），你能从速查里答出含义和最常见原因。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（第 1 段／建接口速查／留底=Ads-API-接口速查.md，状态=速查就绪／下一段=第 2 段），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：密钥上服务器 + 数据表 + 令牌库</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 6 段：密钥上服务器 + 数据表 + 令牌库。
+前提：进度记录里第 1 段已完成，状态=速查就绪；四件套已上线（https://api.【域名】 能访问、后端验登录可用）；
+我已在开发者后台把「允许的返回 URL」设为 https://api.【域名】/ads-auth/callback；我的 Client ID 是【】。
+这一段不写任何对外接口，做到"验收通过"就停。
+
+一、先把密钥交给服务器（我不会操作服务器，你带我做）
+1. 在我本地项目目录生成一个文件 待填-env新增项.txt，内容是三行：
+   ADS_CLIENT_ID=（你直接替我填好）
+   ADS_CLIENT_SECRET=
+   TOKEN_ENCRYPT_KEY=（你在本地生成一个足够长的随机密钥，直接填好，不要显示给我看，也不要记到别处）
+   同时确认这个文件名已经加进 .gitignore。
+2. 告诉我："请用记事本打开 待填-env新增项.txt，把开发者后台『显示密钥』里的 Client Secret 粘到 ADS_CLIENT_SECRET= 后面，保存关闭，然后回我一句'填好了'。"
+3. 我回复后：你把这三行追加到服务器 /srv/app/.env 的末尾（不要覆盖原有内容），确认文件权限仍是只有所有者可读写；
+   然后只检查"这三个变量名在服务器 .env 里都存在且值不为空"，🔴 不要打印它们的值。
+4. 删除我本地的 待填-env新增项.txt，并告诉我已删除。从此这些密钥只存在于服务器上。
+
+二、建表（先给我看设计，我确认后再建；字段含义以接口速查为准）
+   - 店铺授权表：租户编号、店铺别名、授权类型（现在只有"广告 API"，但这一列必须有，以后要加"SP-API"）、
+     区域、卖家编号、加密后的长期令牌、授权时间、到期时间、状态、服务器 IP、创建人。
+   - 站点表：属于哪条店铺授权、站点（US/CA…）、站点编号、币种、时区、是否同步（默认否）。
+   - 授权暗号表：暗号、租户编号、店铺别名、区域、创建人、过期时间（30 分钟）、是否已使用、授权结果。
+   - 区域对照：直接用接口速查里那张表，做成代码里的常量即可。
+
+三、写令牌库（后端一个公共模块，以后所有广告功能复用）
+   - 加密、解密长期令牌（AES-256-GCM，密钥读 .env 的 TOKEN_ENCRYPT_KEY）。
+   - "取临时令牌"函数：输入店铺授权编号 → 先看内存缓存，没过期直接用；快过期（留 5 分钟余量）就用长期令牌换新的并缓存。
+     🔴 以后任何地方要调亚马逊接口，都只许通过这个函数取令牌，不许各写各的。
+   - 长期令牌已过到期时间 → 不去请求亚马逊，直接把状态改成"已过期"并返回明确的错误。
+   - 到期时间怎么算，以接口速查里"过期政策"那一条为准。
+   - 服务器 IP：让服务器自己查一次自己的公网出口 IP 存进配置，授权入库时自动写入，不要手填。
+
+验收：服务器 .env 里三个新变量都在（只报有无，不报值）；本地待填文件已删除；4 张表建好给我看结构；
+在服务器上跑一个小测试：随便一段文字加密 → 存库 → 取出 → 解密，前后一致，而库里看到的是乱码。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=令牌库就绪／下一段=第 3 段 授权接口），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：授权接口</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 6 段：授权接口。
+前提：进度记录里第 2 段已完成，状态=令牌库就绪。
+这一段只写后端接口，不写页面。做到"验收通过"就停。这时还没有真店铺授权，所以验收只测"该拒绝的都拒绝了"，这是计划内的，不是没做完。
+写之前先翻 Ads-API-接口速查.md，链接怎么拼、换令牌怎么请求、查站点带什么头，全部照速查写。
+
+请按现有规矩新建功能文件夹（例如 features/ads-auth/ads-auth.js），并让 nginx 把 /ads-auth/ 也转发给后端。写这几个接口：
+1. 【要登录】生成授权链接：输入店铺别名、区域 → 生成一个暗号（足够长的随机串），连同租户编号、别名、区域、创建人、
+   30 分钟后的过期时间存进授权暗号表 → 按该区域的授权地址拼出授权链接返回。
+   回调地址必须与开发者后台填的一字不差：https://api.【域名】/ads-auth/callback
+2. 【不要登录】回调 GET /ads-auth/callback：亚马逊会带着授权码和暗号把浏览器送到这里。
+   🔴 这是一次普通的页面跳转，不带我工作台的登录凭证，所以这里不能验登录，身份完全靠暗号认：
+   a. 查暗号：不存在 / 已过期 / 已使用 → 显示"授权链接已失效，请回工作台重新生成"，结束；
+   b. 立刻把暗号标记为已使用；
+   c. 🔴 从服务器拿授权码去该区域的换令牌地址换长期令牌；
+   d. 用令牌库加密，连同授权时间、到期时间、服务器 IP、租户编号、别名，写入店铺授权表；
+   e. 🔴 从服务器调查站点接口，把返回的每个站点写入站点表，默认不同步；
+      一次授权可能带出不止一个卖家编号，按卖家编号分组，各建一条店铺授权；
+   f. 同一个卖家编号重复授权 → 更新原来那条（新令牌、新授权时间、新到期时间），不新增；
+   g. 把成功或失败的结果写回授权暗号表；给浏览器显示一个极简页面："授权成功，可以关闭此页，回到店铺授权页查看"。
+      失败就显示失败原因——用接口速查的报错对照翻译成人话，不含任何令牌。
+3. 【要登录】店铺授权列表：返回本租户的店铺授权和各自的站点，带授权时间、到期时间、剩余天数、服务器 IP、状态。🔴 绝不返回令牌（加密的也不返回）。
+4. 【要登录】切换某个站点的同步开关；停用某条店铺授权。只能操作本租户的。
+5. 【要登录】查询某个暗号的授权结果（给授权页轮询用）：进行中 / 成功 / 失败及原因。
+
+验收（全部在服务器上测，给我看结果）：
+- 不登录调"生成授权链接" → 401；登录后调 → 拿到一条链接，你逐个参数给我讲一遍，并和速查对一遍；
+- 用乱编的暗号访问回调 → "链接已失效"；用真暗号 + 乱编的授权码访问回调 → 显示换令牌失败（并用人话说出原因），这个暗号再用一次 → "已失效"；
+- 店铺授权列表现在返回空，且返回内容里没有任何令牌字段；
+- 把刚才亚马逊返回的真实报错内容，写进接口速查对应接口的「实测记录」。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=授权接口就绪／下一段=第 4 段 前端壳：菜单页），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：前端壳——菜单页</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 6 段：前端壳——菜单页。
+前提：进度记录里第 3 段已完成，状态=授权接口就绪；现在前端只有登录页和测试页。
+这一段只做工作台的外壳，做到"验收通过"就停。店铺授权页是第 5 段。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的 ERP，截两张图给我：①登录后的整体界面（能看到左侧菜单和右边内容区）；②点开一个有子菜单的菜单项时的样子。"
+我发图后，你用文字复述交互逻辑（菜单在哪、怎么分组、点了之后右边怎么变、当前项怎么高亮、右上角有什么），我确认后再写。只参考交互，不照抄样式。
+
+然后带我完成：
+1. 做一个「工作台」页：左侧菜单 + 右侧内容区。登录成功后进这一页（不再进测试页）。
+2. 每个功能是一个独立的页面文件，点菜单时在右侧内容区里打开它。以后每加一个工具 = 加一个页面文件 + 菜单里加一项，互不影响。
+   把"以后怎么加一个新菜单"写进 README。
+3. 菜单先放两组：
+   - 「广告」：搜索词分析看板（先放一个"建设中"的占位页，下一篇做）
+   - 「设置」：店铺授权（第 5 段做，先占位）
+   原来的测试页挪到「设置 → 系统自检」里，别删，以后排查问题有用。
+4. 页面规矩（每个页面文件都要遵守，写进 README）：
+   - 每个页面最开头先检查登录，没登录的人直接打开任何一个页面地址，都跳回登录页；
+   - 每次向后端要数据前取最新登录凭证，收到 401 刷新重试一次；
+   - 右上角显示当前登录邮箱和退出按钮；页面底部保留备案号。
+5. 上传到 OSS 公开桶并刷新 CDN。
+
+验收：登录后进入工作台，左侧两组菜单；点「系统自检」能看到工人打卡时间；点另外两项看到占位页；
+退出登录后直接打开工作台地址或任何一个子页面地址，都被踢回登录页。
+验收通过后：更新 亚马逊工作台-项目记忆.md（前端现在有几个页面、各是什么）和进度记录（…状态=菜单页就绪／下一段=第 5 段 店铺授权页），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：店铺授权页</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 6 段：店铺授权页。
+前提：进度记录里第 4 段已完成，状态=菜单页就绪；第 3 段的授权接口可用。
+这一段只做页面，做到"验收通过"就停。真授权是第 6 段。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的 ERP，找到『店铺授权』或『店铺管理』页，截三张图给我：①店铺列表；②点『添加店铺/授权』后弹出的内容；③一个已授权店铺展开或查看详情的样子。"
+我发图后，你复述交互逻辑，我确认后再写。只参考交互，不照抄样式。
+
+然后按下面的要求做，截图里没有的也要补上：
+1. 页面顶部常驻一条提示：
+   "🔴 店铺授权请在紫鸟里操作：打开紫鸟 → 进入要授权的那个店铺的浏览器环境 → 在里面登录本工作台 → 再点添加店铺。不要在普通浏览器里做授权。"
+2. 列表的列：店铺别名｜授权类型｜区域｜卖家编号｜站点（每个站点一个同步开关）｜授权时间｜到期时间｜剩余天数｜服务器 IP｜状态｜操作（重新授权、停用）。
+   - 授权类型现在只有"广告 API"。🔴 页面结构要预留：以后同一页还要放"SP-API"授权，同一个店铺可能有两种授权、各有各的授权时间和到期时间。
+   - 剩余天数：少于 30 天标黄，已过期标红，并在页面顶部出一条提醒。
+3. 「添加店铺」弹窗，分两步：
+   第一步：填店铺别名、选区域。下面一个必须勾选的确认框：
+     "我确认：我现在是在紫鸟里【（这里显示刚填的店铺别名）】这个店铺自己的浏览器环境中操作。"
+     不勾选，"生成授权链接"按钮不可点。
+   第二步：调"生成授权链接"，显示链接和一个「复制链接」按钮，配醒目说明：
+     "请在当前这个紫鸟浏览器里新开一个标签页，粘贴打开，用卖家账号点同意。链接 30 分钟内有效，只能用一次。"
+     🔴 链接只能复制：不做成可点击的超链接，不做"直接打开"按钮，不自动跳转。
+4. 第二步显示期间，每隔几秒问一次后端这个暗号的授权结果：成功 → 自动关闭弹窗并刷新列表；失败 → 显示原因；30 分钟没结果 → 提示链接已过期。
+5. 「重新授权」走同样的两步流程，授权回来后更新原来那一行，不新增。
+6. 空状态：一个店铺都没有时，显示引导语（同第 1 条的内容）和「添加店铺」按钮。
+7. 把菜单里「店铺授权」的占位页换成它，上传并刷新 CDN。
+
+验收：打开店铺授权页看到顶部提示和空状态；点添加店铺，不勾确认框按钮点不了；勾选后生成链接，只能复制、点链接文字本身没有任何反应；关掉弹窗不报错。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=授权页就绪／下一段=第 6 段 真授权一次），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：真授权一次 + 验收 + 存记忆</h3><p>这一段一半是你自己动手。先做，再把结果告诉 AI。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：工作台账号 + 卖家账号 ｜ 环境：🔴 紫鸟里、要授权的那个店铺自己的浏览器环境
+<br class="ProseMirror-trailingBreak"></code></pre></div><p><strong>你来做：</strong></p><ol><li><p>打开<strong>紫鸟</strong>，进入要授权的那个店铺的浏览器环境。</p></li><li><p>在这个紫鸟浏览器里，打开你的工作台网址，用<strong>工作台账号</strong>登录，进「设置 → 店铺授权」。</p></li><li><p>点添加店铺 → 填别名、选区域 → 勾选确认框 → 生成链接 → 点「复制链接」。</p></li><li><p>还是在这个紫鸟浏览器里，新开一个标签页，粘贴链接打开。</p></li><li><p>亚马逊显示"【你的应用名】请求访问……"（如果让你登录，就用这个店铺的<strong>卖家账号</strong>登）→ 点同意。</p></li><li><p>页面显示"授权成功，可以关闭此页"。</p></li><li><p>切回工作台那个标签页，弹窗应该已经自动关了，列表里多了一行。</p></li></ol><p>然后把下面这段发给 AI：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 6 段：真授权一次 + 验收 + 存记忆。
+前提：进度记录里第 5 段已完成，状态=授权页就绪。我刚刚在紫鸟的店铺环境里走完了一次真实授权，结果是：【成功 / 失败，页面上显示的原话是……】
+
+一、请你在服务器上核对（🔴 不许在我本地电脑上请求亚马逊接口）：
+1. 店铺授权表多了一行：别名、区域、卖家编号、授权时间、到期时间、服务器 IP 都对；长期令牌那一列是密文。
+2. 站点表里有这个店铺的各个站点，默认都是不同步。
+3. 用令牌库的"取临时令牌"函数取一次令牌，再调一次查站点接口，确认返回 200（只告诉我状态码和站点数量，不要打印令牌）。
+4. 连续取两次临时令牌：第二次应该走缓存，没有再去请求亚马逊——给我看日志证明。
+5. 检查后端日志和 pm2 日志里，有没有出现令牌、Client Secret 的明文。有就指出来并修掉。
+6. 把这次换令牌、查站点的真实返回结构（🔴 令牌值打码）写进 Ads-API-接口速查.md 对应接口的「实测记录」，和文档不一致的地方标出来。
+如果我刚才授权失败了：先用接口速查的报错对照 + 服务器日志判断原因并告诉我出处。最常见的三种：
+回调地址和开发者后台填的不一致；Assign access 没做成功；链接超过 30 分钟或被用过。
+
+二、验收：工作台「店铺授权」页上，这个店铺一行，下面列出它的各个站点（例如 US、CA、MX），
+授权时间、到期时间、剩余天数、服务器 IP、状态"正常"都显示正确；我打开 US 站的同步开关，刷新后还是开着的。
+
+三、验收通过后，存记忆：
+1. 在我本地项目目录新建文件 记忆-Ads授权页打通.md（文件名固定，不要改），写清：
+   - 这次做了什么：6 段各留下了什么（表、后端文件夹、前端页面、nginx 改动、.env 新增了哪几个变量名——只写名字不写值）；
+   - 授权流程八步，以及"暗号"是怎么认人的；
+   - 三个账号各在什么环境登（开发者账号=开发者专用窗口；卖家账号=紫鸟店铺环境；做授权时工作台也在紫鸟里登）；
+   - 铁律：亚马逊接口只从服务器请求；取令牌只走令牌库那个函数；令牌不出现在日志和接口返回里；
+   - 这次踩过的坑和当时的报错原文、最后怎么解决的；
+   - 以后怎么重新授权、怎么加第二个店铺；
+   - 出了问题先查哪：授权暗号表的授权结果 → 后端日志 → Ads-API-接口速查.md 的报错对照 → 官方文档；
+   - 到期日：这个店铺的长期令牌哪天到期。
+2. 在 亚马逊工作台-项目记忆.md 的「广告 API」一节里，加上 记忆-Ads授权页打通.md 和 Ads-API-接口速查.md 的位置，
+   并写一句："以后凡是改店铺授权、令牌、广告接口相关的东西，先读这两份文件。"
+3. 如果你（AI）自己有长期记忆功能，也存一条名为「Ads 授权页打通」的记忆，内容是上面两份文件的位置和一句话摘要。
+4. 更新进度记录（第 6 段／真授权完成 + 记忆已存／状态=Ads-API 已打通／主线到此结束）。
+把"到期日"单独提醒我一次，让我记进日历。然后停下，不要开始拉任何报表——那是下一篇的事。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>7. 打通之后</h2><p>现在你的工作台知道了三件事：你有哪些店铺、每个店铺有哪些站点、用哪把钥匙去开门。<strong>但一行广告数据都还没拉</strong>——站点的同步开关就是为下一篇准备的。</p><p>你手上多了三份文件，以后你的 AI 每次进场先读它们，就不会失忆：<code>亚马逊工作台-项目记忆.md</code>、<code>Ads-API-接口速查.md</code>、<code>记忆-Ads授权页打通.md</code>。</p><p>两件事写进日历：</p><ol><li><p><strong>长期令牌的到期日</strong>（从同意那天起 365 天）。到期前一个月，去紫鸟里进授权页点"重新授权"，再同意一次。</p></li><li><p><strong>Client Secret 的更换日</strong>（亚马逊要求按年更换）。换的时候回到第 2 段的"密钥上服务器"流程，让 AI 带你更新服务器上的值，并只重启后端和工人这两个进程。</p></li></ol><p>多店铺怎么接，单独放在第 8 节。只有一个店铺的同学，到这里就结束了。</p><hr><h2>8. 想接多个店铺：两种情况</h2><p>先回到方案篇第 5 节看一眼你选的是哪种。🔴 不管哪种，<strong>先把第一个店铺完整跑通（做完下一篇的《搜索词分析看板》）再来加第二个</strong>。一个店铺的链路还没通就铺开 N 个，出了问题你分不清是代码的错还是部署的错。</p><h3>情况一：同一台服务器接多个店铺（方案 A，公共开发者）</h3><p><strong>怎么接：</strong> 什么都不用改。打开紫鸟 → 进<strong>店铺 2 自己的</strong>浏览器环境 → 在里面登录工作台 → 店铺授权 → 添加店铺 → 授权。列表里多一行，完事。<br>🔴 每个店铺都要进它自己的紫鸟环境去授权，别在店铺 1 的环境里授权店铺 2。</p><p><strong>数据怎么隔离：</strong> 靠的是你从第一张表就立下的规矩——</p><ul><li><p>店铺授权表里一个店铺一行，<strong>每个店铺一把自己的长期令牌</strong>，各自加密存着，取令牌只能按店铺编号取，拿不错；</p></li><li><p>自建库里每张业务表都带"租户编号 + 店铺编号 + 站点"三列，每条查询都带这几个条件；</p></li><li><p>谁能看哪个店铺，由 Supabase 的权限表说了算：运营小王只负责店铺 1，他登录后后端查出来的"可见店铺列表"里就只有店铺 1，店铺 2 的数据他一行也查不到。</p></li><li><p>多说一层：「租户」是公司/团队这一级，「店铺」是租户下面的一级。你自己公司的三个店铺 = 一个租户、三个店铺。哪天你帮朋友的公司也接进来，那是另一个租户，两边互相完全不可见。</p></li></ul><p><strong>数据怎么聚合：</strong> 数据本来就在同一个库里，聚合是白送的。以后每个看板顶部放一个店铺筛选（全部店铺 / 单个店铺），"全部"就是把条件里的店铺编号换成"我可见的全部店铺"。</p><p><strong>工人怎么拉：</strong> 一个工人，按"打开了同步开关的站点"挨个拉，店铺和店铺之间排队、留点间隔，不要同时并发去请求亚马逊。</p><h3>情况二：一个店铺一台服务器（方案 B）</h3><p>这种玩法要多搭一层"服务器管理"。先看懂结构：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">                 前端（只有一份）www.你的域名
+                 Supabase（只有一份）：登录、租户、权限、店铺登记簿、服务器登记簿
+                          │
+        ┌─────────────────┼─────────────────┐
+        ▼                 ▼                 ▼
+  服务器 1                服务器 2             服务器 3
+  api.你的域名           s2.你的域名          s3.你的域名
+  后端+工人+自建库        后端+工人+自建库      后端+工人+自建库
+  店铺 1 的令牌和数据     店铺 2 的令牌和数据   店铺 3 的令牌和数据
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>四条原则：</p><ol><li><p><strong>前端和 Supabase 只有一份</strong>，所有人还是登录同一个工作台。</p></li><li><p><strong>每台服务器是一份一模一样的程序</strong>（后端 + 工人 + 自建库），只服务一个店铺。这个店铺的令牌、数据都只在这台机上，授权时"换令牌"这个动作也是<strong>这台机自己</strong>去向亚马逊发的请求——所以亚马逊看到的，永远是"店铺 2 ↔ 服务器 2 的 IP"。</p></li><li><p><strong>每台服务器一个子域名</strong>。你现在这台就是服务器 1（api.你的域名），新买的叫 s2、s3……</p></li><li><p><strong>各台服务器验登录的方式不变</strong>：都是拿前端带来的登录凭证去同一个 Supabase 验真、查权限。所以不需要在服务器之间另外传什么密钥。</p></li></ol><p><strong>接第二个店铺的顺序：</strong></p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>步</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>谁做</p></th></tr><tr><td class="tiptap-table-cell"><p>①</p></td><td class="tiptap-table-cell"><p>买一台新服务器（规格同第一台）。同一家云、同一个备案主体下，已备案域名的子域名不用重新备案；换了云厂商要做"接入备案"</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>②</p></td><td class="tiptap-table-cell"><p>阿里云云解析 DNS 加一条 A 记录：主机记录 s2，记录值 = 新服务器的公网 IP</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>③</p></td><td class="tiptap-table-cell"><p>用「一键部署脚本」把整套程序装到新服务器上：装环境 → 拉代码 → 建库建表 → 起后端和工人 → 配 s2 子域名的 HTTPS。密钥按固定流程（待填文件 → 你填 → AI 上传 → 删本地）放上去：Client ID 和 Client Secret 跟第一台相同（同一个应用）；🔴 加密密钥、数据库密码每台机各生成各的，不要共用</p></td><td class="tiptap-table-cell"><p>AI</p></td></tr><tr><td class="tiptap-table-cell"><p>④</p></td><td class="tiptap-table-cell"><p>开发者后台 → 安全配置文件管理 → Web 设置 →「允许返回 URL」<strong>再加一条</strong> <code>https://s2.你的域名/ads-auth/callback</code>（这里可以填多条）</p></td><td class="tiptap-table-cell"><p>你，在开发者专用窗口</p></td></tr><tr><td class="tiptap-table-cell"><p>⑤</p></td><td class="tiptap-table-cell"><p>工作台「店铺授权」页 →「服务器」页签 → 添加服务器，填 s2.你的域名 → 页面去问这台机"你好了没"→ 显示：<strong>就绪 · 空闲</strong>，同时显示它的 IP 和程序版本号</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>⑥</p></td><td class="tiptap-table-cell"><p>打开紫鸟 → 进店铺 2 的环境 → 登录工作台 → 添加店铺 → <strong>选择"服务器 2（空闲）"</strong> → 生成链接 → 复制 → 同环境新标签页打开 → 同意</p></td><td class="tiptap-table-cell"><p>你，在紫鸟里</p></td></tr><tr><td class="tiptap-table-cell"><p>⑦</p></td><td class="tiptap-table-cell"><p>授权成功：令牌存进服务器 2 的库；「服务器」页签里它的状态变成 <strong>已绑定：店铺 2</strong>；店铺列表里多一行，服务器 IP 那一列显示的是服务器 2 的 IP</p></td><td class="tiptap-table-cell"><p>自动</p></td></tr></table></div><p>🔴 一台服务器只绑一个店铺：已绑定的机器，程序要拒绝第二个店铺的授权。</p><p><strong>数据怎么聚合：</strong> 前端打开看板时，按「服务器登记簿」挨个去问每台机的后端要数据（带着你的登录凭证，每台机各自验登录、各自只回自己那个店铺的数），前端把几份结果拼成一页。明细和令牌始终不离开各自的机器。店铺授权页的列表也是这么拼出来的。某台机没响应，页面上就把那个店铺标成"服务器离线"，不影响其他店铺。</p><p><strong>以后新增功能怎么办（这是方案 B 最大的代价）：</strong> 以后每做一个新功能——比如下一篇的拉搜索词报告——<strong>后端、工人、库表的改动，每一台服务器都要部署一遍</strong>；前端只有一份，改一次就行。所以必须从第二台机开始就立好规矩，不然三台机三个版本，很快就乱了：</p><ul><li><p><strong>代码只有一份源头</strong>：放一个私有代码仓库，每台机都从它拉，绝不在某台机上单独改代码；</p></li><li><p><strong>一条命令发所有机器</strong>：让 AI 写一个发布脚本，按服务器清单挨个执行"拉最新代码 → 跑库表升级脚本 → 只重启后端和工人两个进程"；</p></li><li><p><strong>库表改动必须写成可重复执行的升级脚本</strong>，不许在某台机上手工改表；</p></li><li><p><strong>版本号上墙</strong>：「服务器」页签里每台机显示当前程序版本，谁落后一眼看得见；</p></li><li><p><strong>各台机的工人错开时间跑</strong>：比如服务器 1 凌晨 3:00、服务器 2 凌晨 3:40，别所有店铺同一秒去请求亚马逊。</p></li></ul><p>方案 B 的代价就是这个：N 倍的服务器钱，加 N 倍的运维。换来的是每个店铺的令牌、数据、出口 IP 都物理隔开。对物理隔离有执念的，可以上方案 B，上面这几条规矩守住就不会乱。</p><h3>方案 B 的指令在哪</h3><p>方案 B 的三段指令（一键部署脚本 → 授权页「服务器」页签 → 新服务器上线并绑定第二个店铺），放在下一篇《搜索词分析看板》的最后。原因上面说了：先把第一个店铺从授权到看板整条线跑通，再去复制第二台机——那时候复制过去的才是一套验证过的完整程序。</p><hr><p>下一篇：《搜索词分析看板》——让工人每天去拉搜索词报告，存进自建库，在工作台上看到你自己店铺的第一张数据看板。整个系列的作业在那一篇交。</p></div></div>
+        </div>
+        <div class="milkdown-preview"><div class="tiptap-wrapper"><p>开始上手了，不要心急，一定要看完理解了，再动手，先去看13、14期再来这里动手。</p><blockquote><p>这篇从"广告 API 审批通过的那封邮件"开始，到"在你自己的店铺授权页上，看到自己店铺各个站点的广告账户"结束。</p><p>顺序就是我自己当时搭的顺序。老规矩：概念给人，操作给 AI。</p></blockquote><p><strong>做完你会得到什么：</strong> 工作台多了一个菜单页和一个「店铺授权」页。你在授权页点"添加店铺"，走完授权，就看到这个店铺的美国站、加拿大站、墨西哥站……一行一行列出来，旁边写着授权时间、到期时间、数据所在的服务器 IP。</p><img class="tiptap-image" src="https://article-images.zsxq.com/Fkfo4zzammrohtDHGpjlC9saPY4Y" alt="image.png"><p><br class="ProseMirror-trailingBreak"></p><p><strong>这篇没有作业</strong>，每段有验收点。作业放在下一篇《搜索词分析看板》一起交。</p><p><strong>谁来做这篇：</strong> 有广告 API 的同学（方案篇里的第①②种人）。前提是四件套已经齐了：没搭过的先做《AI 搭建最小四件套》，搭过的先过一遍那篇第 5 节的体检。没 API 的第③种人跳过这篇，直接等下一篇。</p><p>🔴 <strong>这篇必须有域名。</strong> 亚马逊的授权回调只认 https 开头的正式域名，不认 IP。所以四件套的第 7 段（域名上线）必须已经做完。</p><hr><h2>0. 先分清三个账号、三个环境</h2><p>这篇最容易出事的地方不是代码，是<strong>在错的地方登了错的账号</strong>。先把这张表看熟，后面每一步我都会告诉你"现在用哪个账号、在哪个环境"。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>账号</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>登哪些网站</p></th><th class="tiptap-table-header"><p>🔴 在哪个环境登</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>开发者账号</strong></p></td><td class="tiptap-table-cell"><p>你申请广告 API 时用的那个邮箱账号（一般是公司邮箱）</p></td><td class="tiptap-table-cell"><p>① 开发者后台 developer.amazon.com ② 亚马逊广告合作伙伴后台（Partner Network）advertising.amazon.com/partner-network ——两个后台是同一个账号</p></td><td class="tiptap-table-cell"><p><strong>普通电脑的「开发者专用窗口」</strong>（下面教你建）。🔴 永远不进紫鸟</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>卖家账号</strong></p></td><td class="tiptap-table-cell"><p>你店铺的卖家后台账号</p></td><td class="tiptap-table-cell"><p>卖家后台、广告后台、授权时的"同意"页</p></td><td class="tiptap-table-cell"><p>🔴 <strong>只在紫鸟里、这个店铺自己的浏览器环境里</strong>。永远不在普通浏览器登</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>工作台账号</strong></p></td><td class="tiptap-table-cell"><p>你在四件套里给自己注册的那个登录邮箱</p></td><td class="tiptap-table-cell"><p>你自己的工作台</p></td><td class="tiptap-table-cell"><p>哪里都能登。平时在普通浏览器用；<strong>做店铺授权时，要在紫鸟的店铺环境里登</strong>（第 4 节讲为什么）</p></td></tr></table></div><p><strong>建一个「开发者专用窗口」（一次性，2 分钟）：</strong> 打开电脑上的 Chrome → 点右上角头像 → 「添加」→ 新建一个用户，名字就叫"亚马逊开发者"。它是一个独立的浏览器窗口，里面干干净净，没有你的购物号、没有别的亚马逊登录。以后所有开发者账号的事，都只在这个窗口里做；这个窗口里也<strong>只登开发者账号和收批准邮件的那个邮箱</strong>，别的亚马逊账号一律不登。（不用无痕窗口，是因为无痕关掉就没了，这个专用窗口以后还要反复用。）</p><p>还有一条贯穿全篇的铁律：</p><p>🔴 <strong>所有发给亚马逊的请求，只从服务器发，绝不从你本地电脑发。</strong> 换令牌、查站点、以后拉报表，全部都是。很多教程（包括 AI 默认的做法）会让你"先在本地跑个小脚本验证一下"——不要。你本地电脑的网络今天是家里宽带、明天是公司 WiFi、后天挂着代理；而服务器的 IP 是固定的、干净的。让亚马逊看到的调用方，从第一次请求起就始终是同一个地方。验证也在服务器上验证。</p><hr><h2>1. 盘点：审批通过时，你手上应该有什么</h2><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>在哪</p></th><th class="tiptap-table-header"><p>用哪个账号、哪个环境看</p></th><th class="tiptap-table-header"><p>说明</p></th></tr><tr><td class="tiptap-table-cell"><p>开发者账号</p></td><td class="tiptap-table-cell"><p>developer.amazon.com</p></td><td class="tiptap-table-cell"><p>开发者账号 / 开发者专用窗口</p></td><td class="tiptap-table-cell"><p>后面所有"应用"的事都用它</p></td></tr><tr><td class="tiptap-table-cell"><p>安全配置文件（Security Profile）</p></td><td class="tiptap-table-cell"><p>developer.amazon.com → 右上角「控制台」→「我的设置」→「安全配置文件管理」</p></td><td class="tiptap-table-cell"><p>同上</p></td><td class="tiptap-table-cell"><p>这就是你的"应用"。申请 API 时已经建过并选过它。里面有 <strong>Client ID</strong> 和 <strong>Client Secret</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>合作伙伴后台账号（Partner Network）</p></td><td class="tiptap-table-cell"><p>advertising.amazon.com/partner-network</p></td><td class="tiptap-table-cell"><p>同上（和开发者后台是同一个账号）</p></td><td class="tiptap-table-cell"><p>你申请广告 API 的那张表单就是在这里提交的。这篇里它基本用不上，知道在哪就行</p></td></tr><tr><td class="tiptap-table-cell"><p>批准邮件</p></td><td class="tiptap-table-cell"><p>你申请时留的邮箱</p></td><td class="tiptap-table-cell"><p>在开发者专用窗口里登网页版邮箱看</p></td><td class="tiptap-table-cell"><p>标题类似 "Your Amazon Advertising API access request has been approved"，里面有 <strong>Assign access</strong> 链接。🔴 先别点，看完第 2 节再点</p></td></tr></table></div><p>🔴 常见走错的门：developer.amazon.com 里有个"添加新应用程序"（让你选图书、天气、影视分类的那个），那是应用商店的，<strong>跟广告 API 没有任何关系</strong>，别填。广告 API 的"应用"指的就是上面那个安全配置文件。</p><hr><h2>2. 把权限挂到应用上：Assign access（最容易翻车的一步）</h2><p>批准邮件里的 Assign access 链接，作用是把"广告 API 的权限"挂到你的安全配置文件上。</p><p>🔴 这个链接<strong>只能用一次，而且你在哪个浏览器窗口打开它，它就绑到那个窗口里登录着的亚马逊账号上</strong>。窗口里登的是购物号，它就绑给购物号；登的是卖家号，就绑给卖家号——绑错了，链接作废，正主永远收不到权限。</p><p>所以一步一步来，别跳：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：开发者账号 ｜ 环境：普通电脑的「开发者专用窗口」｜ 🔴 不碰紫鸟
+<br class="ProseMirror-trailingBreak"></code></pre></div><ol><li><p>打开第 0 节建的「开发者专用窗口」。</p></li><li><p>在这个窗口里打开 developer.amazon.com，用<strong>开发者账号</strong>登录。登完看一眼右上角，确认显示的是开发者账号的名字。</p></li><li><p>还是在这个窗口里，新开一个标签页，登录你收批准邮件的那个邮箱的<strong>网页版</strong>，找到批准邮件。<br>（邮件是在手机或别的邮件软件里收到的？那就在那边长按 Assign access 链接 →「复制链接地址」，发给自己，再粘贴到<strong>这个窗口</strong>的地址栏里打开。🔴 不要在手机上、邮件软件里直接点。）</p></li><li><p>在这个窗口里点 Assign access 链接。</p></li><li><p>页面会让你选一个安全配置文件 → 选你申请时用的那个 → 勾上 <code>advertising::campaign_management</code> → 点确认。</p></li><li><p>看到成功提示，这一步就完了。</p></li></ol><p>🔴 为什么不能在紫鸟里点：紫鸟的店铺环境里登着卖家账号，链接会绑到卖家账号上直接作废；而且在店铺环境里去登一个开发者账号，本身就是关联风险。</p><p><strong>点错了怎么办：</strong> 链接已经失效，自己救不回来。只能用开发者账号的邮箱给广告 API 支持团队发邮件（<a target="_blank" class="external-link" href="http://mailto:ads-api-onboarding@amazon.com">ads-api-onboarding@amazon.com</a>），说明 Assign access 链接点错了账号、请求重发。一来一回一周起步，我见过卡一个月的。所以宁可慢，别点错。</p><p>做完后，合作伙伴后台的「关联应用程序」里，状态可能一直显示"等待中"。<strong>不用管，不影响后面任何一步</strong>，它自己会过。</p><hr><h2>3. 给应用做设置，把钥匙交给服务器</h2><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：开发者账号 ｜ 环境：「开发者专用窗口」
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>3.1 先确认 api 子域名通了</h3><p>这篇里亚马逊要把人送回 <code>https://api.你的域名/...</code> 这个地址，所以 <strong>api 这个子域名必须已经解析到你的服务器，并且 https 能打开</strong>。</p><ul><li><p>四件套第 7 段里已经做过这件事。验证方法：浏览器打开 <code>https://api.你的域名/api/punch/latest</code>，出现"未授权"之类的提示（而不是打不开）就说明通了。</p></li><li><p>如果打不开：去阿里云「云解析 DNS」→ 找到你的域名 → 添加记录：<strong>记录类型 A、主机记录 api、记录值填服务器公网 IP</strong> → 保存。然后让你的 AI 回到四件套第 7 段，把 api 子域名的 HTTPS 证书配好。</p></li></ul><h3>3.2 在开发者后台做三处设置</h3><p>路径：developer.amazon.com → 右上角点「<strong>控制台</strong>」→ 第二行菜单点「<strong>我的设置</strong>」→ 展开后在「企业安全功能」那一列点「<strong>安全配置文件管理</strong>」→ 点你的安全配置文件 → 切到「<strong>Web 设置</strong>」页签 → 点「编辑」。</p><p>你会看到四项：客户端 ID、客户端密钥、允许的源、允许返回 URL。</p><ol><li><p><strong>允许返回 URL</strong>：填 <code>https://api.你的域名/ads-auth/callback</code>，保存。（上面那项「允许的源」填你的前端地址 <code>https://www.你的域名</code> 即可。）<br>这是卖家点完"同意"之后，亚马逊把人送回来的地址。🔴 必须和后面代码里用的<strong>一字不差</strong>：https 不能写成 http，末尾不能多一个斜杠，大小写也要一样。授权失败十次里有六次是这里对不上。</p></li><li><p><strong>记下客户端 ID（Client ID）</strong>（一长串 amzn1.application-oa2-client 开头的）。它不算机密，可以直接发给 AI。</p></li><li><p><strong>客户端密钥（Client Secret）</strong>：点「显示密钥」。🔴 这个是机密，<strong>不要发到 AI 的聊天框里</strong>，先留着这个页面别关，3.3 要用。</p></li></ol><p>另外切到同一个安全配置文件的「常规」页签，把<strong>名称和 Logo</strong> 改得正式一点。卖家点"同意"的那个页面上会显示"某某应用请求访问你的广告数据"，别让它显示"测试 1"。</p><h3>3.3 把密钥交给服务器（你不用自己登服务器）</h3><p>你不需要会操作服务器。做法是：<strong>AI 在你电脑上生成一个待填的小文件 → 你用记事本打开、把密钥粘进去保存 → AI 把文件传到服务器 → AI 删掉你电脑上的那一份。</strong> 全程密钥不经过聊天框，AI 也不打开看。</p><p>这一步放在下面的「第 2 段」指令里，AI 会带着你做，这里先知道有这么回事。</p><hr><h2>4. 先看懂：一次店铺授权是怎么走的</h2><p>动手之前，先把这张图看懂。AI 会写代码，但流程为什么这么设计，你得自己明白。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">① 你打开紫鸟，进【这个店铺自己的浏览器环境】，在里面登录你的工作台，打开「店铺授权」页
+        ↓
+② 点"添加店铺"，填店铺别名、选区域 → 后端生成一条授权链接（里面带一个一次性的"暗号"）
+        ↓
+③ 弹窗提醒你确认"现在是不是在这个店铺的紫鸟环境里" → 你点「复制链接」
+   → 在同一个紫鸟浏览器里新开标签页，粘贴打开
+        ↓
+④ 亚马逊让你用卖家账号登录（紫鸟里一般已经登着），显示"某某应用请求访问"→ 你点同意
+        ↓
+⑤ 亚马逊把浏览器送回你的回调地址，带着一个"授权码"和那个暗号
+        ↓
+⑥ 后端核对暗号 → 🔴 从服务器拿授权码去亚马逊换"长期令牌"
+        ↓
+⑦ 后端把长期令牌加密存进自建库 → 🔴 从服务器去亚马逊查这个店铺有哪些站点 → 存库
+        ↓
+⑧ 回到「店铺授权」页，自动刷出这个店铺和它的各个站点
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>三重保险：防止在错的环境里授权</h3><p>卖家账号只能出现在紫鸟的店铺环境里。万一你在普通浏览器里打开了授权链接，亚马逊会让你登录卖家账号——你一登，这个店铺就在一个陌生环境里留下了登录记录。所以这里设了三道保险：</p><ol><li><p><strong>第一道：整个授权操作都在紫鸟里做。</strong> 不是"在外面生成链接、再拿进紫鸟"，而是直接在紫鸟的店铺环境里登录工作台、打开授权页。人已经在对的环境里了，后面怎么点都不会出圈。</p></li><li><p><strong>第二道：弹窗确认。</strong> 点"添加店铺"后，弹窗用醒目的字问你："你现在是在【店铺别名】的紫鸟环境里吗？"要你勾选确认，才显示链接。</p></li><li><p><strong>第三道：只给复制，不给跳转。</strong> 链接只能复制，不做成"点击直接打开"的按钮。万一你是在本地普通浏览器里点到这一步的，手一滑也不会直接跳去亚马逊登录页。</p></li></ol><h3>那个"暗号"（state）是干什么的？</h3><p>第⑤步，是亚马逊把浏览器"送"回你的回调地址，这只是一次普通的页面跳转，<strong>不带你工作台的登录凭证</strong>。所以后端收到这次请求时，并不知道"这是谁、这次授权该记到哪个租户名下"。靠的就是这个暗号：第②步生成链接时，后端记下"这个暗号 = 某某租户、某某人、某某店铺别名"；第⑥步收到暗号，一查就知道是谁的。</p><p>所以暗号必须：足够长的随机串、30 分钟过期、用一次就作废。不然别人捡到链接，就能把他的店铺挂到你名下，或者反过来。</p><h3>五样东西，分清是什么、干什么用的</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>打个比方</p></th><th class="tiptap-table-header"><p>谁发的</p></th><th class="tiptap-table-header"><p>干什么用</p></th><th class="tiptap-table-header"><p>寿命</p></th><th class="tiptap-table-header"><p>放哪</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>Client ID</strong></p></td><td class="tiptap-table-cell"><p>你这个应用的"工号"</p></td><td class="tiptap-table-cell"><p>开发者后台，建安全配置文件时就有</p></td><td class="tiptap-table-cell"><p>每次找亚马逊办事都要报工号，说明"我是哪个应用"</p></td><td class="tiptap-table-cell"><p>长期</p></td><td class="tiptap-table-cell"><p>服务器 .env。不算机密</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Client Secret</strong></p></td><td class="tiptap-table-cell"><p>工号对应的"密码"</p></td><td class="tiptap-table-cell"><p>同上</p></td><td class="tiptap-table-cell"><p>换令牌时证明"我真的是这个应用，不是冒充的"</p></td><td class="tiptap-table-cell"><p>亚马逊要求按年更换</p></td><td class="tiptap-table-cell"><p>🔴 只在服务器 .env</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>授权码（code）</strong></p></td><td class="tiptap-table-cell"><p>一次性的"取件码"</p></td><td class="tiptap-table-cell"><p>卖家点同意后，亚马逊放在回调地址里送回来</p></td><td class="tiptap-table-cell"><p>只有一个用途：拿去换长期令牌。它本身什么接口都调不了</p></td><td class="tiptap-table-cell"><p>几分钟，用一次就废</p></td><td class="tiptap-table-cell"><p>不存，拿到立刻用掉</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>长期令牌（refresh token）</strong></p></td><td class="tiptap-table-cell"><p>卖家发给你的"长期门禁卡"</p></td><td class="tiptap-table-cell"><p>用取件码 + 工号 + 密码，从服务器向亚马逊换来</p></td><td class="tiptap-table-cell"><p>证明"这个店铺的卖家同意过我访问"。🔴 它<strong>不能直接拿去调接口</strong>，唯一用途是换下面的临时通行证</p></td><td class="tiptap-table-cell"><p>🔴 <strong>从同意那天起 365 天固定过期</strong>（亚马逊 2026 年新政策，用不用都过期），到期必须去紫鸟里重新同意一次</p></td><td class="tiptap-table-cell"><p>🔴 加密后存自建库。<strong>授权时间、到期时间一起存</strong></p></td></tr><tr><td class="tiptap-table-cell"><p><strong>临时令牌（access token）</strong></p></td><td class="tiptap-table-cell"><p>当场有效的"临时通行证"</p></td><td class="tiptap-table-cell"><p>用门禁卡向亚马逊换来</p></td><td class="tiptap-table-cell"><p><strong>真正调接口时出示的就是它</strong>：查站点、拉报表、以后改竞价，每个请求都带着它</p></td><td class="tiptap-table-cell"><p>1 小时</p></td><td class="tiptap-table-cell"><p>🔴 <strong>程序自动获取</strong>：每次调接口前看一眼，快过期就用门禁卡自动换张新的，存在内存里用。绝不手动复制粘贴</p></td></tr></table></div><p>一句话串起来：<strong>工号和密码证明"我是谁"，取件码换门禁卡，门禁卡换通行证，通行证才能进门办事。</strong></p><p><strong>区域</strong>：亚马逊广告分三个大区，授权地址、换令牌地址、接口地址各不一样。北美（美加墨巴）一套，欧洲一套，远东（日本、澳洲等）一套。先只做你店铺所在的那个区，具体地址让 AI 去官方文档查（第 1 段就干这个）。</p><hr><h2>5. 店铺授权页长什么样</h2><p>这一页<strong>不用自己发明</strong>，市面上的 ERP（积加、领星、赛狐……）都有"店铺授权"页，交互都差不多。第 5 段指令里，AI 会先让你去截图对标。</p><p>但有几样东西是我要求你的授权页上必须有的：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>列</p></th><th class="tiptap-table-header"><p>为什么要有</p></th></tr><tr><td class="tiptap-table-cell"><p>店铺别名</p></td><td class="tiptap-table-cell"><p>你自己起的名字，团队一眼认得出</p></td></tr><tr><td class="tiptap-table-cell"><p>授权类型：<strong>广告 API / SP-API</strong></p></td><td class="tiptap-table-cell"><p>🔴 现在只做广告 API，但表格和数据库从第一天就把"授权类型"留出来。以后打通 SP-API，授权也做在这同一页，同一个店铺两种授权、各有各的授权时间，不用再造一页</p></td></tr><tr><td class="tiptap-table-cell"><p>区域、卖家编号</p></td><td class="tiptap-table-cell"><p>授权回来自动带出</p></td></tr><tr><td class="tiptap-table-cell"><p>站点列表（US / CA / MX…）+ 每个站点一个<strong>同步开关</strong></p></td><td class="tiptap-table-cell"><p>授权回来的站点默认<strong>不同步</strong>，打开哪个才拉哪个的数据</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>授权时间、到期时间、剩余天数</strong></p></td><td class="tiptap-table-cell"><p>365 天固定过期。到期前 30 天标黄、过期标红。这一列能救命</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>服务器 IP</strong></p></td><td class="tiptap-table-cell"><p>这个店铺的数据是从哪台服务器去请求亚马逊的。一套系统多店铺（方案 A）的，所有行同一个 IP；一店一机（方案 B）的，每行各是各的。写在页面上，哪个店铺走哪台机一目了然</p></td></tr><tr><td class="tiptap-table-cell"><p>状态</p></td><td class="tiptap-table-cell"><p>正常 / 即将到期 / 已过期 / 授权失败</p></td></tr><tr><td class="tiptap-table-cell"><p>操作</p></td><td class="tiptap-table-cell"><p>重新授权、停用</p></td></tr></table></div><hr><h2>6. 六段指令</h2><p>先说明三个固定的文件名，整个系列都用它们。名字是我帮你起好的，<strong>你和你的 AI 都按这个名字找，别改</strong>：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>文件名</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>谁建的</p></th></tr><tr><td class="tiptap-table-cell"><p><code>亚马逊工作台-项目记忆.md</code></p></td><td class="tiptap-table-cell"><p>整个工作台的总账：服务器、库、桶、域名、页面各是什么</p></td><td class="tiptap-table-cell"><p>四件套那篇建的</p></td></tr><tr><td class="tiptap-table-cell"><p><code>Ads-API-接口速查.md</code></p></td><td class="tiptap-table-cell"><p>这篇第 1 段建。授权相关接口的官方说法 + 你自己实测的结果 + 报错对照</p></td><td class="tiptap-table-cell"><p>这篇</p></td></tr><tr><td class="tiptap-table-cell"><p><code>记忆-Ads授权页打通.md</code></p></td><td class="tiptap-table-cell"><p>这篇最后一段建。这次做了什么、踩了什么坑、以后怎么重新授权、出错先查哪</p></td><td class="tiptap-table-cell"><p>这篇</p></td></tr></table></div><p>为什么要有「接口速查」：AI 写亚马逊接口，很多是凭印象写的，地址、参数、报错含义经常记错。让它<strong>先去读官方文档，把要用的接口抄成一份速查存在本地</strong>，写代码时照着速查写，报错时先翻速查和文档自己查原因——而不是瞎猜，也不用每次都跑来问我。先读文档、再实测、把实测结果写回速查：文档告诉你"应该是什么样"，实测告诉你"实际是什么样"，两样都留底，以后备用。</p><h3>启动提示词（第一个发，只发一次）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【Ads-API 打通】启动说明。先读完，不要动手。
+
+先在我的本地项目目录里找到文件 亚马逊工作台-项目记忆.md 和后端的 README.md，读完用 5 句话复述我现有的四件套
+（服务器、自建 PostgreSQL 数据库、Supabase 登录与租户、后端 features/ 目录规矩、OSS 两个桶、前端怎么上传）。
+如果找不到 亚马逊工作台-项目记忆.md：先找有没有内容类似的文件（比如叫"项目记忆"的），告诉我它的名字和位置，
+由我决定是否改名成 亚马逊工作台-项目记忆.md。不许自己新建一份空的顶替。
+
+这次的目标：在现有四件套上，打通亚马逊广告 API 的店铺授权。终点是：我在工作台的「店铺授权」页添加一个店铺，
+走完授权后，页面上列出这个店铺的各个站点，并显示授权时间、到期时间、服务器 IP。
+
+一、全图：共 6 段，我会一段一段发给你
+  第 1 段 读官方文档，建接口速查   留底：Ads-API-接口速查.md                      状态→「速查就绪」
+  第 2 段 密钥上服务器 + 数据表 + 令牌库  留底：.env 新增项、4 张表、加密存取、临时令牌自动续期  状态→「令牌库就绪」
+  第 3 段 授权接口                 留底：生成授权链接、回调兑换、查站点入库        状态→「授权接口就绪」
+  第 4 段 前端壳：菜单页            留底：登录后进入带左侧菜单的工作台              状态→「菜单页就绪」
+  第 5 段 店铺授权页                留底：添加店铺、三重保险、列表、到期提醒         状态→「授权页就绪」
+  第 6 段 真授权一次 + 验收 + 存记忆  留底：一个真实店铺授权成功；记忆-Ads授权页打通.md  状态→「Ads-API 已打通」
+
+二、铁律（每一段都适用，违反任何一条都要先停下告诉我）
+  1. 🔴 所有发给亚马逊接口的请求（换令牌、查站点、以后的一切接口）只允许从服务器发出。
+     不许在我的本地电脑上运行任何会请求亚马逊接口的脚本或命令，验证、调试也一律在服务器上做。
+     （在本地打开亚马逊的官方文档网页阅读，不算请求接口，可以。）
+  2. 密钥类的值（Client Secret、加密密钥等）不经过聊天框：你生成待填文件，我用记事本填，你上传到服务器后删除本地那份。
+     你不要打开、打印、复述这个文件的内容，也不要把密钥写进代码、日志、任何记忆文件。
+  3. 长期令牌（refresh token）必须加密后才能存库；任何接口、日志、页面都不许输出令牌明文。
+  4. 写任何亚马逊接口的代码之前，先翻 Ads-API-接口速查.md；速查里没有的，先去官方文档查清楚、补进速查，再写。不许凭印象写。
+     遇到亚马逊返回的报错：先查速查里的报错对照，再查官方文档，把原因和出处告诉我；确实查不到再说"不确定"。
+  5. 沿用后端现有规矩：一个功能一个文件夹；验登录用现成的公共环节；租户编号由后端自己查，不用前端传的；
+     每张业务表带租户编号，每条查询带租户条件。
+  6. 每段只推进一站。收到某一段先核对"前提"，对不上就停下告诉我，不许提前做后面的段。
+  7. 每做一步先用一句人话告诉我这一步是干什么的。同一个问题试 2 次不行就停下问我。
+
+三、记忆与进度
+  在 亚马逊工作台-项目记忆.md 里新开一节「广告 API」，写清：安全配置文件名称、Client ID、回调地址、区域、
+  相关的表、相关的后端文件夹、前端页面各是什么放在哪，以及另外两份文件（接口速查、授权页打通记忆）的位置。
+  每段验收后主动更新并提醒我看。进度记录沿用四行格式：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：复述四件套现状，复述 6 段路线图，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：读官方文档，建接口速查</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 6 段：读官方文档，建接口速查。
+前提：启动说明已读，亚马逊工作台-项目记忆.md 已找到。
+这一段只读文档、写速查，不写任何代码，不请求任何亚马逊接口。做到"我确认速查"就停。
+
+请去亚马逊广告 API 的官方文档站（advertising.amazon.com/API/docs）读下面这些内容，
+然后在我的本地项目目录建文件 Ads-API-接口速查.md：
+1. 授权流程（Login with Amazon 授权码流程）：授权链接怎么拼、每个参数是什么意思、scope 怎么写、state 是什么。
+2. 用授权码换长期令牌、用长期令牌换临时令牌：请求地址、请求方式、参数、返回里每个字段的含义、临时令牌的有效期。
+3. 三个大区（北美 / 欧洲 / 远东）各自的：授权地址、换令牌地址、接口地址。做成一张对照表。
+4. 查站点接口（profiles）：地址、必带的请求头（哪些头、各填什么）、返回里每个字段的含义（站点编号、国家、币种、时区、卖家编号、账号类型）。
+5. 长期令牌的过期政策（2026 年更新的那条：从同意之日起固定多久过期），原文怎么说。
+6. 报错对照表：授权和换令牌阶段常见的报错（如 invalid_grant、invalid_client、unauthorized_client、redirect_uri 不匹配、
+   401、403、429 等），每个写清：什么意思、最常见的原因、该怎么处理。
+7. 限流说明：被限流时返回什么、应该怎么等待重试。
+
+速查的格式要求：
+- 每一条后面附官方文档的链接和你查阅的日期；
+- 每个接口留一个空的「实测记录」小节，以后在服务器上实测到的真实返回、和文档不一致的地方，都写回这里；
+- 文档里没写清、你不确定的地方，明确标"不确定"，不许编。
+
+验收：把速查的目录和区域对照表念给我听；我随口问你一个报错（比如 invalid_grant），你能从速查里答出含义和最常见原因。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（第 1 段／建接口速查／留底=Ads-API-接口速查.md，状态=速查就绪／下一段=第 2 段），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：密钥上服务器 + 数据表 + 令牌库</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 6 段：密钥上服务器 + 数据表 + 令牌库。
+前提：进度记录里第 1 段已完成，状态=速查就绪；四件套已上线（https://api.【域名】 能访问、后端验登录可用）；
+我已在开发者后台把「允许的返回 URL」设为 https://api.【域名】/ads-auth/callback；我的 Client ID 是【】。
+这一段不写任何对外接口，做到"验收通过"就停。
+
+一、先把密钥交给服务器（我不会操作服务器，你带我做）
+1. 在我本地项目目录生成一个文件 待填-env新增项.txt，内容是三行：
+   ADS_CLIENT_ID=（你直接替我填好）
+   ADS_CLIENT_SECRET=
+   TOKEN_ENCRYPT_KEY=（你在本地生成一个足够长的随机密钥，直接填好，不要显示给我看，也不要记到别处）
+   同时确认这个文件名已经加进 .gitignore。
+2. 告诉我："请用记事本打开 待填-env新增项.txt，把开发者后台『显示密钥』里的 Client Secret 粘到 ADS_CLIENT_SECRET= 后面，保存关闭，然后回我一句'填好了'。"
+3. 我回复后：你把这三行追加到服务器 /srv/app/.env 的末尾（不要覆盖原有内容），确认文件权限仍是只有所有者可读写；
+   然后只检查"这三个变量名在服务器 .env 里都存在且值不为空"，🔴 不要打印它们的值。
+4. 删除我本地的 待填-env新增项.txt，并告诉我已删除。从此这些密钥只存在于服务器上。
+
+二、建表（先给我看设计，我确认后再建；字段含义以接口速查为准）
+   - 店铺授权表：租户编号、店铺别名、授权类型（现在只有"广告 API"，但这一列必须有，以后要加"SP-API"）、
+     区域、卖家编号、加密后的长期令牌、授权时间、到期时间、状态、服务器 IP、创建人。
+   - 站点表：属于哪条店铺授权、站点（US/CA…）、站点编号、币种、时区、是否同步（默认否）。
+   - 授权暗号表：暗号、租户编号、店铺别名、区域、创建人、过期时间（30 分钟）、是否已使用、授权结果。
+   - 区域对照：直接用接口速查里那张表，做成代码里的常量即可。
+
+三、写令牌库（后端一个公共模块，以后所有广告功能复用）
+   - 加密、解密长期令牌（AES-256-GCM，密钥读 .env 的 TOKEN_ENCRYPT_KEY）。
+   - "取临时令牌"函数：输入店铺授权编号 → 先看内存缓存，没过期直接用；快过期（留 5 分钟余量）就用长期令牌换新的并缓存。
+     🔴 以后任何地方要调亚马逊接口，都只许通过这个函数取令牌，不许各写各的。
+   - 长期令牌已过到期时间 → 不去请求亚马逊，直接把状态改成"已过期"并返回明确的错误。
+   - 到期时间怎么算，以接口速查里"过期政策"那一条为准。
+   - 服务器 IP：让服务器自己查一次自己的公网出口 IP 存进配置，授权入库时自动写入，不要手填。
+
+验收：服务器 .env 里三个新变量都在（只报有无，不报值）；本地待填文件已删除；4 张表建好给我看结构；
+在服务器上跑一个小测试：随便一段文字加密 → 存库 → 取出 → 解密，前后一致，而库里看到的是乱码。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=令牌库就绪／下一段=第 3 段 授权接口），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：授权接口</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 6 段：授权接口。
+前提：进度记录里第 2 段已完成，状态=令牌库就绪。
+这一段只写后端接口，不写页面。做到"验收通过"就停。这时还没有真店铺授权，所以验收只测"该拒绝的都拒绝了"，这是计划内的，不是没做完。
+写之前先翻 Ads-API-接口速查.md，链接怎么拼、换令牌怎么请求、查站点带什么头，全部照速查写。
+
+请按现有规矩新建功能文件夹（例如 features/ads-auth/ads-auth.js），并让 nginx 把 /ads-auth/ 也转发给后端。写这几个接口：
+1. 【要登录】生成授权链接：输入店铺别名、区域 → 生成一个暗号（足够长的随机串），连同租户编号、别名、区域、创建人、
+   30 分钟后的过期时间存进授权暗号表 → 按该区域的授权地址拼出授权链接返回。
+   回调地址必须与开发者后台填的一字不差：https://api.【域名】/ads-auth/callback
+2. 【不要登录】回调 GET /ads-auth/callback：亚马逊会带着授权码和暗号把浏览器送到这里。
+   🔴 这是一次普通的页面跳转，不带我工作台的登录凭证，所以这里不能验登录，身份完全靠暗号认：
+   a. 查暗号：不存在 / 已过期 / 已使用 → 显示"授权链接已失效，请回工作台重新生成"，结束；
+   b. 立刻把暗号标记为已使用；
+   c. 🔴 从服务器拿授权码去该区域的换令牌地址换长期令牌；
+   d. 用令牌库加密，连同授权时间、到期时间、服务器 IP、租户编号、别名，写入店铺授权表；
+   e. 🔴 从服务器调查站点接口，把返回的每个站点写入站点表，默认不同步；
+      一次授权可能带出不止一个卖家编号，按卖家编号分组，各建一条店铺授权；
+   f. 同一个卖家编号重复授权 → 更新原来那条（新令牌、新授权时间、新到期时间），不新增；
+   g. 把成功或失败的结果写回授权暗号表；给浏览器显示一个极简页面："授权成功，可以关闭此页，回到店铺授权页查看"。
+      失败就显示失败原因——用接口速查的报错对照翻译成人话，不含任何令牌。
+3. 【要登录】店铺授权列表：返回本租户的店铺授权和各自的站点，带授权时间、到期时间、剩余天数、服务器 IP、状态。🔴 绝不返回令牌（加密的也不返回）。
+4. 【要登录】切换某个站点的同步开关；停用某条店铺授权。只能操作本租户的。
+5. 【要登录】查询某个暗号的授权结果（给授权页轮询用）：进行中 / 成功 / 失败及原因。
+
+验收（全部在服务器上测，给我看结果）：
+- 不登录调"生成授权链接" → 401；登录后调 → 拿到一条链接，你逐个参数给我讲一遍，并和速查对一遍；
+- 用乱编的暗号访问回调 → "链接已失效"；用真暗号 + 乱编的授权码访问回调 → 显示换令牌失败（并用人话说出原因），这个暗号再用一次 → "已失效"；
+- 店铺授权列表现在返回空，且返回内容里没有任何令牌字段；
+- 把刚才亚马逊返回的真实报错内容，写进接口速查对应接口的「实测记录」。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=授权接口就绪／下一段=第 4 段 前端壳：菜单页），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：前端壳——菜单页</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 6 段：前端壳——菜单页。
+前提：进度记录里第 3 段已完成，状态=授权接口就绪；现在前端只有登录页和测试页。
+这一段只做工作台的外壳，做到"验收通过"就停。店铺授权页是第 5 段。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的 ERP，截两张图给我：①登录后的整体界面（能看到左侧菜单和右边内容区）；②点开一个有子菜单的菜单项时的样子。"
+我发图后，你用文字复述交互逻辑（菜单在哪、怎么分组、点了之后右边怎么变、当前项怎么高亮、右上角有什么），我确认后再写。只参考交互，不照抄样式。
+
+然后带我完成：
+1. 做一个「工作台」页：左侧菜单 + 右侧内容区。登录成功后进这一页（不再进测试页）。
+2. 每个功能是一个独立的页面文件，点菜单时在右侧内容区里打开它。以后每加一个工具 = 加一个页面文件 + 菜单里加一项，互不影响。
+   把"以后怎么加一个新菜单"写进 README。
+3. 菜单先放两组：
+   - 「广告」：搜索词分析看板（先放一个"建设中"的占位页，下一篇做）
+   - 「设置」：店铺授权（第 5 段做，先占位）
+   原来的测试页挪到「设置 → 系统自检」里，别删，以后排查问题有用。
+4. 页面规矩（每个页面文件都要遵守，写进 README）：
+   - 每个页面最开头先检查登录，没登录的人直接打开任何一个页面地址，都跳回登录页；
+   - 每次向后端要数据前取最新登录凭证，收到 401 刷新重试一次；
+   - 右上角显示当前登录邮箱和退出按钮；页面底部保留备案号。
+5. 上传到 OSS 公开桶并刷新 CDN。
+
+验收：登录后进入工作台，左侧两组菜单；点「系统自检」能看到工人打卡时间；点另外两项看到占位页；
+退出登录后直接打开工作台地址或任何一个子页面地址，都被踢回登录页。
+验收通过后：更新 亚马逊工作台-项目记忆.md（前端现在有几个页面、各是什么）和进度记录（…状态=菜单页就绪／下一段=第 5 段 店铺授权页），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：店铺授权页</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 6 段：店铺授权页。
+前提：进度记录里第 4 段已完成，状态=菜单页就绪；第 3 段的授权接口可用。
+这一段只做页面，做到"验收通过"就停。真授权是第 6 段。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的 ERP，找到『店铺授权』或『店铺管理』页，截三张图给我：①店铺列表；②点『添加店铺/授权』后弹出的内容；③一个已授权店铺展开或查看详情的样子。"
+我发图后，你复述交互逻辑，我确认后再写。只参考交互，不照抄样式。
+
+然后按下面的要求做，截图里没有的也要补上：
+1. 页面顶部常驻一条提示：
+   "🔴 店铺授权请在紫鸟里操作：打开紫鸟 → 进入要授权的那个店铺的浏览器环境 → 在里面登录本工作台 → 再点添加店铺。不要在普通浏览器里做授权。"
+2. 列表的列：店铺别名｜授权类型｜区域｜卖家编号｜站点（每个站点一个同步开关）｜授权时间｜到期时间｜剩余天数｜服务器 IP｜状态｜操作（重新授权、停用）。
+   - 授权类型现在只有"广告 API"。🔴 页面结构要预留：以后同一页还要放"SP-API"授权，同一个店铺可能有两种授权、各有各的授权时间和到期时间。
+   - 剩余天数：少于 30 天标黄，已过期标红，并在页面顶部出一条提醒。
+3. 「添加店铺」弹窗，分两步：
+   第一步：填店铺别名、选区域。下面一个必须勾选的确认框：
+     "我确认：我现在是在紫鸟里【（这里显示刚填的店铺别名）】这个店铺自己的浏览器环境中操作。"
+     不勾选，"生成授权链接"按钮不可点。
+   第二步：调"生成授权链接"，显示链接和一个「复制链接」按钮，配醒目说明：
+     "请在当前这个紫鸟浏览器里新开一个标签页，粘贴打开，用卖家账号点同意。链接 30 分钟内有效，只能用一次。"
+     🔴 链接只能复制：不做成可点击的超链接，不做"直接打开"按钮，不自动跳转。
+4. 第二步显示期间，每隔几秒问一次后端这个暗号的授权结果：成功 → 自动关闭弹窗并刷新列表；失败 → 显示原因；30 分钟没结果 → 提示链接已过期。
+5. 「重新授权」走同样的两步流程，授权回来后更新原来那一行，不新增。
+6. 空状态：一个店铺都没有时，显示引导语（同第 1 条的内容）和「添加店铺」按钮。
+7. 把菜单里「店铺授权」的占位页换成它，上传并刷新 CDN。
+
+验收：打开店铺授权页看到顶部提示和空状态；点添加店铺，不勾确认框按钮点不了；勾选后生成链接，只能复制、点链接文字本身没有任何反应；关掉弹窗不报错。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=授权页就绪／下一段=第 6 段 真授权一次），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：真授权一次 + 验收 + 存记忆</h3><p>这一段一半是你自己动手。先做，再把结果告诉 AI。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：工作台账号 + 卖家账号 ｜ 环境：🔴 紫鸟里、要授权的那个店铺自己的浏览器环境
+<br class="ProseMirror-trailingBreak"></code></pre></div><p><strong>你来做：</strong></p><ol><li><p>打开<strong>紫鸟</strong>，进入要授权的那个店铺的浏览器环境。</p></li><li><p>在这个紫鸟浏览器里，打开你的工作台网址，用<strong>工作台账号</strong>登录，进「设置 → 店铺授权」。</p></li><li><p>点添加店铺 → 填别名、选区域 → 勾选确认框 → 生成链接 → 点「复制链接」。</p></li><li><p>还是在这个紫鸟浏览器里，新开一个标签页，粘贴链接打开。</p></li><li><p>亚马逊显示"【你的应用名】请求访问……"（如果让你登录，就用这个店铺的<strong>卖家账号</strong>登）→ 点同意。</p></li><li><p>页面显示"授权成功，可以关闭此页"。</p></li><li><p>切回工作台那个标签页，弹窗应该已经自动关了，列表里多了一行。</p></li></ol><p>然后把下面这段发给 AI：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 6 段：真授权一次 + 验收 + 存记忆。
+前提：进度记录里第 5 段已完成，状态=授权页就绪。我刚刚在紫鸟的店铺环境里走完了一次真实授权，结果是：【成功 / 失败，页面上显示的原话是……】
+
+一、请你在服务器上核对（🔴 不许在我本地电脑上请求亚马逊接口）：
+1. 店铺授权表多了一行：别名、区域、卖家编号、授权时间、到期时间、服务器 IP 都对；长期令牌那一列是密文。
+2. 站点表里有这个店铺的各个站点，默认都是不同步。
+3. 用令牌库的"取临时令牌"函数取一次令牌，再调一次查站点接口，确认返回 200（只告诉我状态码和站点数量，不要打印令牌）。
+4. 连续取两次临时令牌：第二次应该走缓存，没有再去请求亚马逊——给我看日志证明。
+5. 检查后端日志和 pm2 日志里，有没有出现令牌、Client Secret 的明文。有就指出来并修掉。
+6. 把这次换令牌、查站点的真实返回结构（🔴 令牌值打码）写进 Ads-API-接口速查.md 对应接口的「实测记录」，和文档不一致的地方标出来。
+如果我刚才授权失败了：先用接口速查的报错对照 + 服务器日志判断原因并告诉我出处。最常见的三种：
+回调地址和开发者后台填的不一致；Assign access 没做成功；链接超过 30 分钟或被用过。
+
+二、验收：工作台「店铺授权」页上，这个店铺一行，下面列出它的各个站点（例如 US、CA、MX），
+授权时间、到期时间、剩余天数、服务器 IP、状态"正常"都显示正确；我打开 US 站的同步开关，刷新后还是开着的。
+
+三、验收通过后，存记忆：
+1. 在我本地项目目录新建文件 记忆-Ads授权页打通.md（文件名固定，不要改），写清：
+   - 这次做了什么：6 段各留下了什么（表、后端文件夹、前端页面、nginx 改动、.env 新增了哪几个变量名——只写名字不写值）；
+   - 授权流程八步，以及"暗号"是怎么认人的；
+   - 三个账号各在什么环境登（开发者账号=开发者专用窗口；卖家账号=紫鸟店铺环境；做授权时工作台也在紫鸟里登）；
+   - 铁律：亚马逊接口只从服务器请求；取令牌只走令牌库那个函数；令牌不出现在日志和接口返回里；
+   - 这次踩过的坑和当时的报错原文、最后怎么解决的；
+   - 以后怎么重新授权、怎么加第二个店铺；
+   - 出了问题先查哪：授权暗号表的授权结果 → 后端日志 → Ads-API-接口速查.md 的报错对照 → 官方文档；
+   - 到期日：这个店铺的长期令牌哪天到期。
+2. 在 亚马逊工作台-项目记忆.md 的「广告 API」一节里，加上 记忆-Ads授权页打通.md 和 Ads-API-接口速查.md 的位置，
+   并写一句："以后凡是改店铺授权、令牌、广告接口相关的东西，先读这两份文件。"
+3. 如果你（AI）自己有长期记忆功能，也存一条名为「Ads 授权页打通」的记忆，内容是上面两份文件的位置和一句话摘要。
+4. 更新进度记录（第 6 段／真授权完成 + 记忆已存／状态=Ads-API 已打通／主线到此结束）。
+把"到期日"单独提醒我一次，让我记进日历。然后停下，不要开始拉任何报表——那是下一篇的事。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>7. 打通之后</h2><p>现在你的工作台知道了三件事：你有哪些店铺、每个店铺有哪些站点、用哪把钥匙去开门。<strong>但一行广告数据都还没拉</strong>——站点的同步开关就是为下一篇准备的。</p><p>你手上多了三份文件，以后你的 AI 每次进场先读它们，就不会失忆：<code>亚马逊工作台-项目记忆.md</code>、<code>Ads-API-接口速查.md</code>、<code>记忆-Ads授权页打通.md</code>。</p><p>两件事写进日历：</p><ol><li><p><strong>长期令牌的到期日</strong>（从同意那天起 365 天）。到期前一个月，去紫鸟里进授权页点"重新授权"，再同意一次。</p></li><li><p><strong>Client Secret 的更换日</strong>（亚马逊要求按年更换）。换的时候回到第 2 段的"密钥上服务器"流程，让 AI 带你更新服务器上的值，并只重启后端和工人这两个进程。</p></li></ol><p>多店铺怎么接，单独放在第 8 节。只有一个店铺的同学，到这里就结束了。</p><hr><h2>8. 想接多个店铺：两种情况</h2><p>先回到方案篇第 5 节看一眼你选的是哪种。🔴 不管哪种，<strong>先把第一个店铺完整跑通（做完下一篇的《搜索词分析看板》）再来加第二个</strong>。一个店铺的链路还没通就铺开 N 个，出了问题你分不清是代码的错还是部署的错。</p><h3>情况一：同一台服务器接多个店铺（方案 A，公共开发者）</h3><p><strong>怎么接：</strong> 什么都不用改。打开紫鸟 → 进<strong>店铺 2 自己的</strong>浏览器环境 → 在里面登录工作台 → 店铺授权 → 添加店铺 → 授权。列表里多一行，完事。<br>🔴 每个店铺都要进它自己的紫鸟环境去授权，别在店铺 1 的环境里授权店铺 2。</p><p><strong>数据怎么隔离：</strong> 靠的是你从第一张表就立下的规矩——</p><ul><li><p>店铺授权表里一个店铺一行，<strong>每个店铺一把自己的长期令牌</strong>，各自加密存着，取令牌只能按店铺编号取，拿不错；</p></li><li><p>自建库里每张业务表都带"租户编号 + 店铺编号 + 站点"三列，每条查询都带这几个条件；</p></li><li><p>谁能看哪个店铺，由 Supabase 的权限表说了算：运营小王只负责店铺 1，他登录后后端查出来的"可见店铺列表"里就只有店铺 1，店铺 2 的数据他一行也查不到。</p></li><li><p>多说一层：「租户」是公司/团队这一级，「店铺」是租户下面的一级。你自己公司的三个店铺 = 一个租户、三个店铺。哪天你帮朋友的公司也接进来，那是另一个租户，两边互相完全不可见。</p></li></ul><p><strong>数据怎么聚合：</strong> 数据本来就在同一个库里，聚合是白送的。以后每个看板顶部放一个店铺筛选（全部店铺 / 单个店铺），"全部"就是把条件里的店铺编号换成"我可见的全部店铺"。</p><p><strong>工人怎么拉：</strong> 一个工人，按"打开了同步开关的站点"挨个拉，店铺和店铺之间排队、留点间隔，不要同时并发去请求亚马逊。</p><h3>情况二：一个店铺一台服务器（方案 B）</h3><p>这种玩法要多搭一层"服务器管理"。先看懂结构：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">                 前端（只有一份）www.你的域名
+                 Supabase（只有一份）：登录、租户、权限、店铺登记簿、服务器登记簿
+                          │
+        ┌─────────────────┼─────────────────┐
+        ▼                 ▼                 ▼
+  服务器 1                服务器 2             服务器 3
+  api.你的域名           s2.你的域名          s3.你的域名
+  后端+工人+自建库        后端+工人+自建库      后端+工人+自建库
+  店铺 1 的令牌和数据     店铺 2 的令牌和数据   店铺 3 的令牌和数据
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>四条原则：</p><ol><li><p><strong>前端和 Supabase 只有一份</strong>，所有人还是登录同一个工作台。</p></li><li><p><strong>每台服务器是一份一模一样的程序</strong>（后端 + 工人 + 自建库），只服务一个店铺。这个店铺的令牌、数据都只在这台机上，授权时"换令牌"这个动作也是<strong>这台机自己</strong>去向亚马逊发的请求——所以亚马逊看到的，永远是"店铺 2 ↔ 服务器 2 的 IP"。</p></li><li><p><strong>每台服务器一个子域名</strong>。你现在这台就是服务器 1（api.你的域名），新买的叫 s2、s3……</p></li><li><p><strong>各台服务器验登录的方式不变</strong>：都是拿前端带来的登录凭证去同一个 Supabase 验真、查权限。所以不需要在服务器之间另外传什么密钥。</p></li></ol><p><strong>接第二个店铺的顺序：</strong></p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>步</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>谁做</p></th></tr><tr><td class="tiptap-table-cell"><p>①</p></td><td class="tiptap-table-cell"><p>买一台新服务器（规格同第一台）。同一家云、同一个备案主体下，已备案域名的子域名不用重新备案；换了云厂商要做"接入备案"</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>②</p></td><td class="tiptap-table-cell"><p>阿里云云解析 DNS 加一条 A 记录：主机记录 s2，记录值 = 新服务器的公网 IP</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>③</p></td><td class="tiptap-table-cell"><p>用「一键部署脚本」把整套程序装到新服务器上：装环境 → 拉代码 → 建库建表 → 起后端和工人 → 配 s2 子域名的 HTTPS。密钥按固定流程（待填文件 → 你填 → AI 上传 → 删本地）放上去：Client ID 和 Client Secret 跟第一台相同（同一个应用）；🔴 加密密钥、数据库密码每台机各生成各的，不要共用</p></td><td class="tiptap-table-cell"><p>AI</p></td></tr><tr><td class="tiptap-table-cell"><p>④</p></td><td class="tiptap-table-cell"><p>开发者后台 → 安全配置文件管理 → Web 设置 →「允许返回 URL」<strong>再加一条</strong> <code>https://s2.你的域名/ads-auth/callback</code>（这里可以填多条）</p></td><td class="tiptap-table-cell"><p>你，在开发者专用窗口</p></td></tr><tr><td class="tiptap-table-cell"><p>⑤</p></td><td class="tiptap-table-cell"><p>工作台「店铺授权」页 →「服务器」页签 → 添加服务器，填 s2.你的域名 → 页面去问这台机"你好了没"→ 显示：<strong>就绪 · 空闲</strong>，同时显示它的 IP 和程序版本号</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>⑥</p></td><td class="tiptap-table-cell"><p>打开紫鸟 → 进店铺 2 的环境 → 登录工作台 → 添加店铺 → <strong>选择"服务器 2（空闲）"</strong> → 生成链接 → 复制 → 同环境新标签页打开 → 同意</p></td><td class="tiptap-table-cell"><p>你，在紫鸟里</p></td></tr><tr><td class="tiptap-table-cell"><p>⑦</p></td><td class="tiptap-table-cell"><p>授权成功：令牌存进服务器 2 的库；「服务器」页签里它的状态变成 <strong>已绑定：店铺 2</strong>；店铺列表里多一行，服务器 IP 那一列显示的是服务器 2 的 IP</p></td><td class="tiptap-table-cell"><p>自动</p></td></tr></table></div><p>🔴 一台服务器只绑一个店铺：已绑定的机器，程序要拒绝第二个店铺的授权。</p><p><strong>数据怎么聚合：</strong> 前端打开看板时，按「服务器登记簿」挨个去问每台机的后端要数据（带着你的登录凭证，每台机各自验登录、各自只回自己那个店铺的数），前端把几份结果拼成一页。明细和令牌始终不离开各自的机器。店铺授权页的列表也是这么拼出来的。某台机没响应，页面上就把那个店铺标成"服务器离线"，不影响其他店铺。</p><p><strong>以后新增功能怎么办（这是方案 B 最大的代价）：</strong> 以后每做一个新功能——比如下一篇的拉搜索词报告——<strong>后端、工人、库表的改动，每一台服务器都要部署一遍</strong>；前端只有一份，改一次就行。所以必须从第二台机开始就立好规矩，不然三台机三个版本，很快就乱了：</p><ul><li><p><strong>代码只有一份源头</strong>：放一个私有代码仓库，每台机都从它拉，绝不在某台机上单独改代码；</p></li><li><p><strong>一条命令发所有机器</strong>：让 AI 写一个发布脚本，按服务器清单挨个执行"拉最新代码 → 跑库表升级脚本 → 只重启后端和工人两个进程"；</p></li><li><p><strong>库表改动必须写成可重复执行的升级脚本</strong>，不许在某台机上手工改表；</p></li><li><p><strong>版本号上墙</strong>：「服务器」页签里每台机显示当前程序版本，谁落后一眼看得见；</p></li><li><p><strong>各台机的工人错开时间跑</strong>：比如服务器 1 凌晨 3:00、服务器 2 凌晨 3:40，别所有店铺同一秒去请求亚马逊。</p></li></ul><p>方案 B 的代价就是这个：N 倍的服务器钱，加 N 倍的运维。换来的是每个店铺的令牌、数据、出口 IP 都物理隔开。对物理隔离有执念的，可以上方案 B，上面这几条规矩守住就不会乱。</p><h3>方案 B 的指令在哪</h3><p>方案 B 的三段指令（一键部署脚本 → 授权页「服务器」页签 → 新服务器上线并绑定第二个店铺），放在下一篇《搜索词分析看板》的最后。原因上面说了：先把第一个店铺从授权到看板整条线跑通，再去复制第二台机——那时候复制过去的才是一套验证过的完整程序。</p><hr><p>下一篇：《搜索词分析看板》——让工人每天去拉搜索词报告，存进自建库，在工作台上看到你自己店铺的第一张数据看板。整个系列的作业在那一篇交。</p></div></div>
+        <div class="tiptap-preview"><div class="tiptap-wrapper"><p>开始上手了，不要心急，一定要看完理解了，再动手，先去看13、14期再来这里动手。</p><blockquote><p>这篇从"广告 API 审批通过的那封邮件"开始，到"在你自己的店铺授权页上，看到自己店铺各个站点的广告账户"结束。</p><p>顺序就是我自己当时搭的顺序。老规矩：概念给人，操作给 AI。</p></blockquote><p><strong>做完你会得到什么：</strong> 工作台多了一个菜单页和一个「店铺授权」页。你在授权页点"添加店铺"，走完授权，就看到这个店铺的美国站、加拿大站、墨西哥站……一行一行列出来，旁边写着授权时间、到期时间、数据所在的服务器 IP。</p><img class="tiptap-image" src="https://article-images.zsxq.com/Fkfo4zzammrohtDHGpjlC9saPY4Y" alt="image.png"><p><br class="ProseMirror-trailingBreak"></p><p><strong>这篇没有作业</strong>，每段有验收点。作业放在下一篇《搜索词分析看板》一起交。</p><p><strong>谁来做这篇：</strong> 有广告 API 的同学（方案篇里的第①②种人）。前提是四件套已经齐了：没搭过的先做《AI 搭建最小四件套》，搭过的先过一遍那篇第 5 节的体检。没 API 的第③种人跳过这篇，直接等下一篇。</p><p>🔴 <strong>这篇必须有域名。</strong> 亚马逊的授权回调只认 https 开头的正式域名，不认 IP。所以四件套的第 7 段（域名上线）必须已经做完。</p><hr><h2>0. 先分清三个账号、三个环境</h2><p>这篇最容易出事的地方不是代码，是<strong>在错的地方登了错的账号</strong>。先把这张表看熟，后面每一步我都会告诉你"现在用哪个账号、在哪个环境"。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>账号</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>登哪些网站</p></th><th class="tiptap-table-header"><p>🔴 在哪个环境登</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>开发者账号</strong></p></td><td class="tiptap-table-cell"><p>你申请广告 API 时用的那个邮箱账号（一般是公司邮箱）</p></td><td class="tiptap-table-cell"><p>① 开发者后台 developer.amazon.com ② 亚马逊广告合作伙伴后台（Partner Network）advertising.amazon.com/partner-network ——两个后台是同一个账号</p></td><td class="tiptap-table-cell"><p><strong>普通电脑的「开发者专用窗口」</strong>（下面教你建）。🔴 永远不进紫鸟</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>卖家账号</strong></p></td><td class="tiptap-table-cell"><p>你店铺的卖家后台账号</p></td><td class="tiptap-table-cell"><p>卖家后台、广告后台、授权时的"同意"页</p></td><td class="tiptap-table-cell"><p>🔴 <strong>只在紫鸟里、这个店铺自己的浏览器环境里</strong>。永远不在普通浏览器登</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>工作台账号</strong></p></td><td class="tiptap-table-cell"><p>你在四件套里给自己注册的那个登录邮箱</p></td><td class="tiptap-table-cell"><p>你自己的工作台</p></td><td class="tiptap-table-cell"><p>哪里都能登。平时在普通浏览器用；<strong>做店铺授权时，要在紫鸟的店铺环境里登</strong>（第 4 节讲为什么）</p></td></tr></table></div><p><strong>建一个「开发者专用窗口」（一次性，2 分钟）：</strong> 打开电脑上的 Chrome → 点右上角头像 → 「添加」→ 新建一个用户，名字就叫"亚马逊开发者"。它是一个独立的浏览器窗口，里面干干净净，没有你的购物号、没有别的亚马逊登录。以后所有开发者账号的事，都只在这个窗口里做；这个窗口里也<strong>只登开发者账号和收批准邮件的那个邮箱</strong>，别的亚马逊账号一律不登。（不用无痕窗口，是因为无痕关掉就没了，这个专用窗口以后还要反复用。）</p><p>还有一条贯穿全篇的铁律：</p><p>🔴 <strong>所有发给亚马逊的请求，只从服务器发，绝不从你本地电脑发。</strong> 换令牌、查站点、以后拉报表，全部都是。很多教程（包括 AI 默认的做法）会让你"先在本地跑个小脚本验证一下"——不要。你本地电脑的网络今天是家里宽带、明天是公司 WiFi、后天挂着代理；而服务器的 IP 是固定的、干净的。让亚马逊看到的调用方，从第一次请求起就始终是同一个地方。验证也在服务器上验证。</p><hr><h2>1. 盘点：审批通过时，你手上应该有什么</h2><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>在哪</p></th><th class="tiptap-table-header"><p>用哪个账号、哪个环境看</p></th><th class="tiptap-table-header"><p>说明</p></th></tr><tr><td class="tiptap-table-cell"><p>开发者账号</p></td><td class="tiptap-table-cell"><p>developer.amazon.com</p></td><td class="tiptap-table-cell"><p>开发者账号 / 开发者专用窗口</p></td><td class="tiptap-table-cell"><p>后面所有"应用"的事都用它</p></td></tr><tr><td class="tiptap-table-cell"><p>安全配置文件（Security Profile）</p></td><td class="tiptap-table-cell"><p>developer.amazon.com → 右上角「控制台」→「我的设置」→「安全配置文件管理」</p></td><td class="tiptap-table-cell"><p>同上</p></td><td class="tiptap-table-cell"><p>这就是你的"应用"。申请 API 时已经建过并选过它。里面有 <strong>Client ID</strong> 和 <strong>Client Secret</strong></p></td></tr><tr><td class="tiptap-table-cell"><p>合作伙伴后台账号（Partner Network）</p></td><td class="tiptap-table-cell"><p>advertising.amazon.com/partner-network</p></td><td class="tiptap-table-cell"><p>同上（和开发者后台是同一个账号）</p></td><td class="tiptap-table-cell"><p>你申请广告 API 的那张表单就是在这里提交的。这篇里它基本用不上，知道在哪就行</p></td></tr><tr><td class="tiptap-table-cell"><p>批准邮件</p></td><td class="tiptap-table-cell"><p>你申请时留的邮箱</p></td><td class="tiptap-table-cell"><p>在开发者专用窗口里登网页版邮箱看</p></td><td class="tiptap-table-cell"><p>标题类似 "Your Amazon Advertising API access request has been approved"，里面有 <strong>Assign access</strong> 链接。🔴 先别点，看完第 2 节再点</p></td></tr></table></div><p>🔴 常见走错的门：developer.amazon.com 里有个"添加新应用程序"（让你选图书、天气、影视分类的那个），那是应用商店的，<strong>跟广告 API 没有任何关系</strong>，别填。广告 API 的"应用"指的就是上面那个安全配置文件。</p><hr><h2>2. 把权限挂到应用上：Assign access（最容易翻车的一步）</h2><p>批准邮件里的 Assign access 链接，作用是把"广告 API 的权限"挂到你的安全配置文件上。</p><p>🔴 这个链接<strong>只能用一次，而且你在哪个浏览器窗口打开它，它就绑到那个窗口里登录着的亚马逊账号上</strong>。窗口里登的是购物号，它就绑给购物号；登的是卖家号，就绑给卖家号——绑错了，链接作废，正主永远收不到权限。</p><p>所以一步一步来，别跳：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：开发者账号 ｜ 环境：普通电脑的「开发者专用窗口」｜ 🔴 不碰紫鸟
+<br class="ProseMirror-trailingBreak"></code></pre></div><ol><li><p>打开第 0 节建的「开发者专用窗口」。</p></li><li><p>在这个窗口里打开 developer.amazon.com，用<strong>开发者账号</strong>登录。登完看一眼右上角，确认显示的是开发者账号的名字。</p></li><li><p>还是在这个窗口里，新开一个标签页，登录你收批准邮件的那个邮箱的<strong>网页版</strong>，找到批准邮件。<br>（邮件是在手机或别的邮件软件里收到的？那就在那边长按 Assign access 链接 →「复制链接地址」，发给自己，再粘贴到<strong>这个窗口</strong>的地址栏里打开。🔴 不要在手机上、邮件软件里直接点。）</p></li><li><p>在这个窗口里点 Assign access 链接。</p></li><li><p>页面会让你选一个安全配置文件 → 选你申请时用的那个 → 勾上 <code>advertising::campaign_management</code> → 点确认。</p></li><li><p>看到成功提示，这一步就完了。</p></li></ol><p>🔴 为什么不能在紫鸟里点：紫鸟的店铺环境里登着卖家账号，链接会绑到卖家账号上直接作废；而且在店铺环境里去登一个开发者账号，本身就是关联风险。</p><p><strong>点错了怎么办：</strong> 链接已经失效，自己救不回来。只能用开发者账号的邮箱给广告 API 支持团队发邮件（<a target="_blank" class="external-link" href="http://mailto:ads-api-onboarding@amazon.com">ads-api-onboarding@amazon.com</a>），说明 Assign access 链接点错了账号、请求重发。一来一回一周起步，我见过卡一个月的。所以宁可慢，别点错。</p><p>做完后，合作伙伴后台的「关联应用程序」里，状态可能一直显示"等待中"。<strong>不用管，不影响后面任何一步</strong>，它自己会过。</p><hr><h2>3. 给应用做设置，把钥匙交给服务器</h2><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：开发者账号 ｜ 环境：「开发者专用窗口」
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>3.1 先确认 api 子域名通了</h3><p>这篇里亚马逊要把人送回 <code>https://api.你的域名/...</code> 这个地址，所以 <strong>api 这个子域名必须已经解析到你的服务器，并且 https 能打开</strong>。</p><ul><li><p>四件套第 7 段里已经做过这件事。验证方法：浏览器打开 <code>https://api.你的域名/api/punch/latest</code>，出现"未授权"之类的提示（而不是打不开）就说明通了。</p></li><li><p>如果打不开：去阿里云「云解析 DNS」→ 找到你的域名 → 添加记录：<strong>记录类型 A、主机记录 api、记录值填服务器公网 IP</strong> → 保存。然后让你的 AI 回到四件套第 7 段，把 api 子域名的 HTTPS 证书配好。</p></li></ul><h3>3.2 在开发者后台做三处设置</h3><p>路径：developer.amazon.com → 右上角点「<strong>控制台</strong>」→ 第二行菜单点「<strong>我的设置</strong>」→ 展开后在「企业安全功能」那一列点「<strong>安全配置文件管理</strong>」→ 点你的安全配置文件 → 切到「<strong>Web 设置</strong>」页签 → 点「编辑」。</p><p>你会看到四项：客户端 ID、客户端密钥、允许的源、允许返回 URL。</p><ol><li><p><strong>允许返回 URL</strong>：填 <code>https://api.你的域名/ads-auth/callback</code>，保存。（上面那项「允许的源」填你的前端地址 <code>https://www.你的域名</code> 即可。）<br>这是卖家点完"同意"之后，亚马逊把人送回来的地址。🔴 必须和后面代码里用的<strong>一字不差</strong>：https 不能写成 http，末尾不能多一个斜杠，大小写也要一样。授权失败十次里有六次是这里对不上。</p></li><li><p><strong>记下客户端 ID（Client ID）</strong>（一长串 amzn1.application-oa2-client 开头的）。它不算机密，可以直接发给 AI。</p></li><li><p><strong>客户端密钥（Client Secret）</strong>：点「显示密钥」。🔴 这个是机密，<strong>不要发到 AI 的聊天框里</strong>，先留着这个页面别关，3.3 要用。</p></li></ol><p>另外切到同一个安全配置文件的「常规」页签，把<strong>名称和 Logo</strong> 改得正式一点。卖家点"同意"的那个页面上会显示"某某应用请求访问你的广告数据"，别让它显示"测试 1"。</p><h3>3.3 把密钥交给服务器（你不用自己登服务器）</h3><p>你不需要会操作服务器。做法是：<strong>AI 在你电脑上生成一个待填的小文件 → 你用记事本打开、把密钥粘进去保存 → AI 把文件传到服务器 → AI 删掉你电脑上的那一份。</strong> 全程密钥不经过聊天框，AI 也不打开看。</p><p>这一步放在下面的「第 2 段」指令里，AI 会带着你做，这里先知道有这么回事。</p><hr><h2>4. 先看懂：一次店铺授权是怎么走的</h2><p>动手之前，先把这张图看懂。AI 会写代码，但流程为什么这么设计，你得自己明白。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">① 你打开紫鸟，进【这个店铺自己的浏览器环境】，在里面登录你的工作台，打开「店铺授权」页
+        ↓
+② 点"添加店铺"，填店铺别名、选区域 → 后端生成一条授权链接（里面带一个一次性的"暗号"）
+        ↓
+③ 弹窗提醒你确认"现在是不是在这个店铺的紫鸟环境里" → 你点「复制链接」
+   → 在同一个紫鸟浏览器里新开标签页，粘贴打开
+        ↓
+④ 亚马逊让你用卖家账号登录（紫鸟里一般已经登着），显示"某某应用请求访问"→ 你点同意
+        ↓
+⑤ 亚马逊把浏览器送回你的回调地址，带着一个"授权码"和那个暗号
+        ↓
+⑥ 后端核对暗号 → 🔴 从服务器拿授权码去亚马逊换"长期令牌"
+        ↓
+⑦ 后端把长期令牌加密存进自建库 → 🔴 从服务器去亚马逊查这个店铺有哪些站点 → 存库
+        ↓
+⑧ 回到「店铺授权」页，自动刷出这个店铺和它的各个站点
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>三重保险：防止在错的环境里授权</h3><p>卖家账号只能出现在紫鸟的店铺环境里。万一你在普通浏览器里打开了授权链接，亚马逊会让你登录卖家账号——你一登，这个店铺就在一个陌生环境里留下了登录记录。所以这里设了三道保险：</p><ol><li><p><strong>第一道：整个授权操作都在紫鸟里做。</strong> 不是"在外面生成链接、再拿进紫鸟"，而是直接在紫鸟的店铺环境里登录工作台、打开授权页。人已经在对的环境里了，后面怎么点都不会出圈。</p></li><li><p><strong>第二道：弹窗确认。</strong> 点"添加店铺"后，弹窗用醒目的字问你："你现在是在【店铺别名】的紫鸟环境里吗？"要你勾选确认，才显示链接。</p></li><li><p><strong>第三道：只给复制，不给跳转。</strong> 链接只能复制，不做成"点击直接打开"的按钮。万一你是在本地普通浏览器里点到这一步的，手一滑也不会直接跳去亚马逊登录页。</p></li></ol><h3>那个"暗号"（state）是干什么的？</h3><p>第⑤步，是亚马逊把浏览器"送"回你的回调地址，这只是一次普通的页面跳转，<strong>不带你工作台的登录凭证</strong>。所以后端收到这次请求时，并不知道"这是谁、这次授权该记到哪个租户名下"。靠的就是这个暗号：第②步生成链接时，后端记下"这个暗号 = 某某租户、某某人、某某店铺别名"；第⑥步收到暗号，一查就知道是谁的。</p><p>所以暗号必须：足够长的随机串、30 分钟过期、用一次就作废。不然别人捡到链接，就能把他的店铺挂到你名下，或者反过来。</p><h3>五样东西，分清是什么、干什么用的</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>打个比方</p></th><th class="tiptap-table-header"><p>谁发的</p></th><th class="tiptap-table-header"><p>干什么用</p></th><th class="tiptap-table-header"><p>寿命</p></th><th class="tiptap-table-header"><p>放哪</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>Client ID</strong></p></td><td class="tiptap-table-cell"><p>你这个应用的"工号"</p></td><td class="tiptap-table-cell"><p>开发者后台，建安全配置文件时就有</p></td><td class="tiptap-table-cell"><p>每次找亚马逊办事都要报工号，说明"我是哪个应用"</p></td><td class="tiptap-table-cell"><p>长期</p></td><td class="tiptap-table-cell"><p>服务器 .env。不算机密</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Client Secret</strong></p></td><td class="tiptap-table-cell"><p>工号对应的"密码"</p></td><td class="tiptap-table-cell"><p>同上</p></td><td class="tiptap-table-cell"><p>换令牌时证明"我真的是这个应用，不是冒充的"</p></td><td class="tiptap-table-cell"><p>亚马逊要求按年更换</p></td><td class="tiptap-table-cell"><p>🔴 只在服务器 .env</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>授权码（code）</strong></p></td><td class="tiptap-table-cell"><p>一次性的"取件码"</p></td><td class="tiptap-table-cell"><p>卖家点同意后，亚马逊放在回调地址里送回来</p></td><td class="tiptap-table-cell"><p>只有一个用途：拿去换长期令牌。它本身什么接口都调不了</p></td><td class="tiptap-table-cell"><p>几分钟，用一次就废</p></td><td class="tiptap-table-cell"><p>不存，拿到立刻用掉</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>长期令牌（refresh token）</strong></p></td><td class="tiptap-table-cell"><p>卖家发给你的"长期门禁卡"</p></td><td class="tiptap-table-cell"><p>用取件码 + 工号 + 密码，从服务器向亚马逊换来</p></td><td class="tiptap-table-cell"><p>证明"这个店铺的卖家同意过我访问"。🔴 它<strong>不能直接拿去调接口</strong>，唯一用途是换下面的临时通行证</p></td><td class="tiptap-table-cell"><p>🔴 <strong>从同意那天起 365 天固定过期</strong>（亚马逊 2026 年新政策，用不用都过期），到期必须去紫鸟里重新同意一次</p></td><td class="tiptap-table-cell"><p>🔴 加密后存自建库。<strong>授权时间、到期时间一起存</strong></p></td></tr><tr><td class="tiptap-table-cell"><p><strong>临时令牌（access token）</strong></p></td><td class="tiptap-table-cell"><p>当场有效的"临时通行证"</p></td><td class="tiptap-table-cell"><p>用门禁卡向亚马逊换来</p></td><td class="tiptap-table-cell"><p><strong>真正调接口时出示的就是它</strong>：查站点、拉报表、以后改竞价，每个请求都带着它</p></td><td class="tiptap-table-cell"><p>1 小时</p></td><td class="tiptap-table-cell"><p>🔴 <strong>程序自动获取</strong>：每次调接口前看一眼，快过期就用门禁卡自动换张新的，存在内存里用。绝不手动复制粘贴</p></td></tr></table></div><p>一句话串起来：<strong>工号和密码证明"我是谁"，取件码换门禁卡，门禁卡换通行证，通行证才能进门办事。</strong></p><p><strong>区域</strong>：亚马逊广告分三个大区，授权地址、换令牌地址、接口地址各不一样。北美（美加墨巴）一套，欧洲一套，远东（日本、澳洲等）一套。先只做你店铺所在的那个区，具体地址让 AI 去官方文档查（第 1 段就干这个）。</p><hr><h2>5. 店铺授权页长什么样</h2><p>这一页<strong>不用自己发明</strong>，市面上的 ERP（积加、领星、赛狐……）都有"店铺授权"页，交互都差不多。第 5 段指令里，AI 会先让你去截图对标。</p><p>但有几样东西是我要求你的授权页上必须有的：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>列</p></th><th class="tiptap-table-header"><p>为什么要有</p></th></tr><tr><td class="tiptap-table-cell"><p>店铺别名</p></td><td class="tiptap-table-cell"><p>你自己起的名字，团队一眼认得出</p></td></tr><tr><td class="tiptap-table-cell"><p>授权类型：<strong>广告 API / SP-API</strong></p></td><td class="tiptap-table-cell"><p>🔴 现在只做广告 API，但表格和数据库从第一天就把"授权类型"留出来。以后打通 SP-API，授权也做在这同一页，同一个店铺两种授权、各有各的授权时间，不用再造一页</p></td></tr><tr><td class="tiptap-table-cell"><p>区域、卖家编号</p></td><td class="tiptap-table-cell"><p>授权回来自动带出</p></td></tr><tr><td class="tiptap-table-cell"><p>站点列表（US / CA / MX…）+ 每个站点一个<strong>同步开关</strong></p></td><td class="tiptap-table-cell"><p>授权回来的站点默认<strong>不同步</strong>，打开哪个才拉哪个的数据</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>授权时间、到期时间、剩余天数</strong></p></td><td class="tiptap-table-cell"><p>365 天固定过期。到期前 30 天标黄、过期标红。这一列能救命</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>服务器 IP</strong></p></td><td class="tiptap-table-cell"><p>这个店铺的数据是从哪台服务器去请求亚马逊的。一套系统多店铺（方案 A）的，所有行同一个 IP；一店一机（方案 B）的，每行各是各的。写在页面上，哪个店铺走哪台机一目了然</p></td></tr><tr><td class="tiptap-table-cell"><p>状态</p></td><td class="tiptap-table-cell"><p>正常 / 即将到期 / 已过期 / 授权失败</p></td></tr><tr><td class="tiptap-table-cell"><p>操作</p></td><td class="tiptap-table-cell"><p>重新授权、停用</p></td></tr></table></div><hr><h2>6. 六段指令</h2><p>先说明三个固定的文件名，整个系列都用它们。名字是我帮你起好的，<strong>你和你的 AI 都按这个名字找，别改</strong>：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>文件名</p></th><th class="tiptap-table-header"><p>是什么</p></th><th class="tiptap-table-header"><p>谁建的</p></th></tr><tr><td class="tiptap-table-cell"><p><code>亚马逊工作台-项目记忆.md</code></p></td><td class="tiptap-table-cell"><p>整个工作台的总账：服务器、库、桶、域名、页面各是什么</p></td><td class="tiptap-table-cell"><p>四件套那篇建的</p></td></tr><tr><td class="tiptap-table-cell"><p><code>Ads-API-接口速查.md</code></p></td><td class="tiptap-table-cell"><p>这篇第 1 段建。授权相关接口的官方说法 + 你自己实测的结果 + 报错对照</p></td><td class="tiptap-table-cell"><p>这篇</p></td></tr><tr><td class="tiptap-table-cell"><p><code>记忆-Ads授权页打通.md</code></p></td><td class="tiptap-table-cell"><p>这篇最后一段建。这次做了什么、踩了什么坑、以后怎么重新授权、出错先查哪</p></td><td class="tiptap-table-cell"><p>这篇</p></td></tr></table></div><p>为什么要有「接口速查」：AI 写亚马逊接口，很多是凭印象写的，地址、参数、报错含义经常记错。让它<strong>先去读官方文档，把要用的接口抄成一份速查存在本地</strong>，写代码时照着速查写，报错时先翻速查和文档自己查原因——而不是瞎猜，也不用每次都跑来问我。先读文档、再实测、把实测结果写回速查：文档告诉你"应该是什么样"，实测告诉你"实际是什么样"，两样都留底，以后备用。</p><h3>启动提示词（第一个发，只发一次）</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【Ads-API 打通】启动说明。先读完，不要动手。
+
+先在我的本地项目目录里找到文件 亚马逊工作台-项目记忆.md 和后端的 README.md，读完用 5 句话复述我现有的四件套
+（服务器、自建 PostgreSQL 数据库、Supabase 登录与租户、后端 features/ 目录规矩、OSS 两个桶、前端怎么上传）。
+如果找不到 亚马逊工作台-项目记忆.md：先找有没有内容类似的文件（比如叫"项目记忆"的），告诉我它的名字和位置，
+由我决定是否改名成 亚马逊工作台-项目记忆.md。不许自己新建一份空的顶替。
+
+这次的目标：在现有四件套上，打通亚马逊广告 API 的店铺授权。终点是：我在工作台的「店铺授权」页添加一个店铺，
+走完授权后，页面上列出这个店铺的各个站点，并显示授权时间、到期时间、服务器 IP。
+
+一、全图：共 6 段，我会一段一段发给你
+  第 1 段 读官方文档，建接口速查   留底：Ads-API-接口速查.md                      状态→「速查就绪」
+  第 2 段 密钥上服务器 + 数据表 + 令牌库  留底：.env 新增项、4 张表、加密存取、临时令牌自动续期  状态→「令牌库就绪」
+  第 3 段 授权接口                 留底：生成授权链接、回调兑换、查站点入库        状态→「授权接口就绪」
+  第 4 段 前端壳：菜单页            留底：登录后进入带左侧菜单的工作台              状态→「菜单页就绪」
+  第 5 段 店铺授权页                留底：添加店铺、三重保险、列表、到期提醒         状态→「授权页就绪」
+  第 6 段 真授权一次 + 验收 + 存记忆  留底：一个真实店铺授权成功；记忆-Ads授权页打通.md  状态→「Ads-API 已打通」
+
+二、铁律（每一段都适用，违反任何一条都要先停下告诉我）
+  1. 🔴 所有发给亚马逊接口的请求（换令牌、查站点、以后的一切接口）只允许从服务器发出。
+     不许在我的本地电脑上运行任何会请求亚马逊接口的脚本或命令，验证、调试也一律在服务器上做。
+     （在本地打开亚马逊的官方文档网页阅读，不算请求接口，可以。）
+  2. 密钥类的值（Client Secret、加密密钥等）不经过聊天框：你生成待填文件，我用记事本填，你上传到服务器后删除本地那份。
+     你不要打开、打印、复述这个文件的内容，也不要把密钥写进代码、日志、任何记忆文件。
+  3. 长期令牌（refresh token）必须加密后才能存库；任何接口、日志、页面都不许输出令牌明文。
+  4. 写任何亚马逊接口的代码之前，先翻 Ads-API-接口速查.md；速查里没有的，先去官方文档查清楚、补进速查，再写。不许凭印象写。
+     遇到亚马逊返回的报错：先查速查里的报错对照，再查官方文档，把原因和出处告诉我；确实查不到再说"不确定"。
+  5. 沿用后端现有规矩：一个功能一个文件夹；验登录用现成的公共环节；租户编号由后端自己查，不用前端传的；
+     每张业务表带租户编号，每条查询带租户条件。
+  6. 每段只推进一站。收到某一段先核对"前提"，对不上就停下告诉我，不许提前做后面的段。
+  7. 每做一步先用一句人话告诉我这一步是干什么的。同一个问题试 2 次不行就停下问我。
+
+三、记忆与进度
+  在 亚马逊工作台-项目记忆.md 里新开一节「广告 API」，写清：安全配置文件名称、Client ID、回调地址、区域、
+  相关的表、相关的后端文件夹、前端页面各是什么放在哪，以及另外两份文件（接口速查、授权页打通记忆）的位置。
+  每段验收后主动更新并提醒我看。进度记录沿用四行格式：第几段／做了什么／留底与当前状态／下一段是什么。
+
+现在请你：复述四件套现状，复述 6 段路线图，然后停下等我发第 1 段。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 1 段：读官方文档，建接口速查</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 1 段／共 6 段：读官方文档，建接口速查。
+前提：启动说明已读，亚马逊工作台-项目记忆.md 已找到。
+这一段只读文档、写速查，不写任何代码，不请求任何亚马逊接口。做到"我确认速查"就停。
+
+请去亚马逊广告 API 的官方文档站（advertising.amazon.com/API/docs）读下面这些内容，
+然后在我的本地项目目录建文件 Ads-API-接口速查.md：
+1. 授权流程（Login with Amazon 授权码流程）：授权链接怎么拼、每个参数是什么意思、scope 怎么写、state 是什么。
+2. 用授权码换长期令牌、用长期令牌换临时令牌：请求地址、请求方式、参数、返回里每个字段的含义、临时令牌的有效期。
+3. 三个大区（北美 / 欧洲 / 远东）各自的：授权地址、换令牌地址、接口地址。做成一张对照表。
+4. 查站点接口（profiles）：地址、必带的请求头（哪些头、各填什么）、返回里每个字段的含义（站点编号、国家、币种、时区、卖家编号、账号类型）。
+5. 长期令牌的过期政策（2026 年更新的那条：从同意之日起固定多久过期），原文怎么说。
+6. 报错对照表：授权和换令牌阶段常见的报错（如 invalid_grant、invalid_client、unauthorized_client、redirect_uri 不匹配、
+   401、403、429 等），每个写清：什么意思、最常见的原因、该怎么处理。
+7. 限流说明：被限流时返回什么、应该怎么等待重试。
+
+速查的格式要求：
+- 每一条后面附官方文档的链接和你查阅的日期；
+- 每个接口留一个空的「实测记录」小节，以后在服务器上实测到的真实返回、和文档不一致的地方，都写回这里；
+- 文档里没写清、你不确定的地方，明确标"不确定"，不许编。
+
+验收：把速查的目录和区域对照表念给我听；我随口问你一个报错（比如 invalid_grant），你能从速查里答出含义和最常见原因。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（第 1 段／建接口速查／留底=Ads-API-接口速查.md，状态=速查就绪／下一段=第 2 段），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 2 段：密钥上服务器 + 数据表 + 令牌库</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 2 段／共 6 段：密钥上服务器 + 数据表 + 令牌库。
+前提：进度记录里第 1 段已完成，状态=速查就绪；四件套已上线（https://api.【域名】 能访问、后端验登录可用）；
+我已在开发者后台把「允许的返回 URL」设为 https://api.【域名】/ads-auth/callback；我的 Client ID 是【】。
+这一段不写任何对外接口，做到"验收通过"就停。
+
+一、先把密钥交给服务器（我不会操作服务器，你带我做）
+1. 在我本地项目目录生成一个文件 待填-env新增项.txt，内容是三行：
+   ADS_CLIENT_ID=（你直接替我填好）
+   ADS_CLIENT_SECRET=
+   TOKEN_ENCRYPT_KEY=（你在本地生成一个足够长的随机密钥，直接填好，不要显示给我看，也不要记到别处）
+   同时确认这个文件名已经加进 .gitignore。
+2. 告诉我："请用记事本打开 待填-env新增项.txt，把开发者后台『显示密钥』里的 Client Secret 粘到 ADS_CLIENT_SECRET= 后面，保存关闭，然后回我一句'填好了'。"
+3. 我回复后：你把这三行追加到服务器 /srv/app/.env 的末尾（不要覆盖原有内容），确认文件权限仍是只有所有者可读写；
+   然后只检查"这三个变量名在服务器 .env 里都存在且值不为空"，🔴 不要打印它们的值。
+4. 删除我本地的 待填-env新增项.txt，并告诉我已删除。从此这些密钥只存在于服务器上。
+
+二、建表（先给我看设计，我确认后再建；字段含义以接口速查为准）
+   - 店铺授权表：租户编号、店铺别名、授权类型（现在只有"广告 API"，但这一列必须有，以后要加"SP-API"）、
+     区域、卖家编号、加密后的长期令牌、授权时间、到期时间、状态、服务器 IP、创建人。
+   - 站点表：属于哪条店铺授权、站点（US/CA…）、站点编号、币种、时区、是否同步（默认否）。
+   - 授权暗号表：暗号、租户编号、店铺别名、区域、创建人、过期时间（30 分钟）、是否已使用、授权结果。
+   - 区域对照：直接用接口速查里那张表，做成代码里的常量即可。
+
+三、写令牌库（后端一个公共模块，以后所有广告功能复用）
+   - 加密、解密长期令牌（AES-256-GCM，密钥读 .env 的 TOKEN_ENCRYPT_KEY）。
+   - "取临时令牌"函数：输入店铺授权编号 → 先看内存缓存，没过期直接用；快过期（留 5 分钟余量）就用长期令牌换新的并缓存。
+     🔴 以后任何地方要调亚马逊接口，都只许通过这个函数取令牌，不许各写各的。
+   - 长期令牌已过到期时间 → 不去请求亚马逊，直接把状态改成"已过期"并返回明确的错误。
+   - 到期时间怎么算，以接口速查里"过期政策"那一条为准。
+   - 服务器 IP：让服务器自己查一次自己的公网出口 IP 存进配置，授权入库时自动写入，不要手填。
+
+验收：服务器 .env 里三个新变量都在（只报有无，不报值）；本地待填文件已删除；4 张表建好给我看结构；
+在服务器上跑一个小测试：随便一段文字加密 → 存库 → 取出 → 解密，前后一致，而库里看到的是乱码。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=令牌库就绪／下一段=第 3 段 授权接口），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 3 段：授权接口</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 3 段／共 6 段：授权接口。
+前提：进度记录里第 2 段已完成，状态=令牌库就绪。
+这一段只写后端接口，不写页面。做到"验收通过"就停。这时还没有真店铺授权，所以验收只测"该拒绝的都拒绝了"，这是计划内的，不是没做完。
+写之前先翻 Ads-API-接口速查.md，链接怎么拼、换令牌怎么请求、查站点带什么头，全部照速查写。
+
+请按现有规矩新建功能文件夹（例如 features/ads-auth/ads-auth.js），并让 nginx 把 /ads-auth/ 也转发给后端。写这几个接口：
+1. 【要登录】生成授权链接：输入店铺别名、区域 → 生成一个暗号（足够长的随机串），连同租户编号、别名、区域、创建人、
+   30 分钟后的过期时间存进授权暗号表 → 按该区域的授权地址拼出授权链接返回。
+   回调地址必须与开发者后台填的一字不差：https://api.【域名】/ads-auth/callback
+2. 【不要登录】回调 GET /ads-auth/callback：亚马逊会带着授权码和暗号把浏览器送到这里。
+   🔴 这是一次普通的页面跳转，不带我工作台的登录凭证，所以这里不能验登录，身份完全靠暗号认：
+   a. 查暗号：不存在 / 已过期 / 已使用 → 显示"授权链接已失效，请回工作台重新生成"，结束；
+   b. 立刻把暗号标记为已使用；
+   c. 🔴 从服务器拿授权码去该区域的换令牌地址换长期令牌；
+   d. 用令牌库加密，连同授权时间、到期时间、服务器 IP、租户编号、别名，写入店铺授权表；
+   e. 🔴 从服务器调查站点接口，把返回的每个站点写入站点表，默认不同步；
+      一次授权可能带出不止一个卖家编号，按卖家编号分组，各建一条店铺授权；
+   f. 同一个卖家编号重复授权 → 更新原来那条（新令牌、新授权时间、新到期时间），不新增；
+   g. 把成功或失败的结果写回授权暗号表；给浏览器显示一个极简页面："授权成功，可以关闭此页，回到店铺授权页查看"。
+      失败就显示失败原因——用接口速查的报错对照翻译成人话，不含任何令牌。
+3. 【要登录】店铺授权列表：返回本租户的店铺授权和各自的站点，带授权时间、到期时间、剩余天数、服务器 IP、状态。🔴 绝不返回令牌（加密的也不返回）。
+4. 【要登录】切换某个站点的同步开关；停用某条店铺授权。只能操作本租户的。
+5. 【要登录】查询某个暗号的授权结果（给授权页轮询用）：进行中 / 成功 / 失败及原因。
+
+验收（全部在服务器上测，给我看结果）：
+- 不登录调"生成授权链接" → 401；登录后调 → 拿到一条链接，你逐个参数给我讲一遍，并和速查对一遍；
+- 用乱编的暗号访问回调 → "链接已失效"；用真暗号 + 乱编的授权码访问回调 → 显示换令牌失败（并用人话说出原因），这个暗号再用一次 → "已失效"；
+- 店铺授权列表现在返回空，且返回内容里没有任何令牌字段；
+- 把刚才亚马逊返回的真实报错内容，写进接口速查对应接口的「实测记录」。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=授权接口就绪／下一段=第 4 段 前端壳：菜单页），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 4 段：前端壳——菜单页</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 4 段／共 6 段：前端壳——菜单页。
+前提：进度记录里第 3 段已完成，状态=授权接口就绪；现在前端只有登录页和测试页。
+这一段只做工作台的外壳，做到"验收通过"就停。店铺授权页是第 5 段。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的 ERP，截两张图给我：①登录后的整体界面（能看到左侧菜单和右边内容区）；②点开一个有子菜单的菜单项时的样子。"
+我发图后，你用文字复述交互逻辑（菜单在哪、怎么分组、点了之后右边怎么变、当前项怎么高亮、右上角有什么），我确认后再写。只参考交互，不照抄样式。
+
+然后带我完成：
+1. 做一个「工作台」页：左侧菜单 + 右侧内容区。登录成功后进这一页（不再进测试页）。
+2. 每个功能是一个独立的页面文件，点菜单时在右侧内容区里打开它。以后每加一个工具 = 加一个页面文件 + 菜单里加一项，互不影响。
+   把"以后怎么加一个新菜单"写进 README。
+3. 菜单先放两组：
+   - 「广告」：搜索词分析看板（先放一个"建设中"的占位页，下一篇做）
+   - 「设置」：店铺授权（第 5 段做，先占位）
+   原来的测试页挪到「设置 → 系统自检」里，别删，以后排查问题有用。
+4. 页面规矩（每个页面文件都要遵守，写进 README）：
+   - 每个页面最开头先检查登录，没登录的人直接打开任何一个页面地址，都跳回登录页；
+   - 每次向后端要数据前取最新登录凭证，收到 401 刷新重试一次；
+   - 右上角显示当前登录邮箱和退出按钮；页面底部保留备案号。
+5. 上传到 OSS 公开桶并刷新 CDN。
+
+验收：登录后进入工作台，左侧两组菜单；点「系统自检」能看到工人打卡时间；点另外两项看到占位页；
+退出登录后直接打开工作台地址或任何一个子页面地址，都被踢回登录页。
+验收通过后：更新 亚马逊工作台-项目记忆.md（前端现在有几个页面、各是什么）和进度记录（…状态=菜单页就绪／下一段=第 5 段 店铺授权页），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 5 段：店铺授权页</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 5 段／共 6 段：店铺授权页。
+前提：进度记录里第 4 段已完成，状态=菜单页就绪；第 3 段的授权接口可用。
+这一段只做页面，做到"验收通过"就停。真授权是第 6 段。
+
+第一步先别写代码。请你先对我说：
+"请去你平时用的 ERP，找到『店铺授权』或『店铺管理』页，截三张图给我：①店铺列表；②点『添加店铺/授权』后弹出的内容；③一个已授权店铺展开或查看详情的样子。"
+我发图后，你复述交互逻辑，我确认后再写。只参考交互，不照抄样式。
+
+然后按下面的要求做，截图里没有的也要补上：
+1. 页面顶部常驻一条提示：
+   "🔴 店铺授权请在紫鸟里操作：打开紫鸟 → 进入要授权的那个店铺的浏览器环境 → 在里面登录本工作台 → 再点添加店铺。不要在普通浏览器里做授权。"
+2. 列表的列：店铺别名｜授权类型｜区域｜卖家编号｜站点（每个站点一个同步开关）｜授权时间｜到期时间｜剩余天数｜服务器 IP｜状态｜操作（重新授权、停用）。
+   - 授权类型现在只有"广告 API"。🔴 页面结构要预留：以后同一页还要放"SP-API"授权，同一个店铺可能有两种授权、各有各的授权时间和到期时间。
+   - 剩余天数：少于 30 天标黄，已过期标红，并在页面顶部出一条提醒。
+3. 「添加店铺」弹窗，分两步：
+   第一步：填店铺别名、选区域。下面一个必须勾选的确认框：
+     "我确认：我现在是在紫鸟里【（这里显示刚填的店铺别名）】这个店铺自己的浏览器环境中操作。"
+     不勾选，"生成授权链接"按钮不可点。
+   第二步：调"生成授权链接"，显示链接和一个「复制链接」按钮，配醒目说明：
+     "请在当前这个紫鸟浏览器里新开一个标签页，粘贴打开，用卖家账号点同意。链接 30 分钟内有效，只能用一次。"
+     🔴 链接只能复制：不做成可点击的超链接，不做"直接打开"按钮，不自动跳转。
+4. 第二步显示期间，每隔几秒问一次后端这个暗号的授权结果：成功 → 自动关闭弹窗并刷新列表；失败 → 显示原因；30 分钟没结果 → 提示链接已过期。
+5. 「重新授权」走同样的两步流程，授权回来后更新原来那一行，不新增。
+6. 空状态：一个店铺都没有时，显示引导语（同第 1 条的内容）和「添加店铺」按钮。
+7. 把菜单里「店铺授权」的占位页换成它，上传并刷新 CDN。
+
+验收：打开店铺授权页看到顶部提示和空状态；点添加店铺，不勾确认框按钮点不了；勾选后生成链接，只能复制、点链接文字本身没有任何反应；关掉弹窗不报错。
+验收通过后：更新 亚马逊工作台-项目记忆.md 和进度记录（…状态=授权页就绪／下一段=第 6 段 真授权一次），然后停下。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>第 6 段：真授权一次 + 验收 + 存记忆</h3><p>这一段一半是你自己动手。先做，再把结果告诉 AI。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">这一步用：工作台账号 + 卖家账号 ｜ 环境：🔴 紫鸟里、要授权的那个店铺自己的浏览器环境
+<br class="ProseMirror-trailingBreak"></code></pre></div><p><strong>你来做：</strong></p><ol><li><p>打开<strong>紫鸟</strong>，进入要授权的那个店铺的浏览器环境。</p></li><li><p>在这个紫鸟浏览器里，打开你的工作台网址，用<strong>工作台账号</strong>登录，进「设置 → 店铺授权」。</p></li><li><p>点添加店铺 → 填别名、选区域 → 勾选确认框 → 生成链接 → 点「复制链接」。</p></li><li><p>还是在这个紫鸟浏览器里，新开一个标签页，粘贴链接打开。</p></li><li><p>亚马逊显示"【你的应用名】请求访问……"（如果让你登录，就用这个店铺的<strong>卖家账号</strong>登）→ 点同意。</p></li><li><p>页面显示"授权成功，可以关闭此页"。</p></li><li><p>切回工作台那个标签页，弹窗应该已经自动关了，列表里多了一行。</p></li></ol><p>然后把下面这段发给 AI：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">第 6 段／共 6 段：真授权一次 + 验收 + 存记忆。
+前提：进度记录里第 5 段已完成，状态=授权页就绪。我刚刚在紫鸟的店铺环境里走完了一次真实授权，结果是：【成功 / 失败，页面上显示的原话是……】
+
+一、请你在服务器上核对（🔴 不许在我本地电脑上请求亚马逊接口）：
+1. 店铺授权表多了一行：别名、区域、卖家编号、授权时间、到期时间、服务器 IP 都对；长期令牌那一列是密文。
+2. 站点表里有这个店铺的各个站点，默认都是不同步。
+3. 用令牌库的"取临时令牌"函数取一次令牌，再调一次查站点接口，确认返回 200（只告诉我状态码和站点数量，不要打印令牌）。
+4. 连续取两次临时令牌：第二次应该走缓存，没有再去请求亚马逊——给我看日志证明。
+5. 检查后端日志和 pm2 日志里，有没有出现令牌、Client Secret 的明文。有就指出来并修掉。
+6. 把这次换令牌、查站点的真实返回结构（🔴 令牌值打码）写进 Ads-API-接口速查.md 对应接口的「实测记录」，和文档不一致的地方标出来。
+如果我刚才授权失败了：先用接口速查的报错对照 + 服务器日志判断原因并告诉我出处。最常见的三种：
+回调地址和开发者后台填的不一致；Assign access 没做成功；链接超过 30 分钟或被用过。
+
+二、验收：工作台「店铺授权」页上，这个店铺一行，下面列出它的各个站点（例如 US、CA、MX），
+授权时间、到期时间、剩余天数、服务器 IP、状态"正常"都显示正确；我打开 US 站的同步开关，刷新后还是开着的。
+
+三、验收通过后，存记忆：
+1. 在我本地项目目录新建文件 记忆-Ads授权页打通.md（文件名固定，不要改），写清：
+   - 这次做了什么：6 段各留下了什么（表、后端文件夹、前端页面、nginx 改动、.env 新增了哪几个变量名——只写名字不写值）；
+   - 授权流程八步，以及"暗号"是怎么认人的；
+   - 三个账号各在什么环境登（开发者账号=开发者专用窗口；卖家账号=紫鸟店铺环境；做授权时工作台也在紫鸟里登）；
+   - 铁律：亚马逊接口只从服务器请求；取令牌只走令牌库那个函数；令牌不出现在日志和接口返回里；
+   - 这次踩过的坑和当时的报错原文、最后怎么解决的；
+   - 以后怎么重新授权、怎么加第二个店铺；
+   - 出了问题先查哪：授权暗号表的授权结果 → 后端日志 → Ads-API-接口速查.md 的报错对照 → 官方文档；
+   - 到期日：这个店铺的长期令牌哪天到期。
+2. 在 亚马逊工作台-项目记忆.md 的「广告 API」一节里，加上 记忆-Ads授权页打通.md 和 Ads-API-接口速查.md 的位置，
+   并写一句："以后凡是改店铺授权、令牌、广告接口相关的东西，先读这两份文件。"
+3. 如果你（AI）自己有长期记忆功能，也存一条名为「Ads 授权页打通」的记忆，内容是上面两份文件的位置和一句话摘要。
+4. 更新进度记录（第 6 段／真授权完成 + 记忆已存／状态=Ads-API 已打通／主线到此结束）。
+把"到期日"单独提醒我一次，让我记进日历。然后停下，不要开始拉任何报表——那是下一篇的事。
+<br class="ProseMirror-trailingBreak"></code></pre></div><hr><h2>7. 打通之后</h2><p>现在你的工作台知道了三件事：你有哪些店铺、每个店铺有哪些站点、用哪把钥匙去开门。<strong>但一行广告数据都还没拉</strong>——站点的同步开关就是为下一篇准备的。</p><p>你手上多了三份文件，以后你的 AI 每次进场先读它们，就不会失忆：<code>亚马逊工作台-项目记忆.md</code>、<code>Ads-API-接口速查.md</code>、<code>记忆-Ads授权页打通.md</code>。</p><p>两件事写进日历：</p><ol><li><p><strong>长期令牌的到期日</strong>（从同意那天起 365 天）。到期前一个月，去紫鸟里进授权页点"重新授权"，再同意一次。</p></li><li><p><strong>Client Secret 的更换日</strong>（亚马逊要求按年更换）。换的时候回到第 2 段的"密钥上服务器"流程，让 AI 带你更新服务器上的值，并只重启后端和工人这两个进程。</p></li></ol><p>多店铺怎么接，单独放在第 8 节。只有一个店铺的同学，到这里就结束了。</p><hr><h2>8. 想接多个店铺：两种情况</h2><p>先回到方案篇第 5 节看一眼你选的是哪种。🔴 不管哪种，<strong>先把第一个店铺完整跑通（做完下一篇的《搜索词分析看板》）再来加第二个</strong>。一个店铺的链路还没通就铺开 N 个，出了问题你分不清是代码的错还是部署的错。</p><h3>情况一：同一台服务器接多个店铺（方案 A，公共开发者）</h3><p><strong>怎么接：</strong> 什么都不用改。打开紫鸟 → 进<strong>店铺 2 自己的</strong>浏览器环境 → 在里面登录工作台 → 店铺授权 → 添加店铺 → 授权。列表里多一行，完事。<br>🔴 每个店铺都要进它自己的紫鸟环境去授权，别在店铺 1 的环境里授权店铺 2。</p><p><strong>数据怎么隔离：</strong> 靠的是你从第一张表就立下的规矩——</p><ul><li><p>店铺授权表里一个店铺一行，<strong>每个店铺一把自己的长期令牌</strong>，各自加密存着，取令牌只能按店铺编号取，拿不错；</p></li><li><p>自建库里每张业务表都带"租户编号 + 店铺编号 + 站点"三列，每条查询都带这几个条件；</p></li><li><p>谁能看哪个店铺，由 Supabase 的权限表说了算：运营小王只负责店铺 1，他登录后后端查出来的"可见店铺列表"里就只有店铺 1，店铺 2 的数据他一行也查不到。</p></li><li><p>多说一层：「租户」是公司/团队这一级，「店铺」是租户下面的一级。你自己公司的三个店铺 = 一个租户、三个店铺。哪天你帮朋友的公司也接进来，那是另一个租户，两边互相完全不可见。</p></li></ul><p><strong>数据怎么聚合：</strong> 数据本来就在同一个库里，聚合是白送的。以后每个看板顶部放一个店铺筛选（全部店铺 / 单个店铺），"全部"就是把条件里的店铺编号换成"我可见的全部店铺"。</p><p><strong>工人怎么拉：</strong> 一个工人，按"打开了同步开关的站点"挨个拉，店铺和店铺之间排队、留点间隔，不要同时并发去请求亚马逊。</p><h3>情况二：一个店铺一台服务器（方案 B）</h3><p>这种玩法要多搭一层"服务器管理"。先看懂结构：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">                 前端（只有一份）www.你的域名
+                 Supabase（只有一份）：登录、租户、权限、店铺登记簿、服务器登记簿
+                          │
+        ┌─────────────────┼─────────────────┐
+        ▼                 ▼                 ▼
+  服务器 1                服务器 2             服务器 3
+  api.你的域名           s2.你的域名          s3.你的域名
+  后端+工人+自建库        后端+工人+自建库      后端+工人+自建库
+  店铺 1 的令牌和数据     店铺 2 的令牌和数据   店铺 3 的令牌和数据
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>四条原则：</p><ol><li><p><strong>前端和 Supabase 只有一份</strong>，所有人还是登录同一个工作台。</p></li><li><p><strong>每台服务器是一份一模一样的程序</strong>（后端 + 工人 + 自建库），只服务一个店铺。这个店铺的令牌、数据都只在这台机上，授权时"换令牌"这个动作也是<strong>这台机自己</strong>去向亚马逊发的请求——所以亚马逊看到的，永远是"店铺 2 ↔ 服务器 2 的 IP"。</p></li><li><p><strong>每台服务器一个子域名</strong>。你现在这台就是服务器 1（api.你的域名），新买的叫 s2、s3……</p></li><li><p><strong>各台服务器验登录的方式不变</strong>：都是拿前端带来的登录凭证去同一个 Supabase 验真、查权限。所以不需要在服务器之间另外传什么密钥。</p></li></ol><p><strong>接第二个店铺的顺序：</strong></p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>步</p></th><th class="tiptap-table-header"><p>做什么</p></th><th class="tiptap-table-header"><p>谁做</p></th></tr><tr><td class="tiptap-table-cell"><p>①</p></td><td class="tiptap-table-cell"><p>买一台新服务器（规格同第一台）。同一家云、同一个备案主体下，已备案域名的子域名不用重新备案；换了云厂商要做"接入备案"</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>②</p></td><td class="tiptap-table-cell"><p>阿里云云解析 DNS 加一条 A 记录：主机记录 s2，记录值 = 新服务器的公网 IP</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>③</p></td><td class="tiptap-table-cell"><p>用「一键部署脚本」把整套程序装到新服务器上：装环境 → 拉代码 → 建库建表 → 起后端和工人 → 配 s2 子域名的 HTTPS。密钥按固定流程（待填文件 → 你填 → AI 上传 → 删本地）放上去：Client ID 和 Client Secret 跟第一台相同（同一个应用）；🔴 加密密钥、数据库密码每台机各生成各的，不要共用</p></td><td class="tiptap-table-cell"><p>AI</p></td></tr><tr><td class="tiptap-table-cell"><p>④</p></td><td class="tiptap-table-cell"><p>开发者后台 → 安全配置文件管理 → Web 设置 →「允许返回 URL」<strong>再加一条</strong> <code>https://s2.你的域名/ads-auth/callback</code>（这里可以填多条）</p></td><td class="tiptap-table-cell"><p>你，在开发者专用窗口</p></td></tr><tr><td class="tiptap-table-cell"><p>⑤</p></td><td class="tiptap-table-cell"><p>工作台「店铺授权」页 →「服务器」页签 → 添加服务器，填 s2.你的域名 → 页面去问这台机"你好了没"→ 显示：<strong>就绪 · 空闲</strong>，同时显示它的 IP 和程序版本号</p></td><td class="tiptap-table-cell"><p>你</p></td></tr><tr><td class="tiptap-table-cell"><p>⑥</p></td><td class="tiptap-table-cell"><p>打开紫鸟 → 进店铺 2 的环境 → 登录工作台 → 添加店铺 → <strong>选择"服务器 2（空闲）"</strong> → 生成链接 → 复制 → 同环境新标签页打开 → 同意</p></td><td class="tiptap-table-cell"><p>你，在紫鸟里</p></td></tr><tr><td class="tiptap-table-cell"><p>⑦</p></td><td class="tiptap-table-cell"><p>授权成功：令牌存进服务器 2 的库；「服务器」页签里它的状态变成 <strong>已绑定：店铺 2</strong>；店铺列表里多一行，服务器 IP 那一列显示的是服务器 2 的 IP</p></td><td class="tiptap-table-cell"><p>自动</p></td></tr></table></div><p>🔴 一台服务器只绑一个店铺：已绑定的机器，程序要拒绝第二个店铺的授权。</p><p><strong>数据怎么聚合：</strong> 前端打开看板时，按「服务器登记簿」挨个去问每台机的后端要数据（带着你的登录凭证，每台机各自验登录、各自只回自己那个店铺的数），前端把几份结果拼成一页。明细和令牌始终不离开各自的机器。店铺授权页的列表也是这么拼出来的。某台机没响应，页面上就把那个店铺标成"服务器离线"，不影响其他店铺。</p><p><strong>以后新增功能怎么办（这是方案 B 最大的代价）：</strong> 以后每做一个新功能——比如下一篇的拉搜索词报告——<strong>后端、工人、库表的改动，每一台服务器都要部署一遍</strong>；前端只有一份，改一次就行。所以必须从第二台机开始就立好规矩，不然三台机三个版本，很快就乱了：</p><ul><li><p><strong>代码只有一份源头</strong>：放一个私有代码仓库，每台机都从它拉，绝不在某台机上单独改代码；</p></li><li><p><strong>一条命令发所有机器</strong>：让 AI 写一个发布脚本，按服务器清单挨个执行"拉最新代码 → 跑库表升级脚本 → 只重启后端和工人两个进程"；</p></li><li><p><strong>库表改动必须写成可重复执行的升级脚本</strong>，不许在某台机上手工改表；</p></li><li><p><strong>版本号上墙</strong>：「服务器」页签里每台机显示当前程序版本，谁落后一眼看得见；</p></li><li><p><strong>各台机的工人错开时间跑</strong>：比如服务器 1 凌晨 3:00、服务器 2 凌晨 3:40，别所有店铺同一秒去请求亚马逊。</p></li></ul><p>方案 B 的代价就是这个：N 倍的服务器钱，加 N 倍的运维。换来的是每个店铺的令牌、数据、出口 IP 都物理隔开。对物理隔离有执念的，可以上方案 B，上面这几条规矩守住就不会乱。</p><h3>方案 B 的指令在哪</h3><p>方案 B 的三段指令（一键部署脚本 → 授权页「服务器」页签 → 新服务器上线并绑定第二个店铺），放在下一篇《搜索词分析看板》的最后。原因上面说了：先把第一个店铺从授权到看板整条线跑通，再去复制第二台机——那时候复制过去的才是一套验证过的完整程序。</p><hr><p>下一篇：《搜索词分析看板》——让工人每天去拉搜索词报告，存进自建库，在工作台上看到你自己店铺的第一张数据看板。整个系列的作业在那一篇交。</p></div></div>
+        <div class="risk_warning_tips"></div>
+        <footer>
+                <div class="horizon-line"></div>
+                <img id="logo" src="/assets_dweb/logo@1x.png">
+                <div class="text">知识星球</div>
+                <div class="horizon-line"></div>
+        </footer>
+        <div class="qrcode-container">
+            <img class="qrcode" id="qrcode">
+            <div class="text-desc">扫码加入星球</div>
+            <div class="text-desc">查看更多优质内容</div>
+        </div>
+        <div id="qrcode-url">https://wx.zsxq.com/mweb/views/joingroup/join_group.html?group_id=48885112585588</div>
+        <input type="hidden" name="group_allow_copy" value="true" />
+        <input type="hidden" name="group_enable_watermark" value="true" />
+        <input type="hidden" name="member_id" value="158855228142" />
+        <input type="hidden" name="member_name" value="xixi" />
+        <input type="hidden" name="member_role" value="other" />
+    </div>
+    <div class="message-container-overlay">
+    </div>
+    
+    <!-- JavaScript优化加载 -->
+    <script src="/js/jr-qrcode.js" defer></script>
+    <script src="/js/content-protection.js" defer></script>
+    <link rel="modulepreload" href="/js/utils.js" />
+    <script type="module" src="/js/article_dweb.js"></script>
+
+    <!-- placeholder:  -->
+</body>
+</html>

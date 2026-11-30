@@ -1,0 +1,303 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico">
+    <title>【第十三期】AI 广告 · Ads-API 部署方案（涉及防关联，仔细阅读）</title>
+    
+    <!-- 关键CSS直接加载（PC网络较好） -->
+    <link rel="stylesheet" href="./css/quill.snow.css?t=202208171505" />
+    <link rel="stylesheet" href="./css/github.css" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/article.css" />
+    <link rel="stylesheet" href="./css/tiptap-content.css" />
+
+    <script src="/js/external_link_check.js"></script>
+</head>
+
+<body>
+    <div class="post js_watermark quill-editor dark:!bg-[#20242A]">
+        <h1 class="title title-mark dark:!text-slate-300">【第十三期】AI 广告 · Ads-API 部署方案（涉及防关联，仔细阅读）</h1>
+        <div class="group-info">
+            <a href="https://wx.zsxq.com/group/48885112585588">
+                <span>来自：</span>
+                <span class="group-name">于新的教练圈｜亚马逊</span>
+            </a>
+        </div>
+        <div class="author-info">
+            <div class="author">
+                <img src="https://images.zsxq.com/Fi3gdSG-RUuEBP1eE8uVcALam1O9?e=2127196800&token=q6iZ0sQtf9U7s1qz0r4yMawNq3-u2w6lbnai6y2J:dMSH868SSsYVHLe_Nnmc9WsH38E="  alt="用户头像" />
+                <span class="nick-name">于新</span>
+            </div>
+            <span class="date" id="article-date">2026年09月20日 21:42</span>
+        </div>
+        <div class="ql-snow">
+            <div class="content ql-editor"><div class="tiptap-wrapper"><p>星球里有人 API 申请已通过，难免心痒痒，AI 广告是一个大工程，所以不要偷懒全部丢给ai，所有教程强烈要求大家人一定要看完，理解之后再动手，理解有困难的可截图给 ai 给你解释，在你懂之前不要动手做，代码不需要懂，但是逻辑一定要懂。</p><p>这是 API 部署系列的第一篇。这篇不写一行代码，只做一件事：动手之前把方案定下来。服务器放什么、数据存哪、多个店铺怎么配、凭证谁保管——这些选错了，后面不是改几行代码的事，是推倒重来。</p><blockquote><p>老规矩：概念给人，操作给 AI。这篇的概念部分你自己读懂，不懂的地方让 ai 给你解释，你懂了再动手做，最后一节有一段发给你的 AI 的指令，让它帮你填出一张「部署方案单」。后面每一篇都从这张单子出发。</p></blockquote><p>先说一句口径，免得有人焦虑：<strong>API 只解决一件事——数据怎么来。</strong> 数据进了库之后，怎么存、怎么对得上、怎么判断、怎么变成待办，有没有 API 都一样。没 API 的同学这篇照样读，你的入口我在第 3 节标出来了。</p><hr><h2>0. 先对号入座</h2><p>来做这个系列的人分三种，起点不一样，读法也不一样。先找到自己：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>你是谁</p></th><th class="tiptap-table-header"><p>你的起点</p></th><th class="tiptap-table-header"><p>这篇怎么读</p></th><th class="tiptap-table-header"><p>后面怎么走</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>① 做过关键词作战总表 / Listing 诊断，也有 API</strong></p></td><td class="tiptap-table-cell"><p>基建现成</p></td><td class="tiptap-table-cell"><p>重点看第 1 节"这次要新增什么"，其余快读</p></td><td class="tiptap-table-cell"><p>下一篇只做体检 → Ads 打通 → 《搜索词分析看板》</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>② 只有 API，没做过前面的跟练</strong></p></td><td class="tiptap-table-cell"><p>没有基建</p></td><td class="tiptap-table-cell"><p>全篇细读</p></td><td class="tiptap-table-cell"><p>下一篇《AI 搭建最小四件套》从零搭 → Ads 打通 → 《搜索词分析看板》</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>③ 做过跟练，但没 API</strong></p></td><td class="tiptap-table-cell"><p>基建现成</p></td><td class="tiptap-table-cell"><p>共同部分照读；第 6 节令牌略读；数据入口看第 3 节</p></td><td class="tiptap-table-cell"><p>下一篇只做体检 → 跳过 Ads 打通 → 《搜索词分析看板》用报表导入；同时去把 API 申请了</p></td></tr></table></div><p>两样都没有的同学，先别读这篇，去做《关键词作战总表》，做完你就是第③种人。</p><p>下面说的「四件套」，指的就是前面跟练里搭过的那一整套基建：前端、服务器、worker（后台干活的工人）、OSS、Supabase。</p><hr><h2>1. 三处地方，各管什么</h2><p>这是全篇最重要的一节。你的数据和代码会分散在三个地方：<strong>自己的服务器、OSS、Supabase</strong>。每一样东西放哪，不是随便定的。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>放哪</p></th><th class="tiptap-table-header"><p>管什么</p></th><th class="tiptap-table-header"><p>为什么是它</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>服务器</strong></p></td><td class="tiptap-table-cell"><p>后端接口、worker、自建 PostgreSQL 数据库</p></td><td class="tiptap-table-cell"><p>要 24 小时常驻、要定时拉数、要保管凭证，这三件事只有自己的机器能干</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>服务器上的自建 PostgreSQL 数据库</strong></p></td><td class="tiptap-table-cell"><p>店铺的实际数据：每天拉回来的订单、搜索词报告等各种报表，还有每次同步的日志</p></td><td class="tiptap-table-cell"><p>见下面"Supabase 到底怎么用"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>OSS</strong></p></td><td class="tiptap-table-cell"><p>公开桶：前端静态文件（HTML/JS/图片，前面挂 CDN）；私有桶：从 API 拉下来的原始数据留底、数据库每晚的备份</p></td><td class="tiptap-table-cell"><p>便宜、不占服务器、挂 CDN 后全国打开都快</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Supabase</strong></p></td><td class="tiptap-table-cell"><p>登录、租户和成员、权限，外加一本"登记簿"：哪个账号、哪个店铺、哪个站点的数据，放在服务器/OSS 的哪个位置</p></td><td class="tiptap-table-cell"><p>登录鉴权和数据隔离它是现成的。这块自己手写最容易写出漏洞，别自己造</p></td></tr></table></div><blockquote><p>PostgreSQL（读作 post-gres-Q-L，常简称 PG）是一个免费开源的 SQL 数据库，装在你自己的服务器上。下文说的「自建库」都是指它。</p></blockquote><p>一句话记：<strong>店铺的实际数据进服务器上的自建库；静态文件和留底进 OSS；Supabase 只管"谁能登录、谁能看什么、东西放在哪"。</strong></p><h3>Supabase 到底怎么用：免费档就够</h3><p>很多同学在这里绕不过来，我举个例子。</p><p>一张 Listing 图片 20 MB，你不可能把图片本身塞进 Supabase，存不了多少张免费额度就满了。正确做法：<strong>图片存 OSS，把 OSS 的路径存进 Supabase。</strong> 一个路径就是一串字，几乎不占地方；再顺手记上"这个路径的图片是哪个账号、哪个站点、哪个 Listing 的"。</p><p>店铺数据是同一个逻辑，把例子里的 OSS 换成"服务器上的自建库"就行：<strong>店铺的实际数据不走 Supabase，数据存在你自己的服务器上；Supabase 里只记一行——这个租户有哪些店铺、哪些站点、对应服务器里的哪份数据。</strong></p><p>所以 Supabase 在这套方案里只干两件事：<strong>鉴权</strong>（你是谁、能不能进）和<strong>数据隔离</strong>（你属于哪个租户、能看哪些店铺）。它存的全是账号、成员、权限、路径这类"几行字"的东西，<strong>免费档完全够用</strong>，不用花钱升级。官方给的建议也是这个方向：数据按租户隔离。</p><h3>为什么实际数据不放 Supabase</h3><p>不少同学做关键词表的时候数据是直接放 Supabase 的，那时候量小，没问题。接了 API 之后不一样了：</p><ul><li><p><strong>量大。</strong> 广告数据亚马逊会回头修正（归因回溯），所以不能只拉昨天，要每天把最近 14 天重拉一遍覆盖进去。搜索词报告一天就是几万行，乘 14，天天写，免费额度很快就满。</p></li><li><p><strong>慢。</strong> 国内服务器连 Supabase 是跨境访问，worker 每天几十万行往那边写，又慢又容易断。</p></li><li><p><strong>有坑。</strong> Supabase 的数据接口一次最多返回 1000 行，超了会悄悄截断，不报错；数字类型返回的是字符串。这两个坑我都踩过，第一个尤其阴——页面上数据"看着对"，其实少了一大半。</p></li></ul><p>有同学会问：服务器硬盘够大，那图片、原始文件为什么不也直接放服务器？能放，逻辑一样（Supabase 记路径）。但大文件我还是建议放 OSS：便宜、不挤占服务器硬盘、服务器坏了重装文件还在。<strong>要查、要算的数据放自建库；只存不算的大文件放 OSS。</strong></p><p>自建库就在 worker 隔壁，本机读写，没有上面任何一个问题。</p><h3>OSS 为什么要分两个桶</h3><p>前端文件要让所有人能访问，所以是公开桶。从 API 拉下来的原始数据和数据库备份里全是你的经营数据，必须放私有桶。<strong>两样东西绝不放同一个桶</strong>——不然哪天手滑改错一个权限，经营数据就挂在公网上了。</p><p>为什么要留原始数据？所谓原始数据，就是 <strong>API 返回给你的那个文件本身</strong>（一般是个压缩包），一个字没动过的样子。<strong>搜索词报告亚马逊只保留 65 天，过期就永远拉不到了。</strong> 库里存的是你当时让程序解析过的版本，万一哪天发现当初解析错了、漏了字段，有原始文件还能重新解析一遍，没有就是永久丢失。压缩包很小，存着不心疼。</p><h3>全景图</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">亚马逊（Ads API / SP-API）
+      │  ← 令牌（只在服务器上）
+      ▼
+   worker 定时拉数 ──→ API 返回的原始文件 ──→ OSS 私有桶（留底）
+      │
+      ▼
+   自建 PostgreSQL 数据库 ──每晚备份──→ OSS 私有桶
+      │
+      ▼
+   后端接口 ←── 验登录、查权限 ──→ Supabase（登录 / 租户 / 权限 / 登记簿）
+      │
+      ▼
+   前端页面（OSS 公开桶 + CDN）
+      │
+      ▼
+      人
+
+   反方向：人在前端点「批准」→ 后端接口 → 亚马逊
+           （写操作。中间必须过"人工审批"这一格，这篇只留位置，以后专门讲）
+<br class="ProseMirror-trailingBreak"></code></pre></div><p><strong>第①③种人看这里：</strong> 你已经有的是前端、后端接口、Supabase 登录、OSS 公开桶这几块。这次要新增的是四样：<strong>令牌保管、拉数的 worker、自建库里的广告/订单表、OSS 私有桶</strong>。第③种人没有令牌和拉数 worker，你的数据从"自建 PostgreSQL 数据库"那一格直接进。</p><hr><h2>2. 合规：为什么这套天生过得去</h2><p>申请 API 的时候大家都签过亚马逊的数据保护政策。官方最新的要求，核心就四条：</p><ol><li><p>传输必须走 TLS 1.2 及以上；</p></li><li><p>静态数据（存着不动的数据）必须加密，最低 AES-128 或 RSA-2048；</p></li><li><p>密钥要做全生命周期管理；</p></li><li><p>卖家撤销授权后，他的数据 30 天内删完（这条写在你的隐私政策里就行，大家都申请下来了，不展开）。</p></li></ol><p>对照我们这套：</p><ul><li><p><strong>Supabase</strong>：默认全程 TLS，静态数据 AES-256。超标满足，什么都不用做。</p></li><li><p><strong>OSS</strong>：访问走 HTTPS，服务端加密是 AES-256。🔴 但注意，<strong>OSS 的服务端加密不是默认开的，要在桶的设置里手动打开</strong>，私有桶建好第一件事就是开它。</p></li><li><p><strong>自建 PostgreSQL 数据库</strong>：🔴 这是整套里唯一要你自己把关的一块，做到两件事：</p><ol><li><p>数据库端口（5432）不对公网开放，只允许本机连；</p></li><li><p>备份只进开了加密的私有桶。</p></li></ol></li><li><p><strong>第 3 条密钥管理</strong>，落到我们这儿就是第 6 节讲的：令牌只放服务器、程序自动续期、授权和密钥按年更新。</p></li></ul><p>另外，<strong>这个系列的主线不碰买家个人信息</strong>（姓名、地址、电话）。不申请受限角色、不拉这些字段。做经营分析根本用不着它们，不碰，合规负担最小。</p><hr><h2>3. 数据怎么存</h2><p>两条原则，第 1 节其实已经说了，这里收个口：</p><p><strong>原始数据留底 + 解析后入库，两样都要。</strong> 从 API 拉下来的原始数据（API 返回的文件本身，原样不动）进私有桶，按日期分文件夹；程序把它解析成一行一行之后，进自建库的表。库是拿来查的，原始数据是拿来兜底的。</p><p><strong>每张表都记"这行数据是哪次同步拉的"。</strong> 单独一张同步日志表：每次拉什么、时间范围、多少行、成功没有。以后页面上数不对，第一件事就是翻这张表，而不是猜。</p><p><strong>第③种人的入口在这里：</strong> 你没有 API，数据来源是 ERP 导出或者 RPA 抓下来的后台报表。做法一样——你的"原始数据"就是导出来的那个报表文件，原样进私有桶留底，解析后落进同一套表。表结构跟有 API 的同学完全一致，所以从这一步往后，所有功能篇你都能跟。区别只在"数据是 worker 自动拉的，还是你导进来的"。</p><hr><h2>4. 数据怎么匹配</h2><p>这一节我只讲概念，具体做法放到《搜索词分析看板》那篇。但方案阶段你必须先知道这件事，因为它决定表怎么设计。</p><p>接 API 最容易低估的不是"拉"，是"对"。数据从好几个接口来，要对得上才能用：</p><p><strong>统一的键：店铺 + 站点 + ASIN + 日期。</strong> 所有表都带这几列，名字、格式全系统统一。站点这一项要特别小心：广告接口认的是 profileId，店铺接口认的是 marketplace，同一个"美国站"在两边是两个不同的编号，要有一张对照表把它们对上。</p><p>🔴 <strong>搜索词报告里没有 ASIN。</strong> 它只告诉你"这个搜索词在哪个活动、哪个广告组下花了多少钱"，不告诉你推的是哪个产品。想知道"这个词给哪个 ASIN 带了单"，要靠另一份数据——"活动/广告组里推的是哪些 ASIN"——把它挂回产品。这层映射不建，广告数据和产品就是两张皮，后面什么"按产品看广告"都做不了。</p><p><strong>这也是为什么活动命名要规范。</strong> 一个广告组里塞了五六个 ASIN，映射回去就是一笔糊涂账。命名和建组的习惯，决定了你的数据能对到多细。</p><blockquote><p>讨论题（评论区聊）：你现在的广告活动，一个广告组里一般放几个 ASIN？如果要"按 ASIN 看每个搜索词的表现"，你现在的结构能对得上吗？对不上的部分你打算怎么办？</p></blockquote><hr><h2>5. 多个店铺怎么配、怎么隔离</h2><p>大家最担心的是关联。先按你的开发者类型分流，再选方案。</p><h3>方案 A：公共开发者 + 一套系统带多个店铺（按租户隔离数据）</h3><p>一台服务器、一套系统，每个店铺是系统里的一个"租户"，数据按租户隔开，凭证按店铺分开存。</p><p>🔴 关联问题我在官方线下活动上当面问过官方人员，答复很明确：<strong>公共开发者应用，按租户隔离数据，不会关联。</strong> 道理也简单——市面上所有 ERP 都是这个形态，一套系统服务几万个店铺。</p><ul><li><p>成本：最低，一台机。</p></li><li><p>汇总：天然就在一个库里，想看全部店铺加个筛选就行。</p></li></ul><h3>方案 B：公共开发者 + 一个店铺一台服务器，子域名聚合</h3><p>每个店铺单独一台服务器、单独一个库，凭证不出这台机。每台机挂一个子域名（a.你的域名、b.你的域名），各自只暴露一个<strong>只读的汇总接口</strong>；再做一个看板，去各个子域名把汇总数据拉来拼成一页。明细和凭证始终留在各自的机器上。</p><p>这不是我发明的，积加 ERP 卖 3000 块一年的"独立部署"就是这个形态。</p><ul><li><p>成本：店铺数 × 一台服务器，运维也是 N 份。</p></li><li><p>汇总：多一层看板要做。</p></li><li><p>适合：不差钱、对物理隔离有执念的。</p></li></ul><h3>方案 C：私有开发者</h3><p>私有开发者应用，<strong>只适合一个店铺自己用</strong>。</p><p>非要用私有开发者带多个店铺，那就得是：一个店铺一个应用、一台服务器，而且各店铺请求亚马逊的时间还要错开，避免被软关联。成本太高，<strong>我非常不建议</strong>。圈外很多人这么干，是因为公共开发者申请太难，不得已才出此下策。</p><h3>我的建议</h3><ul><li><p>有公共开发者的：选 A。官方口径清楚，成本最低，汇总最省事。</p></li><li><p>预算充足、又特别讲究隔离的：选 B。</p></li><li><p>只有私有开发者的：老老实实先做一个店铺，别折腾多店。想带多店，正路是去申请公共开发者。</p></li><li><p>不管选哪个，<strong>教程主线都是先打通一个店铺</strong>。一个店铺跑通了，A 方案加店铺只是多授权一次的事。</p></li></ul><hr><h2>6. 令牌和凭证放哪</h2><p>（第③种人略读，等 API 下来再回头看。）</p><p>接 API 之后你手里会多三样要命的东西：应用的 Client ID、Client Secret、每个店铺授权后拿到的 refresh token。有了后两样，就等于有了你店铺的数据权限。</p><ul><li><p><strong>只放服务器上。</strong> 放在服务器的配置文件（.env）里，或者自建库的加密字段里。</p></li><li><p><strong>不放 Supabase、不放 OSS、不进前端代码。</strong> 前端代码是所有人都能看到的。</p></li><li><p><strong>不贴进任何 AI 的聊天框，不发群，不进截图。</strong> 你不用自己登服务器：让 AI 在你电脑上生成一个待填的小文件，你用记事本把值填进去保存，AI 把它传上服务器、再删掉你电脑上那一份。全程密钥不经过聊天框，AI 只写"读取 .env"的代码。</p></li></ul><h3>三样东西，三种过期节奏</h3><p>很多人第一次接 API，跑通了很高兴，第二天一看全挂了——就是没搞清楚什么东西多久过期。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>多久过期</p></th><th class="tiptap-table-header"><p>怎么办</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>调数据用的临时令牌</strong>（access token）</p></td><td class="tiptap-table-cell"><p><strong>1 小时</strong></p></td><td class="tiptap-table-cell"><p>🔴 <strong>必须让程序自动获取</strong>：每次调接口前检查，快过期了就用 refresh token 自动换一个新的。千万别手动复制粘贴临时令牌，那样一小时后必挂。让 AI 写代码时把这句话原样发给它</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>店铺授权</strong>（refresh token 背后的那次"同意授权"）</p></td><td class="tiptap-table-cell"><p><strong>一年</strong></p></td><td class="tiptap-table-cell"><p>一年重新授权一次就行。授权日期存下来，到期前一个月提醒自己；最好在店铺授权页上直接显示"还剩多少天"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>应用密钥</strong>（Client Secret）</p></td><td class="tiptap-table-cell"><p>亚马逊要求按年更换</p></td><td class="tiptap-table-cell"><p>到期日记进日历，换完更新服务器上的 .env</p></td></tr></table></div><p>排障口诀：worker 突然全部报"未授权"——先看是不是程序没自动续临时令牌（刚上线最常见）；跑了大半年突然挂——看店铺授权和应用密钥是不是到年限了。</p><hr><h2>7. 鉴权：谁能进、谁能看</h2><p>店铺数据接进来之后，你的系统里放的就是真金白银的经营数据了。鉴权这一块，AI 默认给你写的版本几乎一定是"看着能用、其实漏风"的，所以你自己得懂它要回答的三个问题：</p><ol><li><p><strong>你是谁？</strong>——登录。</p></li><li><p><strong>你是哪家的？</strong>——你属于哪个租户（哪家公司/哪个团队）。</p></li><li><p><strong>你能看什么？</strong>——这个租户下哪些店铺、哪些功能你能看。</p></li></ol><h3>Supabase 里放哪几张表</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>表</p></th><th class="tiptap-table-header"><p>记什么</p></th></tr><tr><td class="tiptap-table-cell"><p>用户</p></td><td class="tiptap-table-cell"><p>Supabase 自带，管注册、登录、密码</p></td></tr><tr><td class="tiptap-table-cell"><p>租户</p></td><td class="tiptap-table-cell"><p>一家公司/一个团队一行</p></td></tr><tr><td class="tiptap-table-cell"><p>成员</p></td><td class="tiptap-table-cell"><p>哪个用户属于哪个租户、什么角色（老板/主管/运营）</p></td></tr><tr><td class="tiptap-table-cell"><p>店铺登记簿</p></td><td class="tiptap-table-cell"><p>哪个店铺属于哪个租户、有哪些站点、对应服务器自建库里的哪份数据（就是第 1 节说的"只存路径、不存数据"）</p></td></tr><tr><td class="tiptap-table-cell"><p>权限</p></td><td class="tiptap-table-cell"><p>哪个角色/哪个人能看哪些店铺、哪些功能菜单</p></td></tr></table></div><p><strong>就算现在只有你一个人用，也按这个结构建</strong>：你自己就是一个租户、一个成员。以后加同事、加店铺，只是往表里加一行，不用返工。</p><h3>一次请求是怎么走的</h3><p>以"运营小王打开搜索词分析看板"为例：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">1. 小王登录 → Supabase 发给他的浏览器一个登录凭证
+2. 前端向后端要数据，请求里带上这个登录凭证
+3. 后端拿着凭证去问 Supabase："这个凭证是真的吗？是谁的？"   ← 验真
+4. 后端查成员表：小王属于哪个租户、什么角色                    ← 你是哪家的
+5. 后端查店铺登记簿和权限表：小王能看哪几个店铺                ← 你能看什么
+6. 后端只用这几个店铺的编号，去自建库里查数据
+7. 返回给前端
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>五条铁律（让 AI 写后端和前端时，原样发给它）</h3><ol><li><p>🔴 <strong>后端不能"前端说我是谁就信谁"。</strong> 租户编号、店铺编号一律由后端自己从第 4、5 步查出来，<strong>绝不用前端传过来的</strong>。只看请求里写的租户编号就放行，等于没隔离——那个编号谁都能改。</p></li><li><p>🔴 <strong>登录凭证必须去 Supabase 验真</strong>，不能只是"看一眼里面写的名字"。伪造一个写着别人名字的凭证很容易，只有 Supabase 能判断真假。</p></li><li><p><strong>自建库的每张业务表都带"租户"和"店铺"两列，每一条查询都必须带上这两个条件。</strong> 漏一条，就是把别人的数据查出来了。</p></li><li><p><strong>登录凭证 1 小时过期。</strong> 前端每次发请求前都取最新的凭证，别存一个用一天——不然页面开久了就满屏"未授权"。</p></li><li><p><strong>默认拒绝。</strong> 没登录直接打开内页 → 跳回登录页；新做的功能默认谁都看不见，明确授权了才出现在菜单里；员工离职 → 账号停用后立刻踢下线。</p></li></ol><p>另外，私有桶里的文件（原始数据、导出的报告）<strong>不给公开链接</strong>，一律由后端验完身份再代为下发。</p><p>这一节是讲道理，真正建表、写接口在《AI 搭建最小四件套》里做。</p><hr><h2>8. 域名和备案</h2><ul><li><p>用国内服务器 + 自己的域名，<strong>必须备案</strong>，没备案的域名解析到国内服务器会被拦。备案要等 1–3 周，所以要早点启动。</p></li><li><p>不想备案：服务器买香港或海外的，前端用 Cloudflare Pages 代替 OSS。道理一样，换了个地方放。</p></li><li><p>🔴 买域名的时候，<strong>域名里别带 amz、amazon 这类字样</strong>。我自己的域名就因为带了 amz，申请公共开发者时被判定为"Amazon 擦边"直接拒了，后来换了域名才过。</p></li></ul><p>域名怎么买、备案怎么走，下一篇《AI 搭建最小四件套》里有完整步骤。</p><hr><h2>9. 运维三件事（AI 不会替你记的）</h2><ol><li><p><strong>备份</strong>：数据库每晚自动备份到私有桶，保留 30 天。</p></li><li><p><strong>续费</strong>：服务器、域名到期不续，数据就没了。到期日写进日历。</p></li><li><p><strong>令牌失效</strong>：见第 6 节。</p></li></ol><hr><h2>10. 动手：让 AI 帮你填一张「部署方案单」</h2><p>这篇没有作业。但建议你花十分钟做这一步：这张单子是给你自己和你的 AI 用的，后面每一篇都从它出发。</p><p>把下面这段<strong>整段</strong>发给你的 AI（段头段尾那两行是给 AI 看的路标，复制时别删）。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【API 部署系列 · 方案篇】第 1 段／共 1 段：填「部署方案单」。
+前提：我还没有为 API 部署动过任何东西。这一段只做方案，不写代码、不买东西、不改任何现有文件。做到"方案单和 亚马逊工作台-项目记忆.md 写好、我确认过"就停。
+
+请你按下面的步骤带我做：
+
+1. 先一条一条问我下面的问题（一次问一条，我答完再问下一条）：
+   - 我是哪种人：①有四件套+有 API ②只有 API ③有四件套没 API
+   - 开发者类型：公共 / 私有；已经批下来的是 Ads API、SP-API、还是都有
+   - 要接几个店铺、各有哪些站点；第一个要打通的是哪个店铺
+   - 现有基建：服务器（云厂商/地区/配置）、前端现在放哪、有没有 Supabase 项目、有没有 OSS 桶（公开/私有各几个）
+   - 域名：有没有、备案了没有
+   如果我是①或③，你可以先读我现有项目的记忆文件和 README 自己找答案，找不到的再问我，不许猜。
+
+2. 根据我的回答，按下面的固定格式输出「部署方案单」：
+   - 我是第几种人：
+   - 开发者类型 / 已批 API：
+   - 店铺与站点：（第一个打通的店铺标出来）
+   - 多店方案：A 一套系统多租户 / B 一店一机+子域名聚合 / C 私有开发者单店（写明选择理由）
+   - 服务器：（厂商/地区/配置）
+   - 自建 PostgreSQL 数据库：（有|无，是否只允许本机连接）
+   - OSS：公开桶=（放前端）；私有桶=（放 API 拉下来的原始数据留底+数据库备份，服务端加密 开|未开）
+   - Supabase：（只管登录/租户/成员/权限/店铺登记簿，不存店铺实际数据；免费档）
+   - 令牌存放：（只在服务器 .env 或自建库加密字段；临时令牌由程序自动续期；店铺授权日期已记录，一年一续）
+   - 数据入口：API 自动拉 / 报表导入
+   - 域名与备案状态：
+   - 缺口清单：（对照上面，我现在缺什么，按先后顺序列出来）
+   - 下一步：②→去做《AI 搭建最小四件套》；①③→去做搭建篇第 9 节体检清单
+
+3. 方案单里任何一项如果违反下面的铁律，直接指出来让我改，不要顺着我：
+   - 店铺的实际数据放服务器自建 PostgreSQL 数据库，不放 Supabase；Supabase 只存账号、租户、权限和"数据放在哪"的登记
+   - 前端文件和经营数据不放同一个桶
+   - 令牌不进前端、不进 Supabase、不进 OSS；调数据的临时令牌 1 小时过期，必须由程序自动续，不许手动粘贴
+   - 后端必须拿登录凭证去 Supabase 验真，租户和店铺编号由后端自己查，不用前端传来的
+   - 数据库端口不对公网开放
+   - 私有开发者不带多店
+
+4. 我确认方案单后，在我本地项目目录新建一份文件，文件名固定为 亚马逊工作台-项目记忆.md（名字不要改，整个系列每一篇都按这个名字找它；如果我已经有内容类似的记忆文件，先告诉我它叫什么、在哪，由我决定是改名还是合并），写清：服务器 / 前端托管在哪 / 本地代码目录 / 自建库 / 两个桶 / Supabase 项目 / 域名，各是什么，再加一句话讲清它们之间的关系。把方案单全文附在后面。
+
+验收通过后：进度记录写四行（第 1 段／做了什么=部署方案单已确认／留底=方案单+亚马逊工作台-项目记忆.md 的路径／下一段=《AI 搭建最小四件套》或体检清单）。然后停下，本篇到此结束，不要开始搭建。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>照着填的参照</h3><p>下面是第①种人的一份样板，你的 AI 输出的应该长这样：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">- 我是第几种人：①
+- 开发者类型 / 已批 API：公共开发者；Ads API 已批，SP-API 已批
+- 店铺与站点：店铺甲（US/CA）★第一个打通；店铺乙（UK/DE）
+- 多店方案：A。理由：公共开发者，按租户隔离；两个店铺共用一套系统，汇总方便
+- 服务器：阿里云 深圳 2核4G
+- 自建 PostgreSQL 数据库：未安装 → 进缺口清单
+- OSS：公开桶 1 个（前端）；私有桶 无 → 进缺口清单
+- Supabase：已有项目（免费档），管登录和成员；缺店铺登记簿 → 进缺口清单
+- 令牌存放：服务器 .env；临时令牌程序自动续期；店铺授权一年一续
+- 数据入口：API 自动拉
+- 域名与备案状态：已有，已备案
+- 缺口清单：①服务器装 PostgreSQL（只本机连接）②新建私有桶并打开服务端加密 ③每晚备份任务 ④Supabase 补店铺登记簿和权限表
+- 下一步：搭建篇第 9 节体检清单
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>第②种人的单子，"服务器 / 自建 PostgreSQL 数据库 / OSS / Supabase / 域名"这几项大概率都是"无"，缺口清单就是整个搭建篇，这很正常。<br>第③种人的单子，"已批 API"写"无（申请中/未申请）"，"数据入口"写"报表导入"，"令牌存放"写"暂无，API 批下来后补"。</p><h3>作业什么时候交</h3><p>这篇不交作业。整个系列的作业放在最后：做完《搜索词分析看板》，页面上看到自己店铺的数据，再一起交。中途卡住了，评论区贴 AI 的原话。</p><p>下一篇：《AI 搭建最小四件套》——从买服务器、买域名、备案开始，到用自己的域名登录、看到第一张测试页为止。</p></div></div>
+        </div>
+        <div class="milkdown-preview"><div class="tiptap-wrapper"><p>星球里有人 API 申请已通过，难免心痒痒，AI 广告是一个大工程，所以不要偷懒全部丢给ai，所有教程强烈要求大家人一定要看完，理解之后再动手，理解有困难的可截图给 ai 给你解释，在你懂之前不要动手做，代码不需要懂，但是逻辑一定要懂。</p><p>这是 API 部署系列的第一篇。这篇不写一行代码，只做一件事：动手之前把方案定下来。服务器放什么、数据存哪、多个店铺怎么配、凭证谁保管——这些选错了，后面不是改几行代码的事，是推倒重来。</p><blockquote><p>老规矩：概念给人，操作给 AI。这篇的概念部分你自己读懂，不懂的地方让 ai 给你解释，你懂了再动手做，最后一节有一段发给你的 AI 的指令，让它帮你填出一张「部署方案单」。后面每一篇都从这张单子出发。</p></blockquote><p>先说一句口径，免得有人焦虑：<strong>API 只解决一件事——数据怎么来。</strong> 数据进了库之后，怎么存、怎么对得上、怎么判断、怎么变成待办，有没有 API 都一样。没 API 的同学这篇照样读，你的入口我在第 3 节标出来了。</p><hr><h2>0. 先对号入座</h2><p>来做这个系列的人分三种，起点不一样，读法也不一样。先找到自己：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>你是谁</p></th><th class="tiptap-table-header"><p>你的起点</p></th><th class="tiptap-table-header"><p>这篇怎么读</p></th><th class="tiptap-table-header"><p>后面怎么走</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>① 做过关键词作战总表 / Listing 诊断，也有 API</strong></p></td><td class="tiptap-table-cell"><p>基建现成</p></td><td class="tiptap-table-cell"><p>重点看第 1 节"这次要新增什么"，其余快读</p></td><td class="tiptap-table-cell"><p>下一篇只做体检 → Ads 打通 → 《搜索词分析看板》</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>② 只有 API，没做过前面的跟练</strong></p></td><td class="tiptap-table-cell"><p>没有基建</p></td><td class="tiptap-table-cell"><p>全篇细读</p></td><td class="tiptap-table-cell"><p>下一篇《AI 搭建最小四件套》从零搭 → Ads 打通 → 《搜索词分析看板》</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>③ 做过跟练，但没 API</strong></p></td><td class="tiptap-table-cell"><p>基建现成</p></td><td class="tiptap-table-cell"><p>共同部分照读；第 6 节令牌略读；数据入口看第 3 节</p></td><td class="tiptap-table-cell"><p>下一篇只做体检 → 跳过 Ads 打通 → 《搜索词分析看板》用报表导入；同时去把 API 申请了</p></td></tr></table></div><p>两样都没有的同学，先别读这篇，去做《关键词作战总表》，做完你就是第③种人。</p><p>下面说的「四件套」，指的就是前面跟练里搭过的那一整套基建：前端、服务器、worker（后台干活的工人）、OSS、Supabase。</p><hr><h2>1. 三处地方，各管什么</h2><p>这是全篇最重要的一节。你的数据和代码会分散在三个地方：<strong>自己的服务器、OSS、Supabase</strong>。每一样东西放哪，不是随便定的。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>放哪</p></th><th class="tiptap-table-header"><p>管什么</p></th><th class="tiptap-table-header"><p>为什么是它</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>服务器</strong></p></td><td class="tiptap-table-cell"><p>后端接口、worker、自建 PostgreSQL 数据库</p></td><td class="tiptap-table-cell"><p>要 24 小时常驻、要定时拉数、要保管凭证，这三件事只有自己的机器能干</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>服务器上的自建 PostgreSQL 数据库</strong></p></td><td class="tiptap-table-cell"><p>店铺的实际数据：每天拉回来的订单、搜索词报告等各种报表，还有每次同步的日志</p></td><td class="tiptap-table-cell"><p>见下面"Supabase 到底怎么用"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>OSS</strong></p></td><td class="tiptap-table-cell"><p>公开桶：前端静态文件（HTML/JS/图片，前面挂 CDN）；私有桶：从 API 拉下来的原始数据留底、数据库每晚的备份</p></td><td class="tiptap-table-cell"><p>便宜、不占服务器、挂 CDN 后全国打开都快</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Supabase</strong></p></td><td class="tiptap-table-cell"><p>登录、租户和成员、权限，外加一本"登记簿"：哪个账号、哪个店铺、哪个站点的数据，放在服务器/OSS 的哪个位置</p></td><td class="tiptap-table-cell"><p>登录鉴权和数据隔离它是现成的。这块自己手写最容易写出漏洞，别自己造</p></td></tr></table></div><blockquote><p>PostgreSQL（读作 post-gres-Q-L，常简称 PG）是一个免费开源的 SQL 数据库，装在你自己的服务器上。下文说的「自建库」都是指它。</p></blockquote><p>一句话记：<strong>店铺的实际数据进服务器上的自建库；静态文件和留底进 OSS；Supabase 只管"谁能登录、谁能看什么、东西放在哪"。</strong></p><h3>Supabase 到底怎么用：免费档就够</h3><p>很多同学在这里绕不过来，我举个例子。</p><p>一张 Listing 图片 20 MB，你不可能把图片本身塞进 Supabase，存不了多少张免费额度就满了。正确做法：<strong>图片存 OSS，把 OSS 的路径存进 Supabase。</strong> 一个路径就是一串字，几乎不占地方；再顺手记上"这个路径的图片是哪个账号、哪个站点、哪个 Listing 的"。</p><p>店铺数据是同一个逻辑，把例子里的 OSS 换成"服务器上的自建库"就行：<strong>店铺的实际数据不走 Supabase，数据存在你自己的服务器上；Supabase 里只记一行——这个租户有哪些店铺、哪些站点、对应服务器里的哪份数据。</strong></p><p>所以 Supabase 在这套方案里只干两件事：<strong>鉴权</strong>（你是谁、能不能进）和<strong>数据隔离</strong>（你属于哪个租户、能看哪些店铺）。它存的全是账号、成员、权限、路径这类"几行字"的东西，<strong>免费档完全够用</strong>，不用花钱升级。官方给的建议也是这个方向：数据按租户隔离。</p><h3>为什么实际数据不放 Supabase</h3><p>不少同学做关键词表的时候数据是直接放 Supabase 的，那时候量小，没问题。接了 API 之后不一样了：</p><ul><li><p><strong>量大。</strong> 广告数据亚马逊会回头修正（归因回溯），所以不能只拉昨天，要每天把最近 14 天重拉一遍覆盖进去。搜索词报告一天就是几万行，乘 14，天天写，免费额度很快就满。</p></li><li><p><strong>慢。</strong> 国内服务器连 Supabase 是跨境访问，worker 每天几十万行往那边写，又慢又容易断。</p></li><li><p><strong>有坑。</strong> Supabase 的数据接口一次最多返回 1000 行，超了会悄悄截断，不报错；数字类型返回的是字符串。这两个坑我都踩过，第一个尤其阴——页面上数据"看着对"，其实少了一大半。</p></li></ul><p>有同学会问：服务器硬盘够大，那图片、原始文件为什么不也直接放服务器？能放，逻辑一样（Supabase 记路径）。但大文件我还是建议放 OSS：便宜、不挤占服务器硬盘、服务器坏了重装文件还在。<strong>要查、要算的数据放自建库；只存不算的大文件放 OSS。</strong></p><p>自建库就在 worker 隔壁，本机读写，没有上面任何一个问题。</p><h3>OSS 为什么要分两个桶</h3><p>前端文件要让所有人能访问，所以是公开桶。从 API 拉下来的原始数据和数据库备份里全是你的经营数据，必须放私有桶。<strong>两样东西绝不放同一个桶</strong>——不然哪天手滑改错一个权限，经营数据就挂在公网上了。</p><p>为什么要留原始数据？所谓原始数据，就是 <strong>API 返回给你的那个文件本身</strong>（一般是个压缩包），一个字没动过的样子。<strong>搜索词报告亚马逊只保留 65 天，过期就永远拉不到了。</strong> 库里存的是你当时让程序解析过的版本，万一哪天发现当初解析错了、漏了字段，有原始文件还能重新解析一遍，没有就是永久丢失。压缩包很小，存着不心疼。</p><h3>全景图</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">亚马逊（Ads API / SP-API）
+      │  ← 令牌（只在服务器上）
+      ▼
+   worker 定时拉数 ──→ API 返回的原始文件 ──→ OSS 私有桶（留底）
+      │
+      ▼
+   自建 PostgreSQL 数据库 ──每晚备份──→ OSS 私有桶
+      │
+      ▼
+   后端接口 ←── 验登录、查权限 ──→ Supabase（登录 / 租户 / 权限 / 登记簿）
+      │
+      ▼
+   前端页面（OSS 公开桶 + CDN）
+      │
+      ▼
+      人
+
+   反方向：人在前端点「批准」→ 后端接口 → 亚马逊
+           （写操作。中间必须过"人工审批"这一格，这篇只留位置，以后专门讲）
+<br class="ProseMirror-trailingBreak"></code></pre></div><p><strong>第①③种人看这里：</strong> 你已经有的是前端、后端接口、Supabase 登录、OSS 公开桶这几块。这次要新增的是四样：<strong>令牌保管、拉数的 worker、自建库里的广告/订单表、OSS 私有桶</strong>。第③种人没有令牌和拉数 worker，你的数据从"自建 PostgreSQL 数据库"那一格直接进。</p><hr><h2>2. 合规：为什么这套天生过得去</h2><p>申请 API 的时候大家都签过亚马逊的数据保护政策。官方最新的要求，核心就四条：</p><ol><li><p>传输必须走 TLS 1.2 及以上；</p></li><li><p>静态数据（存着不动的数据）必须加密，最低 AES-128 或 RSA-2048；</p></li><li><p>密钥要做全生命周期管理；</p></li><li><p>卖家撤销授权后，他的数据 30 天内删完（这条写在你的隐私政策里就行，大家都申请下来了，不展开）。</p></li></ol><p>对照我们这套：</p><ul><li><p><strong>Supabase</strong>：默认全程 TLS，静态数据 AES-256。超标满足，什么都不用做。</p></li><li><p><strong>OSS</strong>：访问走 HTTPS，服务端加密是 AES-256。🔴 但注意，<strong>OSS 的服务端加密不是默认开的，要在桶的设置里手动打开</strong>，私有桶建好第一件事就是开它。</p></li><li><p><strong>自建 PostgreSQL 数据库</strong>：🔴 这是整套里唯一要你自己把关的一块，做到两件事：</p><ol><li><p>数据库端口（5432）不对公网开放，只允许本机连；</p></li><li><p>备份只进开了加密的私有桶。</p></li></ol></li><li><p><strong>第 3 条密钥管理</strong>，落到我们这儿就是第 6 节讲的：令牌只放服务器、程序自动续期、授权和密钥按年更新。</p></li></ul><p>另外，<strong>这个系列的主线不碰买家个人信息</strong>（姓名、地址、电话）。不申请受限角色、不拉这些字段。做经营分析根本用不着它们，不碰，合规负担最小。</p><hr><h2>3. 数据怎么存</h2><p>两条原则，第 1 节其实已经说了，这里收个口：</p><p><strong>原始数据留底 + 解析后入库，两样都要。</strong> 从 API 拉下来的原始数据（API 返回的文件本身，原样不动）进私有桶，按日期分文件夹；程序把它解析成一行一行之后，进自建库的表。库是拿来查的，原始数据是拿来兜底的。</p><p><strong>每张表都记"这行数据是哪次同步拉的"。</strong> 单独一张同步日志表：每次拉什么、时间范围、多少行、成功没有。以后页面上数不对，第一件事就是翻这张表，而不是猜。</p><p><strong>第③种人的入口在这里：</strong> 你没有 API，数据来源是 ERP 导出或者 RPA 抓下来的后台报表。做法一样——你的"原始数据"就是导出来的那个报表文件，原样进私有桶留底，解析后落进同一套表。表结构跟有 API 的同学完全一致，所以从这一步往后，所有功能篇你都能跟。区别只在"数据是 worker 自动拉的，还是你导进来的"。</p><hr><h2>4. 数据怎么匹配</h2><p>这一节我只讲概念，具体做法放到《搜索词分析看板》那篇。但方案阶段你必须先知道这件事，因为它决定表怎么设计。</p><p>接 API 最容易低估的不是"拉"，是"对"。数据从好几个接口来，要对得上才能用：</p><p><strong>统一的键：店铺 + 站点 + ASIN + 日期。</strong> 所有表都带这几列，名字、格式全系统统一。站点这一项要特别小心：广告接口认的是 profileId，店铺接口认的是 marketplace，同一个"美国站"在两边是两个不同的编号，要有一张对照表把它们对上。</p><p>🔴 <strong>搜索词报告里没有 ASIN。</strong> 它只告诉你"这个搜索词在哪个活动、哪个广告组下花了多少钱"，不告诉你推的是哪个产品。想知道"这个词给哪个 ASIN 带了单"，要靠另一份数据——"活动/广告组里推的是哪些 ASIN"——把它挂回产品。这层映射不建，广告数据和产品就是两张皮，后面什么"按产品看广告"都做不了。</p><p><strong>这也是为什么活动命名要规范。</strong> 一个广告组里塞了五六个 ASIN，映射回去就是一笔糊涂账。命名和建组的习惯，决定了你的数据能对到多细。</p><blockquote><p>讨论题（评论区聊）：你现在的广告活动，一个广告组里一般放几个 ASIN？如果要"按 ASIN 看每个搜索词的表现"，你现在的结构能对得上吗？对不上的部分你打算怎么办？</p></blockquote><hr><h2>5. 多个店铺怎么配、怎么隔离</h2><p>大家最担心的是关联。先按你的开发者类型分流，再选方案。</p><h3>方案 A：公共开发者 + 一套系统带多个店铺（按租户隔离数据）</h3><p>一台服务器、一套系统，每个店铺是系统里的一个"租户"，数据按租户隔开，凭证按店铺分开存。</p><p>🔴 关联问题我在官方线下活动上当面问过官方人员，答复很明确：<strong>公共开发者应用，按租户隔离数据，不会关联。</strong> 道理也简单——市面上所有 ERP 都是这个形态，一套系统服务几万个店铺。</p><ul><li><p>成本：最低，一台机。</p></li><li><p>汇总：天然就在一个库里，想看全部店铺加个筛选就行。</p></li></ul><h3>方案 B：公共开发者 + 一个店铺一台服务器，子域名聚合</h3><p>每个店铺单独一台服务器、单独一个库，凭证不出这台机。每台机挂一个子域名（a.你的域名、b.你的域名），各自只暴露一个<strong>只读的汇总接口</strong>；再做一个看板，去各个子域名把汇总数据拉来拼成一页。明细和凭证始终留在各自的机器上。</p><p>这不是我发明的，积加 ERP 卖 3000 块一年的"独立部署"就是这个形态。</p><ul><li><p>成本：店铺数 × 一台服务器，运维也是 N 份。</p></li><li><p>汇总：多一层看板要做。</p></li><li><p>适合：不差钱、对物理隔离有执念的。</p></li></ul><h3>方案 C：私有开发者</h3><p>私有开发者应用，<strong>只适合一个店铺自己用</strong>。</p><p>非要用私有开发者带多个店铺，那就得是：一个店铺一个应用、一台服务器，而且各店铺请求亚马逊的时间还要错开，避免被软关联。成本太高，<strong>我非常不建议</strong>。圈外很多人这么干，是因为公共开发者申请太难，不得已才出此下策。</p><h3>我的建议</h3><ul><li><p>有公共开发者的：选 A。官方口径清楚，成本最低，汇总最省事。</p></li><li><p>预算充足、又特别讲究隔离的：选 B。</p></li><li><p>只有私有开发者的：老老实实先做一个店铺，别折腾多店。想带多店，正路是去申请公共开发者。</p></li><li><p>不管选哪个，<strong>教程主线都是先打通一个店铺</strong>。一个店铺跑通了，A 方案加店铺只是多授权一次的事。</p></li></ul><hr><h2>6. 令牌和凭证放哪</h2><p>（第③种人略读，等 API 下来再回头看。）</p><p>接 API 之后你手里会多三样要命的东西：应用的 Client ID、Client Secret、每个店铺授权后拿到的 refresh token。有了后两样，就等于有了你店铺的数据权限。</p><ul><li><p><strong>只放服务器上。</strong> 放在服务器的配置文件（.env）里，或者自建库的加密字段里。</p></li><li><p><strong>不放 Supabase、不放 OSS、不进前端代码。</strong> 前端代码是所有人都能看到的。</p></li><li><p><strong>不贴进任何 AI 的聊天框，不发群，不进截图。</strong> 你不用自己登服务器：让 AI 在你电脑上生成一个待填的小文件，你用记事本把值填进去保存，AI 把它传上服务器、再删掉你电脑上那一份。全程密钥不经过聊天框，AI 只写"读取 .env"的代码。</p></li></ul><h3>三样东西，三种过期节奏</h3><p>很多人第一次接 API，跑通了很高兴，第二天一看全挂了——就是没搞清楚什么东西多久过期。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>多久过期</p></th><th class="tiptap-table-header"><p>怎么办</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>调数据用的临时令牌</strong>（access token）</p></td><td class="tiptap-table-cell"><p><strong>1 小时</strong></p></td><td class="tiptap-table-cell"><p>🔴 <strong>必须让程序自动获取</strong>：每次调接口前检查，快过期了就用 refresh token 自动换一个新的。千万别手动复制粘贴临时令牌，那样一小时后必挂。让 AI 写代码时把这句话原样发给它</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>店铺授权</strong>（refresh token 背后的那次"同意授权"）</p></td><td class="tiptap-table-cell"><p><strong>一年</strong></p></td><td class="tiptap-table-cell"><p>一年重新授权一次就行。授权日期存下来，到期前一个月提醒自己；最好在店铺授权页上直接显示"还剩多少天"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>应用密钥</strong>（Client Secret）</p></td><td class="tiptap-table-cell"><p>亚马逊要求按年更换</p></td><td class="tiptap-table-cell"><p>到期日记进日历，换完更新服务器上的 .env</p></td></tr></table></div><p>排障口诀：worker 突然全部报"未授权"——先看是不是程序没自动续临时令牌（刚上线最常见）；跑了大半年突然挂——看店铺授权和应用密钥是不是到年限了。</p><hr><h2>7. 鉴权：谁能进、谁能看</h2><p>店铺数据接进来之后，你的系统里放的就是真金白银的经营数据了。鉴权这一块，AI 默认给你写的版本几乎一定是"看着能用、其实漏风"的，所以你自己得懂它要回答的三个问题：</p><ol><li><p><strong>你是谁？</strong>——登录。</p></li><li><p><strong>你是哪家的？</strong>——你属于哪个租户（哪家公司/哪个团队）。</p></li><li><p><strong>你能看什么？</strong>——这个租户下哪些店铺、哪些功能你能看。</p></li></ol><h3>Supabase 里放哪几张表</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>表</p></th><th class="tiptap-table-header"><p>记什么</p></th></tr><tr><td class="tiptap-table-cell"><p>用户</p></td><td class="tiptap-table-cell"><p>Supabase 自带，管注册、登录、密码</p></td></tr><tr><td class="tiptap-table-cell"><p>租户</p></td><td class="tiptap-table-cell"><p>一家公司/一个团队一行</p></td></tr><tr><td class="tiptap-table-cell"><p>成员</p></td><td class="tiptap-table-cell"><p>哪个用户属于哪个租户、什么角色（老板/主管/运营）</p></td></tr><tr><td class="tiptap-table-cell"><p>店铺登记簿</p></td><td class="tiptap-table-cell"><p>哪个店铺属于哪个租户、有哪些站点、对应服务器自建库里的哪份数据（就是第 1 节说的"只存路径、不存数据"）</p></td></tr><tr><td class="tiptap-table-cell"><p>权限</p></td><td class="tiptap-table-cell"><p>哪个角色/哪个人能看哪些店铺、哪些功能菜单</p></td></tr></table></div><p><strong>就算现在只有你一个人用，也按这个结构建</strong>：你自己就是一个租户、一个成员。以后加同事、加店铺，只是往表里加一行，不用返工。</p><h3>一次请求是怎么走的</h3><p>以"运营小王打开搜索词分析看板"为例：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">1. 小王登录 → Supabase 发给他的浏览器一个登录凭证
+2. 前端向后端要数据，请求里带上这个登录凭证
+3. 后端拿着凭证去问 Supabase："这个凭证是真的吗？是谁的？"   ← 验真
+4. 后端查成员表：小王属于哪个租户、什么角色                    ← 你是哪家的
+5. 后端查店铺登记簿和权限表：小王能看哪几个店铺                ← 你能看什么
+6. 后端只用这几个店铺的编号，去自建库里查数据
+7. 返回给前端
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>五条铁律（让 AI 写后端和前端时，原样发给它）</h3><ol><li><p>🔴 <strong>后端不能"前端说我是谁就信谁"。</strong> 租户编号、店铺编号一律由后端自己从第 4、5 步查出来，<strong>绝不用前端传过来的</strong>。只看请求里写的租户编号就放行，等于没隔离——那个编号谁都能改。</p></li><li><p>🔴 <strong>登录凭证必须去 Supabase 验真</strong>，不能只是"看一眼里面写的名字"。伪造一个写着别人名字的凭证很容易，只有 Supabase 能判断真假。</p></li><li><p><strong>自建库的每张业务表都带"租户"和"店铺"两列，每一条查询都必须带上这两个条件。</strong> 漏一条，就是把别人的数据查出来了。</p></li><li><p><strong>登录凭证 1 小时过期。</strong> 前端每次发请求前都取最新的凭证，别存一个用一天——不然页面开久了就满屏"未授权"。</p></li><li><p><strong>默认拒绝。</strong> 没登录直接打开内页 → 跳回登录页；新做的功能默认谁都看不见，明确授权了才出现在菜单里；员工离职 → 账号停用后立刻踢下线。</p></li></ol><p>另外，私有桶里的文件（原始数据、导出的报告）<strong>不给公开链接</strong>，一律由后端验完身份再代为下发。</p><p>这一节是讲道理，真正建表、写接口在《AI 搭建最小四件套》里做。</p><hr><h2>8. 域名和备案</h2><ul><li><p>用国内服务器 + 自己的域名，<strong>必须备案</strong>，没备案的域名解析到国内服务器会被拦。备案要等 1–3 周，所以要早点启动。</p></li><li><p>不想备案：服务器买香港或海外的，前端用 Cloudflare Pages 代替 OSS。道理一样，换了个地方放。</p></li><li><p>🔴 买域名的时候，<strong>域名里别带 amz、amazon 这类字样</strong>。我自己的域名就因为带了 amz，申请公共开发者时被判定为"Amazon 擦边"直接拒了，后来换了域名才过。</p></li></ul><p>域名怎么买、备案怎么走，下一篇《AI 搭建最小四件套》里有完整步骤。</p><hr><h2>9. 运维三件事（AI 不会替你记的）</h2><ol><li><p><strong>备份</strong>：数据库每晚自动备份到私有桶，保留 30 天。</p></li><li><p><strong>续费</strong>：服务器、域名到期不续，数据就没了。到期日写进日历。</p></li><li><p><strong>令牌失效</strong>：见第 6 节。</p></li></ol><hr><h2>10. 动手：让 AI 帮你填一张「部署方案单」</h2><p>这篇没有作业。但建议你花十分钟做这一步：这张单子是给你自己和你的 AI 用的，后面每一篇都从它出发。</p><p>把下面这段<strong>整段</strong>发给你的 AI（段头段尾那两行是给 AI 看的路标，复制时别删）。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【API 部署系列 · 方案篇】第 1 段／共 1 段：填「部署方案单」。
+前提：我还没有为 API 部署动过任何东西。这一段只做方案，不写代码、不买东西、不改任何现有文件。做到"方案单和 亚马逊工作台-项目记忆.md 写好、我确认过"就停。
+
+请你按下面的步骤带我做：
+
+1. 先一条一条问我下面的问题（一次问一条，我答完再问下一条）：
+   - 我是哪种人：①有四件套+有 API ②只有 API ③有四件套没 API
+   - 开发者类型：公共 / 私有；已经批下来的是 Ads API、SP-API、还是都有
+   - 要接几个店铺、各有哪些站点；第一个要打通的是哪个店铺
+   - 现有基建：服务器（云厂商/地区/配置）、前端现在放哪、有没有 Supabase 项目、有没有 OSS 桶（公开/私有各几个）
+   - 域名：有没有、备案了没有
+   如果我是①或③，你可以先读我现有项目的记忆文件和 README 自己找答案，找不到的再问我，不许猜。
+
+2. 根据我的回答，按下面的固定格式输出「部署方案单」：
+   - 我是第几种人：
+   - 开发者类型 / 已批 API：
+   - 店铺与站点：（第一个打通的店铺标出来）
+   - 多店方案：A 一套系统多租户 / B 一店一机+子域名聚合 / C 私有开发者单店（写明选择理由）
+   - 服务器：（厂商/地区/配置）
+   - 自建 PostgreSQL 数据库：（有|无，是否只允许本机连接）
+   - OSS：公开桶=（放前端）；私有桶=（放 API 拉下来的原始数据留底+数据库备份，服务端加密 开|未开）
+   - Supabase：（只管登录/租户/成员/权限/店铺登记簿，不存店铺实际数据；免费档）
+   - 令牌存放：（只在服务器 .env 或自建库加密字段；临时令牌由程序自动续期；店铺授权日期已记录，一年一续）
+   - 数据入口：API 自动拉 / 报表导入
+   - 域名与备案状态：
+   - 缺口清单：（对照上面，我现在缺什么，按先后顺序列出来）
+   - 下一步：②→去做《AI 搭建最小四件套》；①③→去做搭建篇第 9 节体检清单
+
+3. 方案单里任何一项如果违反下面的铁律，直接指出来让我改，不要顺着我：
+   - 店铺的实际数据放服务器自建 PostgreSQL 数据库，不放 Supabase；Supabase 只存账号、租户、权限和"数据放在哪"的登记
+   - 前端文件和经营数据不放同一个桶
+   - 令牌不进前端、不进 Supabase、不进 OSS；调数据的临时令牌 1 小时过期，必须由程序自动续，不许手动粘贴
+   - 后端必须拿登录凭证去 Supabase 验真，租户和店铺编号由后端自己查，不用前端传来的
+   - 数据库端口不对公网开放
+   - 私有开发者不带多店
+
+4. 我确认方案单后，在我本地项目目录新建一份文件，文件名固定为 亚马逊工作台-项目记忆.md（名字不要改，整个系列每一篇都按这个名字找它；如果我已经有内容类似的记忆文件，先告诉我它叫什么、在哪，由我决定是改名还是合并），写清：服务器 / 前端托管在哪 / 本地代码目录 / 自建库 / 两个桶 / Supabase 项目 / 域名，各是什么，再加一句话讲清它们之间的关系。把方案单全文附在后面。
+
+验收通过后：进度记录写四行（第 1 段／做了什么=部署方案单已确认／留底=方案单+亚马逊工作台-项目记忆.md 的路径／下一段=《AI 搭建最小四件套》或体检清单）。然后停下，本篇到此结束，不要开始搭建。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>照着填的参照</h3><p>下面是第①种人的一份样板，你的 AI 输出的应该长这样：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">- 我是第几种人：①
+- 开发者类型 / 已批 API：公共开发者；Ads API 已批，SP-API 已批
+- 店铺与站点：店铺甲（US/CA）★第一个打通；店铺乙（UK/DE）
+- 多店方案：A。理由：公共开发者，按租户隔离；两个店铺共用一套系统，汇总方便
+- 服务器：阿里云 深圳 2核4G
+- 自建 PostgreSQL 数据库：未安装 → 进缺口清单
+- OSS：公开桶 1 个（前端）；私有桶 无 → 进缺口清单
+- Supabase：已有项目（免费档），管登录和成员；缺店铺登记簿 → 进缺口清单
+- 令牌存放：服务器 .env；临时令牌程序自动续期；店铺授权一年一续
+- 数据入口：API 自动拉
+- 域名与备案状态：已有，已备案
+- 缺口清单：①服务器装 PostgreSQL（只本机连接）②新建私有桶并打开服务端加密 ③每晚备份任务 ④Supabase 补店铺登记簿和权限表
+- 下一步：搭建篇第 9 节体检清单
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>第②种人的单子，"服务器 / 自建 PostgreSQL 数据库 / OSS / Supabase / 域名"这几项大概率都是"无"，缺口清单就是整个搭建篇，这很正常。<br>第③种人的单子，"已批 API"写"无（申请中/未申请）"，"数据入口"写"报表导入"，"令牌存放"写"暂无，API 批下来后补"。</p><h3>作业什么时候交</h3><p>这篇不交作业。整个系列的作业放在最后：做完《搜索词分析看板》，页面上看到自己店铺的数据，再一起交。中途卡住了，评论区贴 AI 的原话。</p><p>下一篇：《AI 搭建最小四件套》——从买服务器、买域名、备案开始，到用自己的域名登录、看到第一张测试页为止。</p></div></div>
+        <div class="tiptap-preview"><div class="tiptap-wrapper"><p>星球里有人 API 申请已通过，难免心痒痒，AI 广告是一个大工程，所以不要偷懒全部丢给ai，所有教程强烈要求大家人一定要看完，理解之后再动手，理解有困难的可截图给 ai 给你解释，在你懂之前不要动手做，代码不需要懂，但是逻辑一定要懂。</p><p>这是 API 部署系列的第一篇。这篇不写一行代码，只做一件事：动手之前把方案定下来。服务器放什么、数据存哪、多个店铺怎么配、凭证谁保管——这些选错了，后面不是改几行代码的事，是推倒重来。</p><blockquote><p>老规矩：概念给人，操作给 AI。这篇的概念部分你自己读懂，不懂的地方让 ai 给你解释，你懂了再动手做，最后一节有一段发给你的 AI 的指令，让它帮你填出一张「部署方案单」。后面每一篇都从这张单子出发。</p></blockquote><p>先说一句口径，免得有人焦虑：<strong>API 只解决一件事——数据怎么来。</strong> 数据进了库之后，怎么存、怎么对得上、怎么判断、怎么变成待办，有没有 API 都一样。没 API 的同学这篇照样读，你的入口我在第 3 节标出来了。</p><hr><h2>0. 先对号入座</h2><p>来做这个系列的人分三种，起点不一样，读法也不一样。先找到自己：</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>你是谁</p></th><th class="tiptap-table-header"><p>你的起点</p></th><th class="tiptap-table-header"><p>这篇怎么读</p></th><th class="tiptap-table-header"><p>后面怎么走</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>① 做过关键词作战总表 / Listing 诊断，也有 API</strong></p></td><td class="tiptap-table-cell"><p>基建现成</p></td><td class="tiptap-table-cell"><p>重点看第 1 节"这次要新增什么"，其余快读</p></td><td class="tiptap-table-cell"><p>下一篇只做体检 → Ads 打通 → 《搜索词分析看板》</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>② 只有 API，没做过前面的跟练</strong></p></td><td class="tiptap-table-cell"><p>没有基建</p></td><td class="tiptap-table-cell"><p>全篇细读</p></td><td class="tiptap-table-cell"><p>下一篇《AI 搭建最小四件套》从零搭 → Ads 打通 → 《搜索词分析看板》</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>③ 做过跟练，但没 API</strong></p></td><td class="tiptap-table-cell"><p>基建现成</p></td><td class="tiptap-table-cell"><p>共同部分照读；第 6 节令牌略读；数据入口看第 3 节</p></td><td class="tiptap-table-cell"><p>下一篇只做体检 → 跳过 Ads 打通 → 《搜索词分析看板》用报表导入；同时去把 API 申请了</p></td></tr></table></div><p>两样都没有的同学，先别读这篇，去做《关键词作战总表》，做完你就是第③种人。</p><p>下面说的「四件套」，指的就是前面跟练里搭过的那一整套基建：前端、服务器、worker（后台干活的工人）、OSS、Supabase。</p><hr><h2>1. 三处地方，各管什么</h2><p>这是全篇最重要的一节。你的数据和代码会分散在三个地方：<strong>自己的服务器、OSS、Supabase</strong>。每一样东西放哪，不是随便定的。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>放哪</p></th><th class="tiptap-table-header"><p>管什么</p></th><th class="tiptap-table-header"><p>为什么是它</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>服务器</strong></p></td><td class="tiptap-table-cell"><p>后端接口、worker、自建 PostgreSQL 数据库</p></td><td class="tiptap-table-cell"><p>要 24 小时常驻、要定时拉数、要保管凭证，这三件事只有自己的机器能干</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>服务器上的自建 PostgreSQL 数据库</strong></p></td><td class="tiptap-table-cell"><p>店铺的实际数据：每天拉回来的订单、搜索词报告等各种报表，还有每次同步的日志</p></td><td class="tiptap-table-cell"><p>见下面"Supabase 到底怎么用"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>OSS</strong></p></td><td class="tiptap-table-cell"><p>公开桶：前端静态文件（HTML/JS/图片，前面挂 CDN）；私有桶：从 API 拉下来的原始数据留底、数据库每晚的备份</p></td><td class="tiptap-table-cell"><p>便宜、不占服务器、挂 CDN 后全国打开都快</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>Supabase</strong></p></td><td class="tiptap-table-cell"><p>登录、租户和成员、权限，外加一本"登记簿"：哪个账号、哪个店铺、哪个站点的数据，放在服务器/OSS 的哪个位置</p></td><td class="tiptap-table-cell"><p>登录鉴权和数据隔离它是现成的。这块自己手写最容易写出漏洞，别自己造</p></td></tr></table></div><blockquote><p>PostgreSQL（读作 post-gres-Q-L，常简称 PG）是一个免费开源的 SQL 数据库，装在你自己的服务器上。下文说的「自建库」都是指它。</p></blockquote><p>一句话记：<strong>店铺的实际数据进服务器上的自建库；静态文件和留底进 OSS；Supabase 只管"谁能登录、谁能看什么、东西放在哪"。</strong></p><h3>Supabase 到底怎么用：免费档就够</h3><p>很多同学在这里绕不过来，我举个例子。</p><p>一张 Listing 图片 20 MB，你不可能把图片本身塞进 Supabase，存不了多少张免费额度就满了。正确做法：<strong>图片存 OSS，把 OSS 的路径存进 Supabase。</strong> 一个路径就是一串字，几乎不占地方；再顺手记上"这个路径的图片是哪个账号、哪个站点、哪个 Listing 的"。</p><p>店铺数据是同一个逻辑，把例子里的 OSS 换成"服务器上的自建库"就行：<strong>店铺的实际数据不走 Supabase，数据存在你自己的服务器上；Supabase 里只记一行——这个租户有哪些店铺、哪些站点、对应服务器里的哪份数据。</strong></p><p>所以 Supabase 在这套方案里只干两件事：<strong>鉴权</strong>（你是谁、能不能进）和<strong>数据隔离</strong>（你属于哪个租户、能看哪些店铺）。它存的全是账号、成员、权限、路径这类"几行字"的东西，<strong>免费档完全够用</strong>，不用花钱升级。官方给的建议也是这个方向：数据按租户隔离。</p><h3>为什么实际数据不放 Supabase</h3><p>不少同学做关键词表的时候数据是直接放 Supabase 的，那时候量小，没问题。接了 API 之后不一样了：</p><ul><li><p><strong>量大。</strong> 广告数据亚马逊会回头修正（归因回溯），所以不能只拉昨天，要每天把最近 14 天重拉一遍覆盖进去。搜索词报告一天就是几万行，乘 14，天天写，免费额度很快就满。</p></li><li><p><strong>慢。</strong> 国内服务器连 Supabase 是跨境访问，worker 每天几十万行往那边写，又慢又容易断。</p></li><li><p><strong>有坑。</strong> Supabase 的数据接口一次最多返回 1000 行，超了会悄悄截断，不报错；数字类型返回的是字符串。这两个坑我都踩过，第一个尤其阴——页面上数据"看着对"，其实少了一大半。</p></li></ul><p>有同学会问：服务器硬盘够大，那图片、原始文件为什么不也直接放服务器？能放，逻辑一样（Supabase 记路径）。但大文件我还是建议放 OSS：便宜、不挤占服务器硬盘、服务器坏了重装文件还在。<strong>要查、要算的数据放自建库；只存不算的大文件放 OSS。</strong></p><p>自建库就在 worker 隔壁，本机读写，没有上面任何一个问题。</p><h3>OSS 为什么要分两个桶</h3><p>前端文件要让所有人能访问，所以是公开桶。从 API 拉下来的原始数据和数据库备份里全是你的经营数据，必须放私有桶。<strong>两样东西绝不放同一个桶</strong>——不然哪天手滑改错一个权限，经营数据就挂在公网上了。</p><p>为什么要留原始数据？所谓原始数据，就是 <strong>API 返回给你的那个文件本身</strong>（一般是个压缩包），一个字没动过的样子。<strong>搜索词报告亚马逊只保留 65 天，过期就永远拉不到了。</strong> 库里存的是你当时让程序解析过的版本，万一哪天发现当初解析错了、漏了字段，有原始文件还能重新解析一遍，没有就是永久丢失。压缩包很小，存着不心疼。</p><h3>全景图</h3><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">亚马逊（Ads API / SP-API）
+      │  ← 令牌（只在服务器上）
+      ▼
+   worker 定时拉数 ──→ API 返回的原始文件 ──→ OSS 私有桶（留底）
+      │
+      ▼
+   自建 PostgreSQL 数据库 ──每晚备份──→ OSS 私有桶
+      │
+      ▼
+   后端接口 ←── 验登录、查权限 ──→ Supabase（登录 / 租户 / 权限 / 登记簿）
+      │
+      ▼
+   前端页面（OSS 公开桶 + CDN）
+      │
+      ▼
+      人
+
+   反方向：人在前端点「批准」→ 后端接口 → 亚马逊
+           （写操作。中间必须过"人工审批"这一格，这篇只留位置，以后专门讲）
+<br class="ProseMirror-trailingBreak"></code></pre></div><p><strong>第①③种人看这里：</strong> 你已经有的是前端、后端接口、Supabase 登录、OSS 公开桶这几块。这次要新增的是四样：<strong>令牌保管、拉数的 worker、自建库里的广告/订单表、OSS 私有桶</strong>。第③种人没有令牌和拉数 worker，你的数据从"自建 PostgreSQL 数据库"那一格直接进。</p><hr><h2>2. 合规：为什么这套天生过得去</h2><p>申请 API 的时候大家都签过亚马逊的数据保护政策。官方最新的要求，核心就四条：</p><ol><li><p>传输必须走 TLS 1.2 及以上；</p></li><li><p>静态数据（存着不动的数据）必须加密，最低 AES-128 或 RSA-2048；</p></li><li><p>密钥要做全生命周期管理；</p></li><li><p>卖家撤销授权后，他的数据 30 天内删完（这条写在你的隐私政策里就行，大家都申请下来了，不展开）。</p></li></ol><p>对照我们这套：</p><ul><li><p><strong>Supabase</strong>：默认全程 TLS，静态数据 AES-256。超标满足，什么都不用做。</p></li><li><p><strong>OSS</strong>：访问走 HTTPS，服务端加密是 AES-256。🔴 但注意，<strong>OSS 的服务端加密不是默认开的，要在桶的设置里手动打开</strong>，私有桶建好第一件事就是开它。</p></li><li><p><strong>自建 PostgreSQL 数据库</strong>：🔴 这是整套里唯一要你自己把关的一块，做到两件事：</p><ol><li><p>数据库端口（5432）不对公网开放，只允许本机连；</p></li><li><p>备份只进开了加密的私有桶。</p></li></ol></li><li><p><strong>第 3 条密钥管理</strong>，落到我们这儿就是第 6 节讲的：令牌只放服务器、程序自动续期、授权和密钥按年更新。</p></li></ul><p>另外，<strong>这个系列的主线不碰买家个人信息</strong>（姓名、地址、电话）。不申请受限角色、不拉这些字段。做经营分析根本用不着它们，不碰，合规负担最小。</p><hr><h2>3. 数据怎么存</h2><p>两条原则，第 1 节其实已经说了，这里收个口：</p><p><strong>原始数据留底 + 解析后入库，两样都要。</strong> 从 API 拉下来的原始数据（API 返回的文件本身，原样不动）进私有桶，按日期分文件夹；程序把它解析成一行一行之后，进自建库的表。库是拿来查的，原始数据是拿来兜底的。</p><p><strong>每张表都记"这行数据是哪次同步拉的"。</strong> 单独一张同步日志表：每次拉什么、时间范围、多少行、成功没有。以后页面上数不对，第一件事就是翻这张表，而不是猜。</p><p><strong>第③种人的入口在这里：</strong> 你没有 API，数据来源是 ERP 导出或者 RPA 抓下来的后台报表。做法一样——你的"原始数据"就是导出来的那个报表文件，原样进私有桶留底，解析后落进同一套表。表结构跟有 API 的同学完全一致，所以从这一步往后，所有功能篇你都能跟。区别只在"数据是 worker 自动拉的，还是你导进来的"。</p><hr><h2>4. 数据怎么匹配</h2><p>这一节我只讲概念，具体做法放到《搜索词分析看板》那篇。但方案阶段你必须先知道这件事，因为它决定表怎么设计。</p><p>接 API 最容易低估的不是"拉"，是"对"。数据从好几个接口来，要对得上才能用：</p><p><strong>统一的键：店铺 + 站点 + ASIN + 日期。</strong> 所有表都带这几列，名字、格式全系统统一。站点这一项要特别小心：广告接口认的是 profileId，店铺接口认的是 marketplace，同一个"美国站"在两边是两个不同的编号，要有一张对照表把它们对上。</p><p>🔴 <strong>搜索词报告里没有 ASIN。</strong> 它只告诉你"这个搜索词在哪个活动、哪个广告组下花了多少钱"，不告诉你推的是哪个产品。想知道"这个词给哪个 ASIN 带了单"，要靠另一份数据——"活动/广告组里推的是哪些 ASIN"——把它挂回产品。这层映射不建，广告数据和产品就是两张皮，后面什么"按产品看广告"都做不了。</p><p><strong>这也是为什么活动命名要规范。</strong> 一个广告组里塞了五六个 ASIN，映射回去就是一笔糊涂账。命名和建组的习惯，决定了你的数据能对到多细。</p><blockquote><p>讨论题（评论区聊）：你现在的广告活动，一个广告组里一般放几个 ASIN？如果要"按 ASIN 看每个搜索词的表现"，你现在的结构能对得上吗？对不上的部分你打算怎么办？</p></blockquote><hr><h2>5. 多个店铺怎么配、怎么隔离</h2><p>大家最担心的是关联。先按你的开发者类型分流，再选方案。</p><h3>方案 A：公共开发者 + 一套系统带多个店铺（按租户隔离数据）</h3><p>一台服务器、一套系统，每个店铺是系统里的一个"租户"，数据按租户隔开，凭证按店铺分开存。</p><p>🔴 关联问题我在官方线下活动上当面问过官方人员，答复很明确：<strong>公共开发者应用，按租户隔离数据，不会关联。</strong> 道理也简单——市面上所有 ERP 都是这个形态，一套系统服务几万个店铺。</p><ul><li><p>成本：最低，一台机。</p></li><li><p>汇总：天然就在一个库里，想看全部店铺加个筛选就行。</p></li></ul><h3>方案 B：公共开发者 + 一个店铺一台服务器，子域名聚合</h3><p>每个店铺单独一台服务器、单独一个库，凭证不出这台机。每台机挂一个子域名（a.你的域名、b.你的域名），各自只暴露一个<strong>只读的汇总接口</strong>；再做一个看板，去各个子域名把汇总数据拉来拼成一页。明细和凭证始终留在各自的机器上。</p><p>这不是我发明的，积加 ERP 卖 3000 块一年的"独立部署"就是这个形态。</p><ul><li><p>成本：店铺数 × 一台服务器，运维也是 N 份。</p></li><li><p>汇总：多一层看板要做。</p></li><li><p>适合：不差钱、对物理隔离有执念的。</p></li></ul><h3>方案 C：私有开发者</h3><p>私有开发者应用，<strong>只适合一个店铺自己用</strong>。</p><p>非要用私有开发者带多个店铺，那就得是：一个店铺一个应用、一台服务器，而且各店铺请求亚马逊的时间还要错开，避免被软关联。成本太高，<strong>我非常不建议</strong>。圈外很多人这么干，是因为公共开发者申请太难，不得已才出此下策。</p><h3>我的建议</h3><ul><li><p>有公共开发者的：选 A。官方口径清楚，成本最低，汇总最省事。</p></li><li><p>预算充足、又特别讲究隔离的：选 B。</p></li><li><p>只有私有开发者的：老老实实先做一个店铺，别折腾多店。想带多店，正路是去申请公共开发者。</p></li><li><p>不管选哪个，<strong>教程主线都是先打通一个店铺</strong>。一个店铺跑通了，A 方案加店铺只是多授权一次的事。</p></li></ul><hr><h2>6. 令牌和凭证放哪</h2><p>（第③种人略读，等 API 下来再回头看。）</p><p>接 API 之后你手里会多三样要命的东西：应用的 Client ID、Client Secret、每个店铺授权后拿到的 refresh token。有了后两样，就等于有了你店铺的数据权限。</p><ul><li><p><strong>只放服务器上。</strong> 放在服务器的配置文件（.env）里，或者自建库的加密字段里。</p></li><li><p><strong>不放 Supabase、不放 OSS、不进前端代码。</strong> 前端代码是所有人都能看到的。</p></li><li><p><strong>不贴进任何 AI 的聊天框，不发群，不进截图。</strong> 你不用自己登服务器：让 AI 在你电脑上生成一个待填的小文件，你用记事本把值填进去保存，AI 把它传上服务器、再删掉你电脑上那一份。全程密钥不经过聊天框，AI 只写"读取 .env"的代码。</p></li></ul><h3>三样东西，三种过期节奏</h3><p>很多人第一次接 API，跑通了很高兴，第二天一看全挂了——就是没搞清楚什么东西多久过期。</p><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>东西</p></th><th class="tiptap-table-header"><p>多久过期</p></th><th class="tiptap-table-header"><p>怎么办</p></th></tr><tr><td class="tiptap-table-cell"><p><strong>调数据用的临时令牌</strong>（access token）</p></td><td class="tiptap-table-cell"><p><strong>1 小时</strong></p></td><td class="tiptap-table-cell"><p>🔴 <strong>必须让程序自动获取</strong>：每次调接口前检查，快过期了就用 refresh token 自动换一个新的。千万别手动复制粘贴临时令牌，那样一小时后必挂。让 AI 写代码时把这句话原样发给它</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>店铺授权</strong>（refresh token 背后的那次"同意授权"）</p></td><td class="tiptap-table-cell"><p><strong>一年</strong></p></td><td class="tiptap-table-cell"><p>一年重新授权一次就行。授权日期存下来，到期前一个月提醒自己；最好在店铺授权页上直接显示"还剩多少天"</p></td></tr><tr><td class="tiptap-table-cell"><p><strong>应用密钥</strong>（Client Secret）</p></td><td class="tiptap-table-cell"><p>亚马逊要求按年更换</p></td><td class="tiptap-table-cell"><p>到期日记进日历，换完更新服务器上的 .env</p></td></tr></table></div><p>排障口诀：worker 突然全部报"未授权"——先看是不是程序没自动续临时令牌（刚上线最常见）；跑了大半年突然挂——看店铺授权和应用密钥是不是到年限了。</p><hr><h2>7. 鉴权：谁能进、谁能看</h2><p>店铺数据接进来之后，你的系统里放的就是真金白银的经营数据了。鉴权这一块，AI 默认给你写的版本几乎一定是"看着能用、其实漏风"的，所以你自己得懂它要回答的三个问题：</p><ol><li><p><strong>你是谁？</strong>——登录。</p></li><li><p><strong>你是哪家的？</strong>——你属于哪个租户（哪家公司/哪个团队）。</p></li><li><p><strong>你能看什么？</strong>——这个租户下哪些店铺、哪些功能你能看。</p></li></ol><h3>Supabase 里放哪几张表</h3><div class="tableWrapper"><table style="min-width;"><tr><th class="tiptap-table-header"><p>表</p></th><th class="tiptap-table-header"><p>记什么</p></th></tr><tr><td class="tiptap-table-cell"><p>用户</p></td><td class="tiptap-table-cell"><p>Supabase 自带，管注册、登录、密码</p></td></tr><tr><td class="tiptap-table-cell"><p>租户</p></td><td class="tiptap-table-cell"><p>一家公司/一个团队一行</p></td></tr><tr><td class="tiptap-table-cell"><p>成员</p></td><td class="tiptap-table-cell"><p>哪个用户属于哪个租户、什么角色（老板/主管/运营）</p></td></tr><tr><td class="tiptap-table-cell"><p>店铺登记簿</p></td><td class="tiptap-table-cell"><p>哪个店铺属于哪个租户、有哪些站点、对应服务器自建库里的哪份数据（就是第 1 节说的"只存路径、不存数据"）</p></td></tr><tr><td class="tiptap-table-cell"><p>权限</p></td><td class="tiptap-table-cell"><p>哪个角色/哪个人能看哪些店铺、哪些功能菜单</p></td></tr></table></div><p><strong>就算现在只有你一个人用，也按这个结构建</strong>：你自己就是一个租户、一个成员。以后加同事、加店铺，只是往表里加一行，不用返工。</p><h3>一次请求是怎么走的</h3><p>以"运营小王打开搜索词分析看板"为例：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">1. 小王登录 → Supabase 发给他的浏览器一个登录凭证
+2. 前端向后端要数据，请求里带上这个登录凭证
+3. 后端拿着凭证去问 Supabase："这个凭证是真的吗？是谁的？"   ← 验真
+4. 后端查成员表：小王属于哪个租户、什么角色                    ← 你是哪家的
+5. 后端查店铺登记簿和权限表：小王能看哪几个店铺                ← 你能看什么
+6. 后端只用这几个店铺的编号，去自建库里查数据
+7. 返回给前端
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>五条铁律（让 AI 写后端和前端时，原样发给它）</h3><ol><li><p>🔴 <strong>后端不能"前端说我是谁就信谁"。</strong> 租户编号、店铺编号一律由后端自己从第 4、5 步查出来，<strong>绝不用前端传过来的</strong>。只看请求里写的租户编号就放行，等于没隔离——那个编号谁都能改。</p></li><li><p>🔴 <strong>登录凭证必须去 Supabase 验真</strong>，不能只是"看一眼里面写的名字"。伪造一个写着别人名字的凭证很容易，只有 Supabase 能判断真假。</p></li><li><p><strong>自建库的每张业务表都带"租户"和"店铺"两列，每一条查询都必须带上这两个条件。</strong> 漏一条，就是把别人的数据查出来了。</p></li><li><p><strong>登录凭证 1 小时过期。</strong> 前端每次发请求前都取最新的凭证，别存一个用一天——不然页面开久了就满屏"未授权"。</p></li><li><p><strong>默认拒绝。</strong> 没登录直接打开内页 → 跳回登录页；新做的功能默认谁都看不见，明确授权了才出现在菜单里；员工离职 → 账号停用后立刻踢下线。</p></li></ol><p>另外，私有桶里的文件（原始数据、导出的报告）<strong>不给公开链接</strong>，一律由后端验完身份再代为下发。</p><p>这一节是讲道理，真正建表、写接口在《AI 搭建最小四件套》里做。</p><hr><h2>8. 域名和备案</h2><ul><li><p>用国内服务器 + 自己的域名，<strong>必须备案</strong>，没备案的域名解析到国内服务器会被拦。备案要等 1–3 周，所以要早点启动。</p></li><li><p>不想备案：服务器买香港或海外的，前端用 Cloudflare Pages 代替 OSS。道理一样，换了个地方放。</p></li><li><p>🔴 买域名的时候，<strong>域名里别带 amz、amazon 这类字样</strong>。我自己的域名就因为带了 amz，申请公共开发者时被判定为"Amazon 擦边"直接拒了，后来换了域名才过。</p></li></ul><p>域名怎么买、备案怎么走，下一篇《AI 搭建最小四件套》里有完整步骤。</p><hr><h2>9. 运维三件事（AI 不会替你记的）</h2><ol><li><p><strong>备份</strong>：数据库每晚自动备份到私有桶，保留 30 天。</p></li><li><p><strong>续费</strong>：服务器、域名到期不续，数据就没了。到期日写进日历。</p></li><li><p><strong>令牌失效</strong>：见第 6 节。</p></li></ol><hr><h2>10. 动手：让 AI 帮你填一张「部署方案单」</h2><p>这篇没有作业。但建议你花十分钟做这一步：这张单子是给你自己和你的 AI 用的，后面每一篇都从它出发。</p><p>把下面这段<strong>整段</strong>发给你的 AI（段头段尾那两行是给 AI 看的路标，复制时别删）。</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">【API 部署系列 · 方案篇】第 1 段／共 1 段：填「部署方案单」。
+前提：我还没有为 API 部署动过任何东西。这一段只做方案，不写代码、不买东西、不改任何现有文件。做到"方案单和 亚马逊工作台-项目记忆.md 写好、我确认过"就停。
+
+请你按下面的步骤带我做：
+
+1. 先一条一条问我下面的问题（一次问一条，我答完再问下一条）：
+   - 我是哪种人：①有四件套+有 API ②只有 API ③有四件套没 API
+   - 开发者类型：公共 / 私有；已经批下来的是 Ads API、SP-API、还是都有
+   - 要接几个店铺、各有哪些站点；第一个要打通的是哪个店铺
+   - 现有基建：服务器（云厂商/地区/配置）、前端现在放哪、有没有 Supabase 项目、有没有 OSS 桶（公开/私有各几个）
+   - 域名：有没有、备案了没有
+   如果我是①或③，你可以先读我现有项目的记忆文件和 README 自己找答案，找不到的再问我，不许猜。
+
+2. 根据我的回答，按下面的固定格式输出「部署方案单」：
+   - 我是第几种人：
+   - 开发者类型 / 已批 API：
+   - 店铺与站点：（第一个打通的店铺标出来）
+   - 多店方案：A 一套系统多租户 / B 一店一机+子域名聚合 / C 私有开发者单店（写明选择理由）
+   - 服务器：（厂商/地区/配置）
+   - 自建 PostgreSQL 数据库：（有|无，是否只允许本机连接）
+   - OSS：公开桶=（放前端）；私有桶=（放 API 拉下来的原始数据留底+数据库备份，服务端加密 开|未开）
+   - Supabase：（只管登录/租户/成员/权限/店铺登记簿，不存店铺实际数据；免费档）
+   - 令牌存放：（只在服务器 .env 或自建库加密字段；临时令牌由程序自动续期；店铺授权日期已记录，一年一续）
+   - 数据入口：API 自动拉 / 报表导入
+   - 域名与备案状态：
+   - 缺口清单：（对照上面，我现在缺什么，按先后顺序列出来）
+   - 下一步：②→去做《AI 搭建最小四件套》；①③→去做搭建篇第 9 节体检清单
+
+3. 方案单里任何一项如果违反下面的铁律，直接指出来让我改，不要顺着我：
+   - 店铺的实际数据放服务器自建 PostgreSQL 数据库，不放 Supabase；Supabase 只存账号、租户、权限和"数据放在哪"的登记
+   - 前端文件和经营数据不放同一个桶
+   - 令牌不进前端、不进 Supabase、不进 OSS；调数据的临时令牌 1 小时过期，必须由程序自动续，不许手动粘贴
+   - 后端必须拿登录凭证去 Supabase 验真，租户和店铺编号由后端自己查，不用前端传来的
+   - 数据库端口不对公网开放
+   - 私有开发者不带多店
+
+4. 我确认方案单后，在我本地项目目录新建一份文件，文件名固定为 亚马逊工作台-项目记忆.md（名字不要改，整个系列每一篇都按这个名字找它；如果我已经有内容类似的记忆文件，先告诉我它叫什么、在哪，由我决定是改名还是合并），写清：服务器 / 前端托管在哪 / 本地代码目录 / 自建库 / 两个桶 / Supabase 项目 / 域名，各是什么，再加一句话讲清它们之间的关系。把方案单全文附在后面。
+
+验收通过后：进度记录写四行（第 1 段／做了什么=部署方案单已确认／留底=方案单+亚马逊工作台-项目记忆.md 的路径／下一段=《AI 搭建最小四件套》或体检清单）。然后停下，本篇到此结束，不要开始搭建。
+<br class="ProseMirror-trailingBreak"></code></pre></div><h3>照着填的参照</h3><p>下面是第①种人的一份样板，你的 AI 输出的应该长这样：</p><div class="code-block-wrapper"><div class="code-block-toolbar"><span class="code-block-language-label">纯文本</span></div><pre class="code-block-container hljs language-plaintext"><code class="hljs language-plaintext">- 我是第几种人：①
+- 开发者类型 / 已批 API：公共开发者；Ads API 已批，SP-API 已批
+- 店铺与站点：店铺甲（US/CA）★第一个打通；店铺乙（UK/DE）
+- 多店方案：A。理由：公共开发者，按租户隔离；两个店铺共用一套系统，汇总方便
+- 服务器：阿里云 深圳 2核4G
+- 自建 PostgreSQL 数据库：未安装 → 进缺口清单
+- OSS：公开桶 1 个（前端）；私有桶 无 → 进缺口清单
+- Supabase：已有项目（免费档），管登录和成员；缺店铺登记簿 → 进缺口清单
+- 令牌存放：服务器 .env；临时令牌程序自动续期；店铺授权一年一续
+- 数据入口：API 自动拉
+- 域名与备案状态：已有，已备案
+- 缺口清单：①服务器装 PostgreSQL（只本机连接）②新建私有桶并打开服务端加密 ③每晚备份任务 ④Supabase 补店铺登记簿和权限表
+- 下一步：搭建篇第 9 节体检清单
+<br class="ProseMirror-trailingBreak"></code></pre></div><p>第②种人的单子，"服务器 / 自建 PostgreSQL 数据库 / OSS / Supabase / 域名"这几项大概率都是"无"，缺口清单就是整个搭建篇，这很正常。<br>第③种人的单子，"已批 API"写"无（申请中/未申请）"，"数据入口"写"报表导入"，"令牌存放"写"暂无，API 批下来后补"。</p><h3>作业什么时候交</h3><p>这篇不交作业。整个系列的作业放在最后：做完《搜索词分析看板》，页面上看到自己店铺的数据，再一起交。中途卡住了，评论区贴 AI 的原话。</p><p>下一篇：《AI 搭建最小四件套》——从买服务器、买域名、备案开始，到用自己的域名登录、看到第一张测试页为止。</p></div></div>
+        <div class="risk_warning_tips"></div>
+        <footer>
+                <div class="horizon-line"></div>
+                <img id="logo" src="/assets_dweb/logo@1x.png">
+                <div class="text">知识星球</div>
+                <div class="horizon-line"></div>
+        </footer>
+        <div class="qrcode-container">
+            <img class="qrcode" id="qrcode">
+            <div class="text-desc">扫码加入星球</div>
+            <div class="text-desc">查看更多优质内容</div>
+        </div>
+        <div id="qrcode-url">https://wx.zsxq.com/mweb/views/joingroup/join_group.html?group_id=48885112585588</div>
+        <input type="hidden" name="group_allow_copy" value="true" />
+        <input type="hidden" name="group_enable_watermark" value="true" />
+        <input type="hidden" name="member_id" value="158855228142" />
+        <input type="hidden" name="member_name" value="xixi" />
+        <input type="hidden" name="member_role" value="other" />
+    </div>
+    <div class="message-container-overlay">
+    </div>
+    
+    <!-- JavaScript优化加载 -->
+    <script src="/js/jr-qrcode.js" defer></script>
+    <script src="/js/content-protection.js" defer></script>
+    <link rel="modulepreload" href="/js/utils.js" />
+    <script type="module" src="/js/article_dweb.js"></script>
+
+    <!-- placeholder:  -->
+</body>
+</html>
