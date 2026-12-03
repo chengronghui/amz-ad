@@ -1,0 +1,2094 @@
+{
+  "PROPOSAL_SEED": [
+    {
+      "id": "p1",
+      "term": "car phone holder for truck",
+      "type": "精准否定",
+      "scope": "SP-支架-精准-US",
+      "scopeSub": "活动 · 3 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 22,
+      "orders": 0,
+      "spend": 46.2,
+      "urgency": "high",
+      "reason": "22 次点击零订单，花费为同活动第 1；卡车支架与桌面磁吸场景不匹配。",
+      "setting": "精准匹配 · 竞价 $1.18"
+    },
+    {
+      "id": "p2",
+      "term": "magnetic phone holder for desk",
+      "type": "慎否",
+      "scope": "SP-支架-精准-US",
+      "scopeSub": "活动 · 2 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 18,
+      "orders": 0,
+      "spend": 38.64,
+      "urgency": "high",
+      "reason": "词义相关但连续 7 天零订单；建议先降竞价 10% 观察，不直接否定。",
+      "setting": "精准匹配 · 竞价 $1.18"
+    },
+    {
+      "id": "p3",
+      "term": "noise cancelling headphones for work",
+      "type": "词组否定",
+      "scope": "SP-耳机-词库-US",
+      "scopeSub": "活动 · 4 个广告组",
+      "product": "Aurora 降噪头戴耳机",
+      "asin": "B0D9R4T2L6",
+      "thumb": "AUD",
+      "thumbClass": "thumb-silver",
+      "clicks": 17,
+      "orders": 0,
+      "spend": 27.18,
+      "urgency": "medium",
+      "reason": "词组否定将影响 4 个投放，覆盖工作场景但无订单；先核对搜索词与产品页的一致性。",
+      "setting": "词组匹配 · 竞价 $0.88"
+    },
+    {
+      "id": "p4",
+      "term": "adjustable laptop riser for bed",
+      "type": "精准否定",
+      "scope": "SP-支架-广泛-US",
+      "scopeSub": "活动 · 1 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 15,
+      "orders": 0,
+      "spend": 19.8,
+      "urgency": "medium",
+      "reason": "词义指向床上电脑支架，产品为桌面充电支架；点击达门槛且无单。",
+      "setting": "广泛匹配 · 竞价 $1.06"
+    },
+    {
+      "id": "p5",
+      "term": "iphone 15 case magsafe",
+      "type": "精准否定",
+      "scope": "SP-支架-精准-US",
+      "scopeSub": "活动 · 2 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 19,
+      "orders": 0,
+      "spend": 18.42,
+      "urgency": "high",
+      "reason": "手机壳配件词，与充电支架本体不匹配；19 次点击无订单。",
+      "setting": "精准匹配 · 竞价 $0.94"
+    },
+    {
+      "id": "p6",
+      "term": "charging station for multiple devices",
+      "type": "慎否",
+      "scope": "SP-支架-精准-US",
+      "scopeSub": "活动 · 3 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 16,
+      "orders": 0,
+      "spend": 17.6,
+      "urgency": "medium",
+      "reason": "产品强相关，但当前 Listing 主图未突出三口输出；先改主图，不否词。",
+      "setting": "精准匹配 · 竞价 $1.10"
+    },
+    {
+      "id": "p7",
+      "term": "wireless charger for samsung watch",
+      "type": "词组否定",
+      "scope": "SP-支架-广泛-US",
+      "scopeSub": "活动 · 3 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 21,
+      "orders": 0,
+      "spend": 15.3,
+      "urgency": "high",
+      "reason": "三星手表专属充电需求，与手机支架兼容范围不符；花费已进前 20%。",
+      "setting": "广泛匹配 · 竞价 $1.02"
+    },
+    {
+      "id": "p8",
+      "term": "desk organizer with wireless charging",
+      "type": "精准否定",
+      "scope": "SP-支架-精准-US",
+      "scopeSub": "活动 · 2 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 15,
+      "orders": 0,
+      "spend": 14.28,
+      "urgency": "medium",
+      "reason": "收纳需求优先，点击后未形成购买；花费达否词门槛。",
+      "setting": "精准匹配 · 竞价 $0.98"
+    },
+    {
+      "id": "p9",
+      "term": "usb c wall charger 65w",
+      "type": "精准否定",
+      "scope": "SP-支架-广泛-US",
+      "scopeSub": "活动 · 2 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 24,
+      "orders": 0,
+      "spend": 12.84,
+      "urgency": "high",
+      "reason": "单一墙充配件词，与三合一桌面支架使用场景不符；24 次点击零单。",
+      "setting": "广泛匹配 · 竞价 $0.76"
+    },
+    {
+      "id": "p10",
+      "term": "phone stand for iphone 15 pro max",
+      "type": "慎否",
+      "scope": "SP-支架-精准-US",
+      "scopeSub": "活动 · 2 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 15,
+      "orders": 0,
+      "spend": 11.52,
+      "urgency": "medium",
+      "reason": "机型词相关，但详情页缺少 iPhone 15 Pro Max 兼容说明；先补兼容信息。",
+      "setting": "精准匹配 · 竞价 $0.92"
+    },
+    {
+      "id": "p11",
+      "term": "magnetic charger for car dashboard",
+      "type": "词组否定",
+      "scope": "SP-支架-广泛-US",
+      "scopeSub": "活动 · 1 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 16,
+      "orders": 0,
+      "spend": 9.9,
+      "urgency": "medium",
+      "reason": "车载场景与桌面产品不符；词组否定可阻断同类变体。",
+      "setting": "广泛匹配 · 竞价 $0.84"
+    },
+    {
+      "id": "p12",
+      "term": "bedside lamp with usb port",
+      "type": "精准否定",
+      "scope": "SP-支架-广泛-US",
+      "scopeSub": "活动 · 2 个广告组",
+      "product": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "clicks": 15,
+      "orders": 0,
+      "spend": 8.46,
+      "urgency": "high",
+      "reason": "床头灯需求，购买意图偏离充电支架；达到点击门槛且零订单。",
+      "setting": "广泛匹配 · 竞价 $0.78"
+    }
+  ],
+  "IGNORED_ARCHIVE": [
+    {
+      "id": "i1",
+      "term": "phone stand for iphone 15",
+      "type": "精准否定",
+      "scope": "SP-耳机-词库-US",
+      "status": "已忽略",
+      "time": "11/28 16:20",
+      "reason": "人工判断为误伤，保留观察"
+    },
+    {
+      "id": "i2",
+      "term": "usb c charger 20w",
+      "type": "慎否",
+      "scope": "SP-支架-广泛-US",
+      "status": "已忽略",
+      "time": "11/27 10:12",
+      "reason": "与配件词库重叠，交由周更统一处理"
+    },
+    {
+      "id": "i3",
+      "term": "bluetooth headphones for running",
+      "type": "词组否定",
+      "scope": "SP-耳机-词库-US",
+      "status": "已过期",
+      "time": "11/26 09:40",
+      "reason": "线上竞价已变化，变更单自动失效"
+    },
+    {
+      "id": "i4",
+      "term": "wireless charging pad for android",
+      "type": "精准否定",
+      "scope": "SP-支架-精准-US",
+      "status": "已过期",
+      "time": "11/25 14:05",
+      "reason": "超过 48 小时未审批，自动过期"
+    }
+  ],
+  "SEARCH_TERMS": [
+    {
+      "term": "wireless charger stand",
+      "type": "term",
+      "root": "wireless charger",
+      "impressions": 184200,
+      "clicks": 162,
+      "spend": 126.4,
+      "orders": 8,
+      "acos": 12.8,
+      "sources": 3,
+      "children": [
+        {
+          "campaign": "SP-支架-精准-US",
+          "adGroup": "手机支架-核心",
+          "match": "精准",
+          "clicks": 82,
+          "spend": 64.2,
+          "orders": 5,
+          "bid": 1.18,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-广泛-US",
+          "adGroup": "手机支架-场景",
+          "match": "词组",
+          "clicks": 48,
+          "spend": 38.4,
+          "orders": 2,
+          "bid": 1.06,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-自动-US",
+          "adGroup": "自动-紧密",
+          "match": "自动",
+          "clicks": 32,
+          "spend": 23.8,
+          "orders": 1,
+          "bid": 0.94,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "magnetic phone charger",
+      "type": "term",
+      "root": "magnetic charger",
+      "impressions": 96000,
+      "clicks": 98,
+      "spend": 82.2,
+      "orders": 4,
+      "acos": 19.4,
+      "sources": 3,
+      "children": [
+        {
+          "campaign": "SP-支架-精准-US",
+          "adGroup": "手机支架-核心",
+          "match": "精准",
+          "clicks": 54,
+          "spend": 44.8,
+          "orders": 2,
+          "bid": 1.18,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-广泛-US",
+          "adGroup": "手机支架-场景",
+          "match": "词组",
+          "clicks": 26,
+          "spend": 22.4,
+          "orders": 1,
+          "bid": 1.06,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-自动-US",
+          "adGroup": "自动-紧密",
+          "match": "自动",
+          "clicks": 18,
+          "spend": 15,
+          "orders": 1,
+          "bid": 0.94,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "car phone holder for truck",
+      "type": "term",
+      "root": "car phone holder",
+      "impressions": 41000,
+      "clicks": 22,
+      "spend": 46.2,
+      "orders": 0,
+      "acos": null,
+      "sources": 2,
+      "children": [
+        {
+          "campaign": "SP-支架-精准-US",
+          "adGroup": "手机支架-核心",
+          "match": "精准",
+          "clicks": 14,
+          "spend": 30.4,
+          "orders": 0,
+          "bid": 1.18,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-广泛-US",
+          "adGroup": "手机支架-场景",
+          "match": "词组",
+          "clicks": 8,
+          "spend": 15.8,
+          "orders": 0,
+          "bid": 1.06,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "3 in 1 charging station",
+      "type": "term",
+      "root": "charging station",
+      "impressions": 54000,
+      "clicks": 74,
+      "spend": 68.9,
+      "orders": 3,
+      "acos": 22.6,
+      "sources": 3,
+      "children": [
+        {
+          "campaign": "SP-支架-精准-US",
+          "adGroup": "手机支架-核心",
+          "match": "精准",
+          "clicks": 38,
+          "spend": 35.6,
+          "orders": 2,
+          "bid": 1.18,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-广泛-US",
+          "adGroup": "手机支架-场景",
+          "match": "词组",
+          "clicks": 20,
+          "spend": 20.1,
+          "orders": 1,
+          "bid": 1.06,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-自动-US",
+          "adGroup": "自动-紧密",
+          "match": "自动",
+          "clicks": 16,
+          "spend": 13.2,
+          "orders": 0,
+          "bid": 0.94,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "phone stand for iphone",
+      "type": "term",
+      "root": "phone stand",
+      "impressions": 88000,
+      "clicks": 51,
+      "spend": 41.2,
+      "orders": 2,
+      "acos": 20.6,
+      "sources": 2,
+      "children": [
+        {
+          "campaign": "SP-支架-精准-US",
+          "adGroup": "手机支架-核心",
+          "match": "精准",
+          "clicks": 28,
+          "spend": 23.8,
+          "orders": 1,
+          "bid": 1.18,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-支架-广泛-US",
+          "adGroup": "手机支架-场景",
+          "match": "词组",
+          "clicks": 23,
+          "spend": 17.4,
+          "orders": 1,
+          "bid": 1.06,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "noise cancelling headphones",
+      "type": "term",
+      "root": "noise cancelling headphones",
+      "impressions": 246000,
+      "clicks": 66,
+      "spend": 54.3,
+      "orders": 3,
+      "acos": 18.1,
+      "sources": 2,
+      "children": [
+        {
+          "campaign": "SP-耳机-词库-US",
+          "adGroup": "耳机-核心词",
+          "match": "精准",
+          "clicks": 40,
+          "spend": 32.4,
+          "orders": 2,
+          "bid": 0.88,
+          "status": "启用"
+        },
+        {
+          "campaign": "SP-耳机-词库-US",
+          "adGroup": "耳机-场景词",
+          "match": "词组",
+          "clicks": 26,
+          "spend": 21.9,
+          "orders": 1,
+          "bid": 0.82,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "B0D9R4T2L6",
+      "type": "asin",
+      "root": "ASIN 反查",
+      "impressions": 1240,
+      "clicks": 18,
+      "spend": 21.4,
+      "orders": 1,
+      "acos": 21.4,
+      "sources": 1,
+      "children": [
+        {
+          "campaign": "SP-耳机-词库-US",
+          "adGroup": "耳机-商品投放",
+          "match": "ASIN",
+          "clicks": 18,
+          "spend": 21.4,
+          "orders": 1,
+          "bid": 0.86,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "B0C7N5H9K2",
+      "type": "asin",
+      "root": "ASIN 反查",
+      "impressions": 980,
+      "clicks": 12,
+      "spend": 14.8,
+      "orders": 0,
+      "acos": null,
+      "sources": 1,
+      "children": [
+        {
+          "campaign": "SP-收纳-自动-US",
+          "adGroup": "收纳-商品投放",
+          "match": "ASIN",
+          "clicks": 12,
+          "spend": 14.8,
+          "orders": 0,
+          "bid": 0.74,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "cheap usb c charger",
+      "type": "term",
+      "root": "usb c charger",
+      "impressions": 33000,
+      "clicks": 15,
+      "spend": 19.8,
+      "orders": 0,
+      "acos": null,
+      "sources": 1,
+      "children": [
+        {
+          "campaign": "SP-支架-广泛-US",
+          "adGroup": "手机支架-配件词",
+          "match": "广泛",
+          "clicks": 15,
+          "spend": 19.8,
+          "orders": 0,
+          "bid": 0.76,
+          "status": "启用"
+        }
+      ]
+    },
+    {
+      "term": "travel organizer bag with wheels",
+      "type": "term",
+      "root": "travel organizer",
+      "impressions": 21000,
+      "clicks": 27,
+      "spend": 22.3,
+      "orders": 1,
+      "acos": 22.3,
+      "sources": 1,
+      "children": [
+        {
+          "campaign": "SP-收纳-自动-US",
+          "adGroup": "收纳-自动",
+          "match": "自动",
+          "clicks": 27,
+          "spend": 22.3,
+          "orders": 1,
+          "bid": 0.72,
+          "status": "启用"
+        }
+      ]
+    }
+  ],
+  "ADS": {
+    "combos": {
+      "head": [
+        "组合名称",
+        "活动",
+        "广告组",
+        "投放 / 匹配",
+        "广告位",
+        "花费",
+        "订单",
+        "CPA",
+        "ACoS",
+        "状态"
+      ],
+      "num": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "rows": [
+        [
+          "支架精准 · 桌面场景",
+          "SP-支架-精准-US",
+          "手机支架-核心",
+          "magnetic phone charger · 精准",
+          "搜索顶部 +20%",
+          "$218.40",
+          "9",
+          "$24.27",
+          "16.2%",
+          "启用"
+        ],
+        [
+          "支架精准 · 场景词",
+          "SP-支架-精准-US",
+          "手机支架-场景",
+          "wireless charger stand · 精准",
+          "其余搜索 +5%",
+          "$122.62",
+          "5",
+          "$24.52",
+          "18.0%",
+          "启用"
+        ],
+        [
+          "耳机词库 · 工作场景",
+          "SP-耳机-词库-US",
+          "耳机-场景词",
+          "noise cancelling headphones for work · 词组",
+          "搜索顶部 +10%",
+          "$94.20",
+          "4",
+          "$23.55",
+          "17.1%",
+          "启用"
+        ],
+        [
+          "收纳自动 · 紧密",
+          "SP-收纳-自动-US",
+          "收纳-自动",
+          "自动投放",
+          "商品页 0%",
+          "$186.40",
+          "3",
+          "$62.13",
+          "31.8%",
+          "启用"
+        ],
+        [
+          "支架广泛 · 配件词",
+          "SP-支架-广泛-US",
+          "手机支架-配件词",
+          "usb c charger · 广泛",
+          "其余搜索 0%",
+          "$88.60",
+          "2",
+          "$44.30",
+          "27.6%",
+          "启用"
+        ]
+      ]
+    },
+    "campaigns": {
+      "head": [
+        "活动名称",
+        "类型",
+        "状态",
+        "日预算",
+        "竞价策略",
+        "广告组",
+        "花费",
+        "订单",
+        "CPA",
+        "ACoS"
+      ],
+      "num": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "rows": [
+        [
+          "SP-支架-精准-US",
+          "SP",
+          "启用",
+          "$80.00",
+          "动态竞价 - 仅降低",
+          "3",
+          "$386.42",
+          "14",
+          "$27.60",
+          "19.4%"
+        ],
+        [
+          "SP-支架-广泛-US",
+          "SP",
+          "启用",
+          "$60.00",
+          "动态竞价 - 提高和降低",
+          "2",
+          "$212.80",
+          "6",
+          "$35.47",
+          "24.1%"
+        ],
+        [
+          "SP-耳机-词库-US",
+          "SP",
+          "启用",
+          "$70.00",
+          "动态竞价 - 仅降低",
+          "2",
+          "$286.40",
+          "12",
+          "$23.87",
+          "17.2%"
+        ],
+        [
+          "SP-收纳-自动-US",
+          "SP",
+          "启用",
+          "$120.00",
+          "固定竞价",
+          "1",
+          "$648.02",
+          "14",
+          "$46.29",
+          "26.8%"
+        ]
+      ]
+    },
+    "adgroups": {
+      "head": [
+        "广告组",
+        "活动",
+        "默认竞价",
+        "投放数",
+        "否定数",
+        "花费",
+        "订单",
+        "ACoS"
+      ],
+      "num": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rows": [
+        [
+          "手机支架-核心",
+          "SP-支架-精准-US",
+          "$1.18",
+          "18",
+          "4",
+          "$341.02",
+          "14",
+          "19.1%"
+        ],
+        [
+          "手机支架-场景",
+          "SP-支架-广泛-US",
+          "$1.06",
+          "12",
+          "3",
+          "$88.60",
+          "2",
+          "27.6%"
+        ],
+        [
+          "耳机-场景词",
+          "SP-耳机-词库-US",
+          "$0.82",
+          "9",
+          "2",
+          "$94.20",
+          "4",
+          "17.1%"
+        ],
+        [
+          "收纳-自动",
+          "SP-收纳-自动-US",
+          "$0.72",
+          "6",
+          "1",
+          "$186.40",
+          "3",
+          "31.8%"
+        ],
+        [
+          "耳机-商品投放",
+          "SP-耳机-词库-US",
+          "$0.86",
+          "14",
+          "2",
+          "$102.80",
+          "3",
+          "18.4%"
+        ]
+      ]
+    },
+    "placements": {
+      "head": [
+        "活动",
+        "广告位",
+        "加成",
+        "花费",
+        "订单",
+        "CPA",
+        "有效出价",
+        "判断"
+      ],
+      "num": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rows": [
+        [
+          "SP-支架-精准-US",
+          "搜索顶部",
+          "+20%",
+          "$218.40",
+          "9",
+          "$24.27",
+          "$1.42",
+          "优势"
+        ],
+        [
+          "SP-支架-精准-US",
+          "其余搜索",
+          "+5%",
+          "$122.62",
+          "5",
+          "$24.52",
+          "$1.24",
+          "保持"
+        ],
+        [
+          "SP-耳机-词库-US",
+          "搜索顶部",
+          "+10%",
+          "$62.10",
+          "3",
+          "$20.70",
+          "$0.97",
+          "加码"
+        ],
+        [
+          "SP-收纳-自动-US",
+          "商品页",
+          "0%",
+          "$128.40",
+          "0",
+          "—",
+          "$0.72",
+          "差位"
+        ],
+        [
+          "SP-支架-广泛-US",
+          "其余搜索",
+          "0%",
+          "$52.20",
+          "1",
+          "$52.20",
+          "$1.06",
+          "降价"
+        ]
+      ]
+    },
+    "targets": {
+      "head": [
+        "投放词 / ASIN",
+        "匹配",
+        "活动",
+        "当前竞价",
+        "花费",
+        "订单",
+        "CPA",
+        "判断"
+      ],
+      "num": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rows": [
+        [
+          "wireless charger stand",
+          "精准",
+          "SP-支架-精准-US",
+          "$1.18",
+          "$126.40",
+          "8",
+          "$15.80",
+          "保持"
+        ],
+        [
+          "magnetic phone charger",
+          "精准",
+          "SP-支架-精准-US",
+          "$1.18",
+          "$82.20",
+          "4",
+          "$20.55",
+          "加码"
+        ],
+        [
+          "car phone holder for truck",
+          "精准",
+          "SP-支架-精准-US",
+          "$1.18",
+          "$46.20",
+          "0",
+          "—",
+          "否词候选"
+        ],
+        [
+          "noise cancelling headphones",
+          "词组",
+          "SP-耳机-词库-US",
+          "$0.88",
+          "$54.30",
+          "3",
+          "$18.10",
+          "保持"
+        ],
+        [
+          "travel organizer bag",
+          "自动",
+          "SP-收纳-自动-US",
+          "$0.72",
+          "$64.80",
+          "1",
+          "$64.80",
+          "降价"
+        ],
+        [
+          "B0D9R4T2L6",
+          "ASIN",
+          "SP-耳机-词库-US",
+          "$0.86",
+          "$21.40",
+          "1",
+          "$21.40",
+          "加码"
+        ]
+      ]
+    },
+    "negatives": {
+      "head": [
+        "否定词",
+        "匹配",
+        "挂载范围",
+        "来源",
+        "创建时间",
+        "状态",
+        "操作"
+      ],
+      "num": [],
+      "rows": [
+        [
+          "car phone holder for truck",
+          "精准",
+          "SP-支架-精准-US",
+          "提案 p1",
+          "11/30 04:10",
+          "待审批",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"已展开影响范围：该词命中 2 个广告组、3 个投放。\">查看影响</button>"
+        ],
+        [
+          "iphone 15 case magsafe",
+          "精准",
+          "SP-支架-精准-US",
+          "提案 p5",
+          "11/30 04:10",
+          "待审批",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"已展开影响范围：该词命中 2 个广告组、2 个投放。\">查看影响</button>"
+        ],
+        [
+          "bluetooth headphones for running",
+          "词组",
+          "SP-耳机-词库-US",
+          "已忽略项",
+          "11/26 09:40",
+          "已过期",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"该否定词已过期，不再执行；保留用于复盘。\">查看记录</button>"
+        ],
+        [
+          "adjustable laptop riser for bed",
+          "精准",
+          "SP-支架-广泛-US",
+          "提案 p4",
+          "11/30 04:10",
+          "待审批",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"已展开影响范围：该词命中 1 个广告组、1 个投放。\">查看影响</button>"
+        ],
+        [
+          "bedside lamp with usb port",
+          "精准",
+          "SP-支架-广泛-US",
+          "提案 p12",
+          "11/30 04:10",
+          "待审批",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"已展开影响范围：该词命中 2 个广告组、2 个投放。\">查看影响</button>"
+        ]
+      ]
+    },
+    "searchterms": {
+      "head": [
+        "搜索词",
+        "活动",
+        "广告组",
+        "点击",
+        "花费",
+        "订单",
+        "ACoS",
+        "处理"
+      ],
+      "num": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rows": [
+        [
+          "wireless charger stand",
+          "SP-支架-精准-US",
+          "手机支架-核心",
+          "162",
+          "$126.40",
+          "8",
+          "12.8%",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"已定位到搜索词明细，证据包含活动、广告组与投放。\">查看</button>"
+        ],
+        [
+          "magnetic phone charger",
+          "SP-支架-精准-US",
+          "手机支架-核心",
+          "98",
+          "$82.20",
+          "4",
+          "19.4%",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"已定位到搜索词明细，证据包含活动、广告组与投放。\">查看</button>"
+        ],
+        [
+          "car phone holder for truck",
+          "SP-支架-精准-US",
+          "手机支架-核心",
+          "22",
+          "$46.20",
+          "0",
+          "—",
+          "<button class=\"text-button\" type=\"button\" data-quick-proposal=\"car phone holder for truck\">生成提案</button>"
+        ],
+        [
+          "noise cancelling headphones for work",
+          "SP-耳机-词库-US",
+          "耳机-场景词",
+          "17",
+          "$27.18",
+          "0",
+          "—",
+          "<button class=\"text-button\" type=\"button\" data-quick-proposal=\"noise cancelling headphones for work\">生成提案</button>"
+        ],
+        [
+          "B0D9R4T2L6",
+          "SP-耳机-词库-US",
+          "耳机-商品投放",
+          "18",
+          "$21.40",
+          "1",
+          "21.4%",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"ASIN 流量已归入反查词证据，不生成否词。\">查看</button>"
+        ],
+        [
+          "travel organizer bag with wheels",
+          "SP-收纳-自动-US",
+          "收纳-自动",
+          "27",
+          "$22.30",
+          "1",
+          "22.3%",
+          "<button class=\"text-button\" type=\"button\" data-toast=\"该词已有 1 单，建议继续观察而非否定。\">查看</button>"
+        ]
+      ]
+    },
+    "products": {
+      "head": [
+        "产品",
+        "ASIN",
+        "活动数",
+        "组合数",
+        "花费",
+        "订单",
+        "广告占比"
+      ],
+      "num": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rows": [
+        [
+          "磁吸三合一充电支架",
+          "B0F2K8M1Q7",
+          "3",
+          "8",
+          "$4,812.40",
+          "168",
+          "9.4%"
+        ],
+        [
+          "Aurora 降噪头戴耳机",
+          "B0D9R4T2L6",
+          "2",
+          "5",
+          "$3,204.80",
+          "112",
+          "12.1%"
+        ],
+        [
+          "可折叠旅行收纳包",
+          "B0C7N5H9K2",
+          "1",
+          "3",
+          "$2,876.20",
+          "68",
+          "7.8%"
+        ],
+        [
+          "便携咖啡手冲壶",
+          "B0B6M2P8V4",
+          "1",
+          "2",
+          "$1,940.60",
+          "54",
+          "10.6%"
+        ]
+      ]
+    }
+  },
+  "CAMPAIGNS": {
+    "SP-支架-精准-US": {
+      "id": "412839201",
+      "status": "ENABLED",
+      "spend": "$386.42",
+      "orders": "14",
+      "cpa": "$27.60",
+      "acos": "19.4%",
+      "budget": "$80.00",
+      "strategy": "动态竞价 - 仅降低",
+      "groups": "3 个"
+    },
+    "SP-支架-广泛-US": {
+      "id": "412839202",
+      "status": "ENABLED",
+      "spend": "$212.80",
+      "orders": "6",
+      "cpa": "$35.47",
+      "acos": "24.1%",
+      "budget": "$60.00",
+      "strategy": "动态竞价 - 提高和降低",
+      "groups": "2 个"
+    },
+    "SP-耳机-词库-US": {
+      "id": "412839203",
+      "status": "ENABLED",
+      "spend": "$286.40",
+      "orders": "12",
+      "cpa": "$23.87",
+      "acos": "17.2%",
+      "budget": "$70.00",
+      "strategy": "动态竞价 - 仅降低",
+      "groups": "2 个"
+    },
+    "SP-收纳-自动-US": {
+      "id": "412839204",
+      "status": "ENABLED",
+      "spend": "$648.02",
+      "orders": "14",
+      "cpa": "$46.29",
+      "acos": "26.8%",
+      "budget": "$120.00",
+      "strategy": "固定竞价",
+      "groups": "1 个"
+    }
+  },
+  "KB_PRODUCTS": [
+    {
+      "id": "kb1",
+      "name": "磁吸三合一充电支架",
+      "asin": "B0F2K8M1Q7",
+      "site": "US",
+      "week": "2026 W49",
+      "profit": 18.4,
+      "bid": 32.4,
+      "cap": 41.8,
+      "current": 29.86,
+      "tacos": 9.4,
+      "spend": "$4,812",
+      "thumb": "3C",
+      "thumbClass": "thumb-blue",
+      "status": "周更完成",
+      "statusTone": "success",
+      "keywords": [
+        {
+          "keyword": "wireless charger stand",
+          "tag": "core",
+          "traffic": 184200,
+          "thisWeek": 7,
+          "lastWeek": 9,
+          "change": 2,
+          "competitor": "#3",
+          "spend": 126.4,
+          "orders": 8,
+          "rule": "守",
+          "advice": "自然位回升，维持竞价，不抢降价。"
+        },
+        {
+          "keyword": "magnetic phone charger",
+          "tag": "core",
+          "traffic": 96000,
+          "thisWeek": 5,
+          "lastWeek": 5,
+          "change": 0,
+          "competitor": "#2",
+          "spend": 82.2,
+          "orders": 4,
+          "rule": "加码",
+          "advice": "CPA $20.55 低于加码线，搜索顶部 +10% 试加。"
+        },
+        {
+          "keyword": "3 in 1 charging station",
+          "tag": "core",
+          "traffic": 54000,
+          "thisWeek": 9,
+          "lastWeek": 12,
+          "change": 3,
+          "competitor": "#4",
+          "spend": 68.9,
+          "orders": 3,
+          "rule": "守",
+          "advice": "位次改善，先观察一周再决定是否加码。"
+        },
+        {
+          "keyword": "car phone holder for truck",
+          "tag": "drop",
+          "traffic": 41000,
+          "thisWeek": 18,
+          "lastWeek": 11,
+          "change": -7,
+          "competitor": "#6",
+          "spend": 46.2,
+          "orders": 0,
+          "rule": "慎否",
+          "advice": "场景不匹配，建议加入广泛活动否定。"
+        },
+        {
+          "keyword": "phone stand for iphone",
+          "tag": "stable",
+          "traffic": 88000,
+          "thisWeek": 4,
+          "lastWeek": 3,
+          "change": -1,
+          "competitor": "#2",
+          "spend": 52.4,
+          "orders": 4,
+          "rule": "守",
+          "advice": "前 10 稳定，保持预算即可。"
+        },
+        {
+          "keyword": "adjustable laptop riser for bed",
+          "tag": "drop",
+          "traffic": 27000,
+          "thisWeek": 22,
+          "lastWeek": 15,
+          "change": -7,
+          "competitor": "#9",
+          "spend": 19.8,
+          "orders": 0,
+          "rule": "慎否",
+          "advice": "词义偏离桌面充电场景，先否词组。"
+        },
+        {
+          "keyword": "usb c charging station",
+          "tag": "core",
+          "traffic": 36000,
+          "thisWeek": 8,
+          "lastWeek": 8,
+          "change": 0,
+          "competitor": "#5",
+          "spend": 31.6,
+          "orders": 2,
+          "rule": "加码",
+          "advice": "CVR 5.6%，可小幅提价并观察 CPA。"
+        },
+        {
+          "keyword": "bedside wireless charger",
+          "tag": "stable",
+          "traffic": 22000,
+          "thisWeek": 6,
+          "lastWeek": 7,
+          "change": 1,
+          "competitor": "#3",
+          "spend": 18.2,
+          "orders": 2,
+          "rule": "守",
+          "advice": "床头场景稳定，保留精准投放。"
+        }
+      ]
+    },
+    {
+      "id": "kb2",
+      "name": "Aurora 降噪头戴耳机",
+      "asin": "B0D9R4T2L6",
+      "site": "US",
+      "week": "2026 W49",
+      "profit": 26.8,
+      "bid": 28.6,
+      "cap": 37.2,
+      "current": 24.8,
+      "tacos": 12.1,
+      "spend": "$3,204",
+      "thumb": "AUD",
+      "thumbClass": "thumb-silver",
+      "status": "周更完成",
+      "statusTone": "success",
+      "keywords": [
+        {
+          "keyword": "noise cancelling headphones",
+          "tag": "core",
+          "traffic": 246000,
+          "thisWeek": 6,
+          "lastWeek": 8,
+          "change": 2,
+          "competitor": "#3",
+          "spend": 98.2,
+          "orders": 6,
+          "rule": "守",
+          "advice": "核心词自然位回升，保持竞价。"
+        },
+        {
+          "keyword": "headphones for work calls",
+          "tag": "core",
+          "traffic": 58000,
+          "thisWeek": 11,
+          "lastWeek": 11,
+          "change": 0,
+          "competitor": "#4",
+          "spend": 42.8,
+          "orders": 2,
+          "rule": "加码",
+          "advice": "商务场景 CPA 低于加码线，提高搜索顶部加成。"
+        },
+        {
+          "keyword": "over ear headphones wireless",
+          "tag": "core",
+          "traffic": 92000,
+          "thisWeek": 9,
+          "lastWeek": 9,
+          "change": 0,
+          "competitor": "#5",
+          "spend": 36.4,
+          "orders": 2,
+          "rule": "守",
+          "advice": "位次持平，维持现有预算。"
+        },
+        {
+          "keyword": "aurora headphones review",
+          "tag": "stable",
+          "traffic": 18000,
+          "thisWeek": 3,
+          "lastWeek": 2,
+          "change": -1,
+          "competitor": "#1",
+          "spend": 12.6,
+          "orders": 1,
+          "rule": "守",
+          "advice": "品牌词稳定，保留防守投放。"
+        },
+        {
+          "keyword": "bluetooth headphones for travel",
+          "tag": "drop",
+          "traffic": 74000,
+          "thisWeek": 16,
+          "lastWeek": 10,
+          "change": -6,
+          "competitor": "#6",
+          "spend": 28.4,
+          "orders": 1,
+          "rule": "追回",
+          "advice": "掉位明显，先补旅行场景卖点再提价。"
+        },
+        {
+          "keyword": "noise cancelling earbuds",
+          "tag": "drop",
+          "traffic": 132000,
+          "thisWeek": 24,
+          "lastWeek": 18,
+          "change": -6,
+          "competitor": "#11",
+          "spend": 22.6,
+          "orders": 0,
+          "rule": "慎否",
+          "advice": "入耳式需求与头戴产品不符，进入否词候选。"
+        },
+        {
+          "keyword": "headphones with mic",
+          "tag": "core",
+          "traffic": 66000,
+          "thisWeek": 8,
+          "lastWeek": 8,
+          "change": 0,
+          "competitor": "#4",
+          "spend": 21.8,
+          "orders": 1,
+          "rule": "加码",
+          "advice": "通话场景有转化，小幅加码测试。"
+        },
+        {
+          "keyword": "lightweight headphones",
+          "tag": "stable",
+          "traffic": 31000,
+          "thisWeek": 7,
+          "lastWeek": 6,
+          "change": -1,
+          "competitor": "#4",
+          "spend": 9.4,
+          "orders": 1,
+          "rule": "守",
+          "advice": "稳定出单，不调整。"
+        }
+      ]
+    },
+    {
+      "id": "kb3",
+      "name": "可折叠旅行收纳包",
+      "asin": "B0C7N5H9K2",
+      "site": "US",
+      "week": "2026 W49",
+      "profit": null,
+      "bid": null,
+      "cap": null,
+      "current": null,
+      "tacos": 7.8,
+      "spend": "$2,876",
+      "thumb": "HOME",
+      "thumbClass": "thumb-stone",
+      "status": "待补毛利",
+      "statusTone": "warning",
+      "keywords": [
+        {
+          "keyword": "travel organizer bag",
+          "tag": "core",
+          "traffic": 76000,
+          "thisWeek": 8,
+          "lastWeek": 6,
+          "change": -2,
+          "competitor": "#3",
+          "spend": 62.4,
+          "orders": 3,
+          "rule": "守",
+          "advice": "毛利未补齐，暂不给出加码判断。"
+        },
+        {
+          "keyword": "packing cubes for suitcase",
+          "tag": "core",
+          "traffic": 48000,
+          "thisWeek": 12,
+          "lastWeek": 12,
+          "change": 0,
+          "competitor": "#5",
+          "spend": 44.8,
+          "orders": 2,
+          "rule": "观察",
+          "advice": "先补齐毛利与可承受 CPA，再判断加码。"
+        },
+        {
+          "keyword": "foldable travel bag",
+          "tag": "core",
+          "traffic": 39000,
+          "thisWeek": 10,
+          "lastWeek": 14,
+          "change": 4,
+          "competitor": "#6",
+          "spend": 31.2,
+          "orders": 1,
+          "rule": "守",
+          "advice": "自然位改善，维持当前竞价。"
+        },
+        {
+          "keyword": "travel organizer with wheels",
+          "tag": "drop",
+          "traffic": 21000,
+          "thisWeek": 19,
+          "lastWeek": 12,
+          "change": -7,
+          "competitor": "#8",
+          "spend": 22.3,
+          "orders": 1,
+          "rule": "追回",
+          "advice": "先核对产品是否支持滚轮场景，再决定跟价。"
+        },
+        {
+          "keyword": "carry on organizer",
+          "tag": "stable",
+          "traffic": 17000,
+          "thisWeek": 6,
+          "lastWeek": 6,
+          "change": 0,
+          "competitor": "#2",
+          "spend": 11.4,
+          "orders": 1,
+          "rule": "守",
+          "advice": "稳定位次，保持。"
+        },
+        {
+          "keyword": "luggage organizer set",
+          "tag": "core",
+          "traffic": 26000,
+          "thisWeek": 9,
+          "lastWeek": 11,
+          "change": 2,
+          "competitor": "#4",
+          "spend": 9.8,
+          "orders": 0,
+          "rule": "观察",
+          "advice": "点击未达否词门槛，继续观察。"
+        },
+        {
+          "keyword": "toiletry bag travel",
+          "tag": "stable",
+          "traffic": 33000,
+          "thisWeek": 5,
+          "lastWeek": 5,
+          "change": 0,
+          "competitor": "#3",
+          "spend": 7.6,
+          "orders": 1,
+          "rule": "守",
+          "advice": "稳定出单，保留。"
+        },
+        {
+          "keyword": "travel packing bag",
+          "tag": "drop",
+          "traffic": 14000,
+          "thisWeek": 15,
+          "lastWeek": 9,
+          "change": -6,
+          "competitor": "#7",
+          "spend": 5.2,
+          "orders": 0,
+          "rule": "慎否",
+          "advice": "品类词过宽，先观察一周。"
+        }
+      ]
+    },
+    {
+      "id": "kb4",
+      "name": "便携咖啡手冲壶",
+      "asin": "B0B6M2P8V4",
+      "site": "US",
+      "week": "2026 W49",
+      "profit": 14.2,
+      "bid": 24.8,
+      "cap": 31.6,
+      "current": 19.4,
+      "tacos": 10.6,
+      "spend": "$1,940",
+      "thumb": "COF",
+      "thumbClass": "thumb-green",
+      "status": "周更完成",
+      "statusTone": "success",
+      "keywords": [
+        {
+          "keyword": "pour over coffee kettle",
+          "tag": "core",
+          "traffic": 42000,
+          "thisWeek": 7,
+          "lastWeek": 9,
+          "change": 2,
+          "competitor": "#4",
+          "spend": 28.6,
+          "orders": 2,
+          "rule": "守",
+          "advice": "自然位回升，维持竞价。"
+        },
+        {
+          "keyword": "portable coffee kettle",
+          "tag": "core",
+          "traffic": 18000,
+          "thisWeek": 5,
+          "lastWeek": 5,
+          "change": 0,
+          "competitor": "#2",
+          "spend": 21.4,
+          "orders": 2,
+          "rule": "加码",
+          "advice": "CPA 低于加码线，搜索顶部 +8%。"
+        },
+        {
+          "keyword": "gooseneck kettle travel",
+          "tag": "core",
+          "traffic": 26000,
+          "thisWeek": 11,
+          "lastWeek": 10,
+          "change": -1,
+          "competitor": "#6",
+          "spend": 14.8,
+          "orders": 0,
+          "rule": "降价",
+          "advice": "点击达标仍无单，降价 12% 观察。"
+        },
+        {
+          "keyword": "camping coffee maker",
+          "tag": "drop",
+          "traffic": 33000,
+          "thisWeek": 16,
+          "lastWeek": 11,
+          "change": -5,
+          "competitor": "#7",
+          "spend": 9.6,
+          "orders": 0,
+          "rule": "慎否",
+          "advice": "露营咖啡机与手冲壶场景不同，先进候选。"
+        },
+        {
+          "keyword": "manual coffee kettle",
+          "tag": "stable",
+          "traffic": 12000,
+          "thisWeek": 6,
+          "lastWeek": 6,
+          "change": 0,
+          "competitor": "#3",
+          "spend": 5.4,
+          "orders": 1,
+          "rule": "守",
+          "advice": "稳定出单，保持。"
+        },
+        {
+          "keyword": "stainless steel coffee pot",
+          "tag": "stable",
+          "traffic": 15000,
+          "thisWeek": 8,
+          "lastWeek": 7,
+          "change": -1,
+          "competitor": "#4",
+          "spend": 4.2,
+          "orders": 1,
+          "rule": "守",
+          "advice": "保持现有预算。"
+        },
+        {
+          "keyword": "small electric kettle",
+          "tag": "drop",
+          "traffic": 64000,
+          "thisWeek": 21,
+          "lastWeek": 15,
+          "change": -6,
+          "competitor": "#10",
+          "spend": 3.8,
+          "orders": 0,
+          "rule": "降价",
+          "advice": "场景偏电热水壶，先降价观察。"
+        },
+        {
+          "keyword": "coffee brewing kettle",
+          "tag": "core",
+          "traffic": 9500,
+          "thisWeek": 10,
+          "lastWeek": 13,
+          "change": 3,
+          "competitor": "#5",
+          "spend": 2.4,
+          "orders": 0,
+          "rule": "追回",
+          "advice": "位次回升，先补点击再看转化。"
+        }
+      ]
+    }
+  ],
+  "LISTING_MODULES": {
+    "keywords": {
+      "report": "01",
+      "title": "01 · 关键词作战总表",
+      "copy": "200 个反查词按客户搜索词归并，月搜索量、ABA 趋势、点击前三占比、自然位、广告位、花费与打法判断完整呈现。未上榜与缺失统一显示 —。",
+      "kpis": [
+        "200 词",
+        "四问俱全",
+        "聚合差值 $0.00"
+      ]
+    },
+    "standards": {
+      "report": "02",
+      "title": "02 · 自然位标杆",
+      "copy": "核心词逐一对比 6 个竞品的自然位、坑产与评论结构，先看“坑位是否值得买”，再决定广告动作。",
+      "kpis": [
+        "6 个核心词",
+        "6 个竞品",
+        "前三门槛 $12.4k"
+      ]
+    },
+    "negatives": {
+      "report": "03",
+      "title": "03 · 否定词清单",
+      "copy": "诊断层只给候选与影响范围，不写后台。每条候选都标注搜索词来源、花费与影响的广告组数量。",
+      "kpis": [
+        "18 条候选",
+        "影响 42 个投放",
+        "不执行"
+      ]
+    },
+    "competitors": {
+      "report": "04",
+      "title": "04 · 竞对对比",
+      "copy": "4 家竞对、8 项货架特征：主图、价格、评论、变体、卖点、A+ 与广告位。差异用证据标注，不做主观打分。",
+      "kpis": [
+        "4 家竞对",
+        "8 项特征",
+        "12 处差异"
+      ]
+    },
+    "creative": {
+      "report": "05",
+      "title": "05 · 图片与卖点诊断",
+      "copy": "7 张主副图逐张检查信息密度、场景、尺寸与合规；卖点缺口对应 VOC 原话，待运营核对后进入改图队列。",
+      "kpis": [
+        "7 张图",
+        "3 处待核对",
+        "2 条合规提醒"
+      ]
+    },
+    "ads": {
+      "report": "06",
+      "title": "06 · 广告诊断与优化",
+      "copy": "只诊断、不写后台。把搜索词、广告位与预算证据归到同一个活动，输出可审阅的否词、竞价与预算候选。",
+      "kpis": [
+        "3 个活动",
+        "9 张操作卡",
+        "0 次写操作"
+      ]
+    }
+  },
+  "REPORTS": {
+    "01": {
+      "eyebrow": "01 · Keyword strategy",
+      "title": "关键词作战总表",
+      "copy": "200 个反查词按客户搜索词归并，四问俱全。未上榜与数据缺失统一显示 —，不写 0、不编造。",
+      "stats": [
+        [
+          "月搜索量",
+          "184,200",
+          "ABA 上一个完整周"
+        ],
+        [
+          "点击前三占比",
+          "63.4%",
+          "3 个 ASIN"
+        ],
+        [
+          "我的自然位",
+          "#7",
+          "较上周提升 2 位"
+        ],
+        [
+          "打法判断",
+          "守",
+          "自然位进前三前不降价"
+        ]
+      ],
+      "table": [
+        [
+          "关键词",
+          "自然位",
+          "花费",
+          "订单"
+        ],
+        [
+          "wireless charger stand",
+          "#7",
+          "$126.40",
+          "8 单"
+        ],
+        [
+          "magnetic phone charger",
+          "#5",
+          "$82.20",
+          "4 单"
+        ],
+        [
+          "3 in 1 charging station",
+          "#9",
+          "$68.90",
+          "3 单"
+        ]
+      ]
+    },
+    "02": {
+      "eyebrow": "02 · Natural rank benchmark",
+      "title": "自然位标杆",
+      "copy": "同样 6 个核心词，对比竞品自然位与坑产。我的位次不是“平均值”，是按该词下坑位产出排序后的单科位次。",
+      "stats": [
+        [
+          "核心词",
+          "6 个",
+          "覆盖充电支架主场景"
+        ],
+        [
+          "自然位进前三",
+          "2 / 6",
+          "较上月增加 1 个"
+        ],
+        [
+          "前三坑产门槛",
+          "$12.4k",
+          "头部 3 个 ASIN 合计"
+        ],
+        [
+          "最大差距",
+          "11 位",
+          "bedside wireless charger"
+        ]
+      ],
+      "table": [
+        [
+          "关键词",
+          "我的自然位",
+          "竞品最佳",
+          "坑产差距"
+        ],
+        [
+          "wireless charger stand",
+          "#7",
+          "#2",
+          "-$4.8k"
+        ],
+        [
+          "magnetic phone charger",
+          "#5",
+          "#1",
+          "-$3.1k"
+        ],
+        [
+          "bedside wireless charger",
+          "#6",
+          "#2",
+          "-$0.9k"
+        ]
+      ]
+    },
+    "03": {
+      "eyebrow": "03 · Negative candidates",
+      "title": "否定词清单",
+      "copy": "诊断层只给候选与影响范围，不写后台。每条候选都标注来源、花费和影响的广告组数量，交由提案工作台审批。",
+      "stats": [
+        [
+          "候选否定词",
+          "18 条",
+          "诊断层建议"
+        ],
+        [
+          "影响投放",
+          "42 个",
+          "词组否定优先核对"
+        ],
+        [
+          "可节省花费",
+          "$182.40",
+          "近 30 天同类词"
+        ],
+        [
+          "执行状态",
+          "未执行",
+          "等待人工审批"
+        ]
+      ],
+      "table": [
+        [
+          "搜索词",
+          "匹配",
+          "花费",
+          "影响投放"
+        ],
+        [
+          "car phone holder for truck",
+          "精准",
+          "$46.20",
+          "3 个"
+        ],
+        [
+          "iphone 15 case magsafe",
+          "精准",
+          "$18.42",
+          "2 个"
+        ],
+        [
+          "bedside lamp with usb port",
+          "精准",
+          "$8.46",
+          "2 个"
+        ]
+      ]
+    },
+    "04": {
+      "eyebrow": "04 · Competitor comparison",
+      "title": "竞对对比",
+      "copy": "4 家竞对、8 项货架特征。只呈现可见差异与证据位置，不用模糊评分替代运营判断。",
+      "stats": [
+        [
+          "竞对数量",
+          "4 家",
+          "同核心词自然位前 20"
+        ],
+        [
+          "对比维度",
+          "8 项",
+          "主图 / 价格 / 评论 / 变体等"
+        ],
+        [
+          "我方优势",
+          "3 项",
+          "三口输出与磁吸结构"
+        ],
+        [
+          "待补短板",
+          "2 项",
+          "兼容说明与线长"
+        ]
+      ],
+      "table": [
+        [
+          "维度",
+          "我的产品",
+          "竞品 A",
+          "判断"
+        ],
+        [
+          "主图场景",
+          "桌面三设备",
+          "床头单设备",
+          "补床头场景"
+        ],
+        [
+          "评论数",
+          "300",
+          "1,240",
+          "差距明显"
+        ],
+        [
+          "价格带",
+          "$39.99",
+          "$32.99",
+          "不下调"
+        ]
+      ]
+    },
+    "05": {
+      "eyebrow": "05 · Creative diagnosis",
+      "title": "图片与卖点诊断",
+      "copy": "7 张主副图逐张检查信息密度、场景、尺寸与合规。卖点缺口对应 VOC 原话，待运营核对后进入改图队列。",
+      "stats": [
+        [
+          "主副图",
+          "7 张",
+          "1 主图 + 6 副图"
+        ],
+        [
+          "待核对",
+          "3 处",
+          "线长 / 兼容 / 插头方向"
+        ],
+        [
+          "合规提醒",
+          "2 条",
+          "未出现绝对化用语"
+        ],
+        [
+          "VOC 证据",
+          "31 条",
+          "线长不足相关评论"
+        ]
+      ],
+      "table": [
+        [
+          "图片位",
+          "现有信息",
+          "缺口",
+          "优先级"
+        ],
+        [
+          "主图",
+          "三设备同充",
+          "床头场景缺失",
+          "P0"
+        ],
+        [
+          "副图 2",
+          "磁吸结构",
+          "线长未标注",
+          "P0"
+        ],
+        [
+          "副图 5",
+          "包装清单",
+          "插头方向未展示",
+          "P1"
+        ]
+      ]
+    },
+    "06": {
+      "eyebrow": "06 · Ads diagnosis",
+      "title": "广告诊断与优化",
+      "copy": "只诊断、不写后台。把搜索词、广告位与预算证据归到同一个活动，输出可审阅的否词、竞价与预算候选。",
+      "stats": [
+        [
+          "涉及活动",
+          "3 个",
+          "SP 精准 / 广泛 / 自动"
+        ],
+        [
+          "操作卡",
+          "9 张",
+          "竞价 5 · 广告位 3 · 预算 1"
+        ],
+        [
+          "预计节省",
+          "$310 / 月",
+          "收预算与降价合计"
+        ],
+        [
+          "写操作",
+          "0 次",
+          "审批后才生成变更单"
+        ]
+      ],
+      "table": [
+        [
+          "活动",
+          "诊断",
+          "动作",
+          "优先级"
+        ],
+        [
+          "SP-支架-精准-US",
+          "ACoS 19.4%",
+          "TOS +10%",
+          "P1"
+        ],
+        [
+          "SP-耳机-词库-US",
+          "CPA 低于加码线",
+          "竞价 +8%",
+          "P1"
+        ],
+        [
+          "SP-收纳-自动-US",
+          "预算撑不满全天",
+          "预算 $120 → $80",
+          "P0"
+        ]
+      ]
+    }
+  },
+  "VIEW_META": {
+    "overview": {
+      "section": "工作台",
+      "title": "总览"
+    },
+    "proposals": {
+      "section": "工作台",
+      "title": "AI 提案"
+    },
+    "searchterms": {
+      "section": "分析",
+      "title": "搜索词分析"
+    },
+    "ads": {
+      "section": "运营",
+      "title": "广告管理"
+    },
+    "knowledge": {
+      "section": "资产",
+      "title": "AI 广告知识库"
+    },
+    "listing": {
+      "section": "增长",
+      "title": "Listing & VOC"
+    },
+    "settings": {
+      "section": "系统",
+      "title": "阈值与配置"
+    }
+  }
+}

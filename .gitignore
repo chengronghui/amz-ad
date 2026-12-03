@@ -3,6 +3,13 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+test-results/
+*.tsbuildinfo
+
 # Editor / IDE
 .vscode/
 .idea/
@@ -17,6 +24,9 @@ Desktop.ini
 *.p12
 *.pfx
 *.keystore
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 
 # Logs & temp
 *.log

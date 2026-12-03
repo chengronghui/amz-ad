@@ -1,0 +1,48 @@
+{
+  "name": "amz-ad",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "亚马逊 AI 广告运营工作台",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "tsx watch src/http/server.ts",
+    "build:server": "tsc -p tsconfig.build.json",
+    "build:web": "vite build",
+    "build": "pnpm build:server && pnpm build:web",
+    "start": "node dist/http/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "tsx src/e2e/run.ts",
+    "test:report": "tsx src/e2e/generate-report.ts",
+    "qa": "tsx src/e2e/qa.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:bootstrap": "tsx src/db/bootstrap.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/helmet": "^13.0.1",
+    "@fastify/static": "^11.0.0",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.44.2",
+    "fastify": "^5.4.0",
+    "pg": "^8.16.0",
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "drizzle-kit": "^0.31.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vite": "^8.4.0",
+    "vitest": "^3.2.4"
+  }
+}

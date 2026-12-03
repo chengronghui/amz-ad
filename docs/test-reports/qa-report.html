@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ads Copilot 测试报告</title>
+<style>body{font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#1d1d1f;background:#f5f5f7}h1,h2{line-height:1.2}h1{font-size:30px}.tag{display:inline-block;padding:5px 10px;border-radius:20px;background:#e8f7ed;color:#146b34;font-weight:700}.meta,.card{background:white;border:1px solid #e4e4e8;border-radius:12px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:14px;background:#f8f8fa;border-radius:8px}.stat strong{display:block;font-size:23px}.pass{color:#137333}.fail{color:#b3261e}table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:9px;border-bottom:1px solid #eee;vertical-align:top}th{background:#fafafa}code{font-size:12px;word-break:break-all}.muted{color:#666}li{margin:6px 0}@media(max-width:700px){.grid{grid-template-columns:1fr}table{font-size:12px}}</style></head>
+<body><h1>Ads Copilot 页面与接口测试报告</h1><p><span class="tag">通过（当前分步范围）</span>　<span class="muted">2026/12/1 10:11:05</span></p>
+<div class="meta"><div class="grid"><div class="stat"><strong>162/162</strong>单元测试通过</div><div class="stat"><strong>6/6</strong>集成测试通过</div><div class="stat"><strong>4/4</strong>浏览器 E2E 通过</div></div></div>
+<section class="card"><h2>编译与冒烟</h2><p>类型检查：通过；构建：通过</p><p>冒烟：通过：/health 与首页可达且首页包含 Ads Copilot 标题（http://127.0.0.1:3000）</p><p>测试框架：Vitest + Playwright；后端健康检查和前端首页均可达。</p></section>
+<section class="card"><h2>浏览器页面测试</h2><ul><li class="pass">render smoke: login form is visible and invalid credentials show an error — 通过 (597 ms)</li>
+<li class="pass">proposal workflow: pending row is approved manually and another is ignored — 通过 (1655 ms)</li>
+<li class="pass">all seven navigation views render visible content — 通过 (737 ms)</li>
+<li class="pass">all registered API routes connect and preserve response formats — 通过 (125 ms)</li></ul><p>按分步计划，目前只有登录、总览、提案为已实现页面；其他导航验证其阶段占位内容有正常渲染。</p></section>
+<section class="card"><h2>API 连通性覆盖 (23)</h2><div style="overflow:auto"><table><thead><tr><th>方法</th><th>路径</th><th>期望</th><th>实际</th><th>结果</th></tr></thead><tbody><tr><td>GET</td><td><code>/health</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/dashboard</code></td><td>401</td><td>401</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/auth/login</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/auth/me</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/dashboard</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/proposals?status=pending</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/proposals?status=processed</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/proposals?status=ignored</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/proposals/p3/approve</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/proposals/p4/ignore</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/proposals/batch</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/search-terms?days=7</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/ads/tabs</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/ads/campaigns</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/knowledge</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/listing</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/listing/diagnostics</code></td><td>202</td><td>202</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/settings</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>PUT</td><td><code>/api/settings/threshold</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/settings/executor</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/sync/mock</code></td><td>200</td><td>200</td><td class="pass">PASS</td></tr>
+<tr><td>POST</td><td><code>/api/auth/logout</code></td><td>204</td><td>204</td><td class="pass">PASS</td></tr>
+<tr><td>GET</td><td><code>/api/auth/me</code></td><td>401</td><td>401</td><td class="pass">PASS</td></tr></tbody></table></div></section>
+<section class="card"><h2>发现与备注</h2><ol><li>已修复：无 body POST 不再错误发送 JSON Content-Type；此前该问题使 Fastify 返回 400。</li><li>已修复：E2E 在 tab 切换时等待列表刷新后再断言，消除旧 DOM 竞态。</li><li>当前范围无未解决测试失败。</li><li>所有外部接口为 mock；未执行性能负载、专项安全扫描和覆盖率统计。</li></ol><p>详细 Playwright 报告：<code>test-results/playwright-report/index.html</code></p></section>
+</body></html>

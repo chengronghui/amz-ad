@@ -23,7 +23,7 @@
 
 查询必须同时带三条件；缺一不可。跨租户、跨店铺返回 0 行或 403。
 
-> **首期**：沿用原网站登录，不做角色/RLS；三条件隔离由后端强制，是数据边界而非角色权限。
+> **首期**：使用系统自建用户名密码登录，不做角色/RLS；三条件隔离由后端强制，是数据边界而非角色权限。
 
 ### 1.2 编号与金额
 
@@ -56,7 +56,8 @@
 ## 2. 关系概览
 
 ```
-tenants ─┬─ members ── departments        （后续权限，首期不建）
+tenants ─┬─ users ── sessions
+         ├─ members ── departments        （后续权限，首期不建）
          ├─ products ── skus
          ├─ access_grants                  （后续权限，首期不建）
          ├─ store_routes
@@ -97,7 +98,7 @@ tenants ─┬─ members ── departments        （后续权限，首期不�
 
 ## 3. 平台与登录表
 
-> **首期约定**：沿用原网站登录，不建本地账号体系；**首期不建 `members` / `departments` / `access_grants` / `erp_owner_map`**，也不做角色与 RLS。以下这些表保留为后续权限演进设计，不纳入首期验收。首期只保留 `tenants`、`store_routes`、`store_authorizations`、`marketplaces`、`auth_states`、`audit_logs`。
+> **首期约定**：使用系统自建用户名密码登录，建 `users` / `sessions`；**首期不建 `members` / `departments` / `access_grants` / `erp_owner_map`**，也不做角色与 RLS。以下角色相关表保留为后续权限演进设计，不纳入首期验收。首期保留 `tenants`、`users`、`sessions`、`store_routes`、`store_authorizations`、`marketplaces`、`auth_states`、`audit_logs`。
 
 ### 3.1 `tenants`
 
@@ -107,20 +108,42 @@ tenants ─┬─ members ── departments        （后续权限，首期不�
 | name | TEXT | 公司/团队名 |
 | created_at | TIMESTAMPTZ | 创建时间 |
 
+### 3.1a `users`
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | UUID PK | 用户编号 |
+| tenant_id | UUID FK | 租户 |
+| username | TEXT UNIQUE | 登录用户名 |
+| password_hash | TEXT | scrypt 加盐哈希 |
+| display_name | TEXT | 显示名 |
+| status | TEXT | `active` / `disabled` |
+| created_at | TIMESTAMPTZ | 创建时间 |
+
+### 3.1b `sessions`
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | UUID PK | 会话编号 |
+| user_id | UUID FK | 用户 |
+| token_hash | TEXT UNIQUE | 会话 token 的 SHA-256，不存原 token |
+| expires_at | TIMESTAMPTZ | 到期时间 |
+| created_at | TIMESTAMPTZ | 创建时间 |
+
 ### 3.2 `members`（后续扩展，首期不建）
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | id | UUID PK | 成员编号 |
 | tenant_id | UUID FK | 租户 |
-| original_site_user_id | TEXT UNIQUE | 原网站用户标识 |
+| username | TEXT UNIQUE | 登录用户名 |
 | display_name | TEXT | 显示名 |
 | role | TEXT | `super_admin` / `dept_admin` / `member` / `viewer`（后续） |
 | department_id | UUID FK | 部门（后续） |
 | status | TEXT | `active` / `disabled`（后续） |
 | created_at | TIMESTAMPTZ | 创建时间 |
 
-**说明**：首期直接用原网站用户 ID 标识操作人，不建此表；后续引入角色权限时再建，并与原网站用户映射。
+**说明**：首期用 `users` 表登录，不建角色表；后续引入角色权限时再建，并与 `users` 映射。
 
 ### 3.3 `departments`（后续扩展，首期不建）
 
@@ -246,7 +269,7 @@ tenants ─┬─ members ── departments        （后续权限，首期不�
 |---|---|---|
 | id | UUID PK | 日志 |
 | tenant_id | UUID FK | 租户 |
-| actor | TEXT | 操作人（原网站用户标识） |
+| actor | TEXT | 操作人（用户 ID） |
 | action | TEXT | 登录/授权/停用店铺/改阈值/审批/回滚等 |
 | target | TEXT | 目标对象 |
 | before | JSONB | 变更前 |
@@ -944,8 +967,9 @@ SB/SD 只取 SKU 级总费用，用于 TACOS，不做活动级管理。
 
 | 方法 | 路径 | 作用 | 访问 |
 |---|---|---|---|
-| GET | `/auth/session` | 校验原网站会话（不自建登录） | 公开 |
-| GET | `/auth/callback` | 原网站登录回跳 | 公开 |
+| POST | `/api/auth/login` | 用户名密码登录，签发 HttpOnly Cookie | 公开 |
+| POST | `/api/auth/logout` | 删除服务端会话并清 Cookie | 登录 |
+| GET | `/api/auth/me` | 校验当前会话并返回用户 | 登录 |
 | GET | `/stores` | 店铺列表与授权状态 | 登录 |
 | POST | `/stores/:id/authorize` | 生成一次性授权链接 | 登录 + 二次确认 |
 | GET | `/stores/:id/callback` | 授权回调（靠 state 认身份） | 公开 |
@@ -967,9 +991,9 @@ SB/SD 只取 SKU 级总费用，用于 TACOS，不做活动级管理。
 
 ### 9.4 内部接口通用约定
 
-- 所有请求先校验原网站会话；失效返回未登录并跳原网站登录页。
+- 所有请求先校验服务端会话；失效返回未登录并跳登录页。
 - 所有数据查询带 `tenant_id + store_authorization_id + marketplace`；后端自查，不信前端。
-- 首期不做角色校验；写接口只校验原网站会话有效 + 店铺/站点归属 + 二次确认。
+- 首期不做角色校验；写接口只校验登录会话有效 + 店铺/站点归属 + 二次确认。
 - 审批接口不得调用亚马逊；执行器是唯一写亚马逊的进程。
 - 跨店请求由前端按 `store_routes` 路由到对应店机；店机发现店铺不绑本机返回 409。
 - 返回统一结构：`{ code, message, data }`；分页 `{ page, page_size, total }`。
@@ -1023,7 +1047,7 @@ SB/SD 只取 SKU 级总费用，用于 TACOS，不做活动级管理。
 
 | 页面 | 主要读表 | 主要写表 |
 |---|---|---|
-| 登录 | 原网站会话（不自建账号表） | — |
+| 登录 | `users`、`sessions` | `sessions` |
 | 店铺授权 | `store_routes`、`store_authorizations`、`marketplaces`、`auth_states` | 同左 |
 | 搜索词看板 | `ads_search_term_daily`、`ads_group_asin_map` | — |
 | 广告管理 | `ads_entities`、四张日表 | — |
@@ -1044,7 +1068,7 @@ SB/SD 只取 SKU 级总费用，用于 TACOS，不做活动级管理。
 ### 12.1 新租户初始化
 
 1. 建 `tenants`。
-2. 配置原网站登录对接（登录跳转地址、回跳地址、会话校验方式）。
+2. 执行 `db:bootstrap` 创建默认租户与管理员账号（用户名密码来自环境变量）。
 3. 建 `products`/`skus`（可后补）。
 4. 建 `store_routes`（店机登记）。
 5. 建 `store_authorizations`/`marketplaces`（授权后）。
@@ -1056,7 +1080,7 @@ SB/SD 只取 SKU 级总费用，用于 TACOS，不做活动级管理。
 
 ### 12.2 新店铺接入
 
-1. 店机装主后端 + `ads-worker`，配 `.env`（原网站登录对接参数、`ADS_TOKEN_KEY`、`INTERNAL_SYNC_KEY`、`SERVER_LABEL`、`SERVER_IP`、MinIO 私有桶配置；首期 MinIO 可为 mock）。
+1. 店机装主后端 + `ads-worker`，配 `.env`（`DATABASE_URL`、`SESSION_COOKIE_NAME`、`SESSION_TTL_DAYS`、`ADS_TOKEN_KEY`、`INTERNAL_SYNC_KEY`、`SERVER_LABEL`、`SERVER_IP`、MinIO 私有桶配置；首期 MinIO 可为 mock）。
 2. 登记 `store_routes`（inactive）。
 3. 健康检查 `/gw/api/ping`。
 4. 改 `active`，等 60 秒缓存。
